@@ -1700,6 +1700,29 @@ section.bg-transparent .map-container {
     border-radius: 16px !important;
   }
 
+  /* Mobile Operations & Reach order: Location (1) -> Map (2) -> Connect & Social (3) */
+  #presence .presence-left-col {
+    display: contents !important;
+  }
+  #presence .presence-location-card {
+    order: 1;
+  }
+  #presence .presence-map-col {
+    order: 2;
+    min-height: 240px !important;
+  }
+  #presence .presence-social-card {
+    order: 3;
+  }
+
+  /* Mobile Testimonials: 1 fixed-size card auto-advancing every 2s */
+  #testimonial-card-2 {
+    display: none !important;
+  }
+  #testimonial-card-1 {
+    min-height: 250px;
+  }
+
   section p,
   section li,
   section a {

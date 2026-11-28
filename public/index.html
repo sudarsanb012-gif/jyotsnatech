@@ -1069,64 +1069,40 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         
-        <!-- Left: Technical Capabilities & Social Channels (5 cols) -->
-        <div class="lg:col-span-5 flex flex-col justify-between space-y-6">
+        <!-- Left: Registered Office Location & Social Channels (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-6 presence-left-col">
           
-          <!-- 1. TECHNICAL CAPABILITIES -->
-          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#c5c5d4]/40 shadow-sm space-y-4">
+          <!-- 1. REGISTERED OFFICE & LOCATION -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#c5c5d4]/40 shadow-sm space-y-4 presence-location-card">
             <div class="flex items-center justify-between pb-3 border-b border-[#eeedf7]">
-              <div class="text-xs font-mono uppercase tracking-widest text-[#3e55b1] font-bold">Technical Capabilities</div>
-              <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                Core Stack
+              <div class="text-xs font-mono uppercase tracking-widest text-[#3e55b1] font-bold">Registered Office &amp; Location</div>
+              <span class="text-[10px] font-mono text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-0.5 rounded-full font-bold">
+                PIN: 751001
               </span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <!-- Email Authentication -->
-              <a href="services.html#email-solutions" class="block p-3.5 rounded-2xl bg-[#f4f2fd] border border-[#dde1ff] transition-all duration-300 hover:border-[#3e55b1] hover:shadow-sm group">
-                <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-[#1a1b22]">
-                  <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#dde1ff] text-[#3e55b1]">AUTH</span>
-                  <span class="group-hover:text-[#3e55b1] transition-colors">Email Auth</span>
+            <div class="space-y-3 text-xs">
+              <div class="p-4 rounded-2xl bg-[#f4f2fd] border border-[#dde1ff] space-y-1.5">
+                <div class="font-mono text-xs font-bold text-[#1a1b22]">Jyotsnatech DigitalVentures Pvt. Ltd.</div>
+                <p class="text-xs text-[#444652] leading-relaxed">
+                  Office No. 8/5, 2nd Floor, BMC Panchadeep Complex, Unit-4, Bhouma Nagar, Bhubaneswar, Khorda, Odisha — 751001, India
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
+                  <div class="text-[10px] font-mono uppercase text-slate-500 font-bold">City / State</div>
+                  <div class="text-xs font-bold text-slate-900 mt-0.5">Bhubaneswar, Odisha</div>
                 </div>
-                <div class="text-[11px] text-[#444652] mt-0.5">SPF, DKIM &amp; DMARC</div>
-                <div class="text-[11px] font-mono text-emerald-600 font-bold mt-1">Inbox Compliance →</div>
-              </a>
-
-              <!-- SMTP Setup -->
-              <a href="services.html#email-solutions" class="block p-3.5 rounded-2xl bg-[#f4f2fd] border border-[#dde1ff] transition-all duration-300 hover:border-[#3e55b1] hover:shadow-sm group">
-                <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-[#1a1b22]">
-                  <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#dde1ff] text-[#3e55b1]">SMTP</span>
-                  <span class="group-hover:text-[#3e55b1] transition-colors">SMTP Setup</span>
+                <div class="p-3 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
+                  <div class="text-[10px] font-mono uppercase text-slate-500 font-bold">Pincode</div>
+                  <div class="text-xs font-bold text-[#3e55b1] font-mono mt-0.5">751001</div>
                 </div>
-                <div class="text-[11px] text-[#444652] mt-0.5">Relay &amp; Deliverability</div>
-                <div class="text-[11px] font-mono text-emerald-600 font-bold mt-1">Sending Systems →</div>
-              </a>
-
-              <!-- Custom Web -->
-              <a href="services.html#web-development" class="block p-3.5 rounded-2xl bg-[#f4f2fd] border border-[#dde1ff] transition-all duration-300 hover:border-[#3e55b1] hover:shadow-sm group">
-                <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-[#1a1b22]">
-                  <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#dde1ff] text-[#3e55b1]">WEB</span>
-                  <span class="group-hover:text-[#3e55b1] transition-colors">Custom Web</span>
-                </div>
-                <div class="text-[11px] text-[#444652] mt-0.5">Responsive &amp; PHP Apps</div>
-                <div class="text-[11px] font-mono text-[#3e55b1] font-bold mt-1">Web Engineering →</div>
-              </a>
-
-              <!-- Domain & Database -->
-              <a href="services.html#infrastructure" class="block p-3.5 rounded-2xl bg-[#f4f2fd] border border-[#dde1ff] transition-all duration-300 hover:border-[#3e55b1] hover:shadow-sm group">
-                <div class="flex items-center gap-1.5 font-mono text-xs font-bold text-[#1a1b22]">
-                  <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-[#dde1ff] text-[#3e55b1]">INFRA</span>
-                  <span class="group-hover:text-[#3e55b1] transition-colors">Domain &amp; DB</span>
-                </div>
-                <div class="text-[11px] text-[#444652] mt-0.5">DNS, Hosting &amp; Data</div>
-                <div class="text-[11px] font-mono text-[#3e55b1] font-bold mt-1">Infrastructure →</div>
-              </a>
+              </div>
             </div>
           </div>
 
           <!-- 2. CONNECT & SOCIAL CHANNELS (Light version matching AS Creates) -->
-          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#c5c5d4]/40 shadow-sm space-y-4">
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-[#c5c5d4]/40 shadow-sm space-y-4 presence-social-card">
             <div class="flex items-center justify-between pb-3 border-b border-[#eeedf7]">
               <div class="text-xs font-mono uppercase tracking-widest text-[#3e55b1] font-bold">Connect &amp; Social Channels</div>
               <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1.5">
@@ -1185,7 +1161,7 @@
         </div>
 
         <!-- Right: Interactive Map View (7 cols) -->
-        <div class="lg:col-span-7 map-container relative min-h-[380px] bg-slate-100 flex flex-col">
+        <div class="lg:col-span-7 map-container relative min-h-[380px] bg-slate-100 flex flex-col presence-map-col">
           <iframe 
             title="JyotsnaTech Headquarters Location"
             class="w-full h-full min-h-[380px] rounded-2xl border-0" 

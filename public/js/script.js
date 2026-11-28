@@ -1736,10 +1736,17 @@ const testimonialsData = [
 
 let currentTestimonialIdx = 0;
 
+let testimonialAutoTimer = null;
+function stopTestimonialAutoSlide() {
+  if (testimonialAutoTimer) {
+    clearInterval(testimonialAutoTimer);
+    testimonialAutoTimer = null;
+  }
+}
+
 function initTestimonialsCarousel() {
   const prevBtn = document.getElementById('prev-testimonial');
   const nextBtn = document.getElementById('next-testimonial');
-  
   if (!prevBtn || !nextBtn) return;
 
   const updateCarousel = () => {
@@ -1755,27 +1762,41 @@ function initTestimonialsCarousel() {
   };
 
   prevBtn.addEventListener('click', () => {
+    stopTestimonialAutoSlide();
     currentTestimonialIdx = (currentTestimonialIdx - 1 + testimonialsData.length) % testimonialsData.length;
     updateCarousel();
   });
 
   nextBtn.addEventListener('click', () => {
+    stopTestimonialAutoSlide();
     currentTestimonialIdx = (currentTestimonialIdx + 1) % testimonialsData.length;
     updateCarousel();
   });
+
+  // Auto-advance every 2s on mobile; stops when user clicks a card or "Show more"
+  if (window.innerWidth <= 768) {
+    stopTestimonialAutoSlide();
+    testimonialAutoTimer = setInterval(() => {
+      currentTestimonialIdx = (currentTestimonialIdx + 1) % testimonialsData.length;
+      updateCarousel();
+    }, 2000);
+  }
 }
 
 function renderTestimonialCard(cardElem, data) {
   cardElem.style.opacity = '0';
   cardElem.style.transform = 'translateY(6px)';
-  
+
   setTimeout(() => {
+    const plainLen = String(data.quote || '').replace(/<[^>]*>/g, '').length;
+    const needsToggle = plainLen > 125;
     cardElem.innerHTML = `
       <div>
         <div class="text-4xl font-serif text-brand-blue leading-none mb-3">“</div>
-        <p class="text-sm text-slate-600 leading-relaxed font-medium">
+        <p class="testimonial-quote-text text-sm text-slate-600 leading-relaxed font-medium ${needsToggle ? 'line-clamp-3' : ''}">
           ${data.quote}
         </p>
+        ${needsToggle ? `<button type="button" class="testimonial-more-btn mt-2 text-xs font-bold text-blue-600 hover:underline cursor-pointer">Show more</button>` : ''}
       </div>
       <div class="flex items-center gap-3 mt-6 pt-4 border-t border-gray-50">
         <div class="w-10 h-10 rounded-full ${data.badgeBg} border flex items-center justify-center font-bold text-sm">
@@ -1783,6 +1804,26 @@ function renderTestimonialCard(cardElem, data) {
         </div>
         <div>
           <h4 class="text-xs font-bold text-slate-900">${data.author}</h4>
+          <p class="text-[11px] text-slate-400 font-medium">${data.role}</p>
+        </div>
+      </div>
+    `;
+    cardElem.onclick = () => stopTestimonialAutoSlide();
+    const moreBtn = cardElem.querySelector('.testimonial-more-btn');
+    const quoteEl = cardElem.querySelector('.testimonial-quote-text');
+    if (moreBtn && quoteEl) {
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stopTestimonialAutoSlide();
+        const expanded = !quoteEl.classList.contains('line-clamp-3');
+        quoteEl.classList.toggle('line-clamp-3', expanded);
+        moreBtn.textContent = expanded ? 'Show more' : 'Show less';
+      });
+    }
+    cardElem.style.opacity = '1';
+    cardElem.style.transform = 'translateY(0)';
+  }, 150);
+}
           <p class="text-[11px] text-gray-400">${data.role}</p>
           <div class="text-brand-yellow text-xs mt-0.5">${data.stars}</div>
         </div>
