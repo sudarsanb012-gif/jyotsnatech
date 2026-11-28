@@ -1493,6 +1493,43 @@ section.bg-transparent .map-container {
     padding-bottom: 3rem !important;
   }
 
+  /* Push hero section comfortably below fixed navbar on all pages */
+  main > section:first-of-type,
+  body > section:first-of-type {
+    padding-top: 6.5rem !important;
+  }
+
+  /* Floating Dropdown Mobile Menu (instead of full-screen/side drawer) */
+  #mobile-menu {
+    inset: auto !important;
+    top: 68px !important;
+    right: 16px !important;
+    left: auto !important;
+    width: 240px !important;
+    height: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    justify-content: flex-end !important;
+  }
+
+  #mobile-menu > div {
+    width: 100% !important;
+    max-width: 240px !important;
+    height: auto !important;
+    border-radius: 18px !important;
+    padding: 14px 16px !important;
+    box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.22) !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  /* Hide duplicate Get Proposal / Request Proposal buttons in mobile navbar & dropdown */
+  #main-header a[href*="contact"],
+  #mobile-menu a[href*="contact"],
+  #mobile-menu button[onclick*="contact"] {
+    display: none !important;
+  }
+
   h1, .hero-headline-3d {
     font-size: clamp(1.85rem, 8vw, 2.45rem) !important;
     line-height: 1.15 !important;
@@ -1618,6 +1655,55 @@ section.bg-transparent .map-container {
     text-align: center !important;
     align-items: center !important;
     gap: 0.75rem !important;
+  }
+
+  /* Center Get Proposal button in mobile footer Connect block */
+  .site-footer-light .grid > div:last-child .pt-1,
+  .site-footer-light .grid > div:last-child > a[href*="contact"] {
+    display: flex !important;
+    justify-content: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* Remove About Us link from bottom Terms & Conditions bar on mobile */
+  .site-footer-light .border-t a[href*="about"] {
+    display: none !important;
+  }
+
+  /* Home Page Mobile Content Optimization (Desktop Unchanged) */
+  .hero-scatter-el,
+  .cube-3d-wrapper {
+    display: none !important;
+  }
+
+  main > section:first-of-type .text-center,
+  main > section:first-of-type .space-y-6 {
+    text-align: center !important;
+  }
+
+  section .max-w-7xl,
+  section .max-w-6xl,
+  section .max-w-5xl {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  section .rounded-3xl,
+  section .holo-card {
+    border-radius: 20px !important;
+    padding: 20px !important;
+  }
+
+  section iframe {
+    height: 220px !important;
+    border-radius: 16px !important;
+  }
+
+  section p,
+  section li,
+  section a {
+    word-break: break-word;
   }
 
   #jt-promo-bar {
