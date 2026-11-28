@@ -1820,15 +1820,6 @@ function renderTestimonialCard(cardElem, data) {
         moreBtn.textContent = expanded ? 'Show more' : 'Show less';
       });
     }
-    cardElem.style.opacity = '1';
-    cardElem.style.transform = 'translateY(0)';
-  }, 150);
-}
-          <p class="text-[11px] text-gray-400">${data.role}</p>
-          <div class="text-brand-yellow text-xs mt-0.5">${data.stars}</div>
-        </div>
-      </div>
-    `;
     cardElem.style.transition = 'all 0.3s ease';
     cardElem.style.opacity = '1';
     cardElem.style.transform = 'translateY(0)';
