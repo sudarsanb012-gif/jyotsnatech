@@ -1,0 +1,805 @@
+const express = require('express');
+const db = require('../db');
+const { requireAuth } = require('./auth');
+const multer = require('multer');
+const crypto = require('crypto');
+const path = require('path');
+const fs = require('fs');
+
+const router = express.Router();
+
+// Lightweight in-memory rate limiter for public forms (anti-spam protection)
+function createRateLimiter(windowMs, maxRequests) {
+    const hits = new Map();
+    return (req, res, next) => {
+        const ip = req.ip || req.headers['x-forwarded-for'] || 'unknown';
+        const now = Date.now();
+        const entry = hits.get(ip);
+        if (!entry || now > entry.resetAt) {
+            hits.set(ip, { count: 1, resetAt: now + windowMs });
+            if (hits.size > 1000) {
+                for (const [k, v] of hits.entries()) {
+                    if (now > v.resetAt) hits.delete(k);
+                }
+            }
+            return next();
+        }
+        if (entry.count >= maxRequests) {
+            return res.status(429).json({ success: false, error: 'Too many submissions. Please wait a few minutes before trying again.' });
+        }
+        entry.count += 1;
+        next();
+    };
+}
+
+const formRateLimiter = createRateLimiter(10 * 60 * 1000, 15);
+
+// Setup local uploads directory
+const uploadsDir = path.join(__dirname, '../public/uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Multer disk storage setup
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadsDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+        const ext = path.extname(file.originalname).toLowerCase();
+        cb(null, `${uniqueSuffix}${ext}`);
+    }
+});
+const upload = multer({
+    storage,
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+    fileFilter: (req, file, cb) => {
+        const allowed = /jpeg|jpg|png|webp|svg|gif|ico/;
+        const mimeCheck = allowed.test(file.mimetype);
+        const extCheck = allowed.test(path.extname(file.originalname).toLowerCase());
+        if (mimeCheck && extCheck) {
+            return cb(null, true);
+        }
+        cb(new Error('Only image files (JPEG, PNG, WebP, SVG, GIF, ICO) are allowed'));
+    }
+});
+
+// Helper for deep merging objects
+function deepMerge(target, source) {
+    if (!source) return target;
+    const output = Object.assign({}, target);
+    for (const key of Object.keys(source)) {
+        if (source[key] instanceof Object && !Array.isArray(source[key])) {
+            output[key] = deepMerge(target[key] || {}, source[key]);
+        } else {
+            output[key] = source[key];
+        }
+    }
+    return output;
+}
+
+// Settings getter (merges settings.json with settings table)
+const getMergedSettings = () => {
+    return new Promise((resolve) => {
+        let fileSettings = {};
+        const settingsPath = path.join(__dirname, '../settings.json');
+        if (fs.existsSync(settingsPath)) {
+            try {
+                fileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+            } catch (e) {
+                console.error('Error reading settings.json:', e.message);
+            }
+        }
+
+        db.all('SELECT key, value FROM settings', (err, rows) => {
+            if (err || !rows) return resolve(fileSettings);
+            const dbSettings = {};
+            rows.forEach(row => {
+                try {
+                    dbSettings[row.key] = JSON.parse(row.value);
+                } catch (e) {
+                    dbSettings[row.key] = row.value;
+                }
+            });
+            resolve(deepMerge(fileSettings, dbSettings));
+        });
+    });
+};
+
+// ==========================================
+// PUBLIC API ENDPOINTS
+// ==========================================
+
+// GET /api/settings
+router.get('/settings', async (req, res) => {
+    try {
+        const settings = await getMergedSettings();
+        res.json({ success: true, settings });
+    } catch (e) {
+        res.status(500).json({ success: false, error: 'Failed to retrieve settings' });
+    }
+});
+
+// GET /api/socials
+router.get('/socials', async (req, res) => {
+    try {
+        const settings = await getMergedSettings();
+        const socials = (settings.socials || []).filter(s => s.visible !== false);
+        res.json({ success: true, socials });
+    } catch (e) {
+        res.status(500).json({ success: false, error: 'Failed to retrieve socials' });
+    }
+});
+
+// GET /api/services
+router.get('/services', (req, res) => {
+    db.all('SELECT * FROM services WHERE is_active = 1 ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        const services = (rows || []).map(row => {
+            try {
+                row.features = JSON.parse(row.features || '[]');
+            } catch (e) {
+                row.features = [];
+            }
+            return row;
+        });
+        res.json({ success: true, services });
+    });
+});
+
+// GET /api/team
+router.get('/team', (req, res) => {
+    db.all('SELECT * FROM team WHERE visible = 1 ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, team: rows || [] });
+    });
+});
+
+// GET /api/testimonials
+router.get('/testimonials', (req, res) => {
+    db.all('SELECT * FROM testimonials WHERE published = 1 ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, testimonials: rows || [] });
+    });
+});
+
+// GET /api/case-studies
+router.get('/case-studies', (req, res) => {
+    db.all('SELECT * FROM case_studies WHERE published = 1 ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, case_studies: rows || [] });
+    });
+});
+
+// GET /api/blog
+router.get('/blog', (req, res) => {
+    const searchQ = (req.query.q || '').trim().toLowerCase();
+    const categoryQ = (req.query.category || '').trim().toLowerCase();
+
+    db.all(
+        'SELECT id, title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published, created_at FROM blog_posts WHERE published = 1 ORDER BY id DESC',
+        (err, rows) => {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            let posts = rows || [];
+            if (categoryQ && categoryQ !== 'all' && categoryQ !== 'all articles') {
+                posts = posts.filter(p => (p.tag || '').toLowerCase() === categoryQ);
+            }
+            if (searchQ) {
+                posts = posts.filter(p =>
+                    (p.title || '').toLowerCase().includes(searchQ) ||
+                    (p.excerpt || '').toLowerCase().includes(searchQ) ||
+                    (p.content || '').toLowerCase().includes(searchQ) ||
+                    (p.tag || '').toLowerCase().includes(searchQ)
+                );
+            }
+            res.json({ success: true, posts });
+        }
+    );
+});
+
+// GET /api/blog/:slug
+router.get('/blog/:slug', (req, res) => {
+    db.get('SELECT * FROM blog_posts WHERE slug = ? AND published = 1', [req.params.slug], (err, row) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        if (!row) return res.status(404).json({ success: false, error: 'Article not found' });
+        res.json({ success: true, post: row });
+    });
+});
+
+// POST /api/contact (Contact Form Submission)
+router.post('/contact', formRateLimiter, (req, res) => {
+    const { name, email, company, phone, service, budget, subject, message, website, loadedAt } = req.body || {};
+
+    // Honeypot & instant-bot submission trap
+    if (website && String(website).trim().length > 0) {
+        return res.status(400).json({ success: false, error: 'Unable to verify enquiry submission.' });
+    }
+    if (loadedAt && Number.isFinite(Number(loadedAt)) && (Date.now() - Number(loadedAt)) < 800) {
+        return res.status(400).json({ success: false, error: 'Please wait a moment before submitting your enquiry.' });
+    }
+
+    const cleanName = String(name || '').trim();
+    const cleanEmail = String(email || '').trim();
+    const cleanSubject = String(subject || '').trim();
+    const cleanMessage = String(message || '').trim();
+
+    if (!cleanName || !cleanEmail || !cleanSubject || !cleanMessage) {
+        return res.status(400).json({ success: false, error: 'Please complete all required fields: Full Name, Business Email, Subject, and Project Details.' });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+        return res.status(400).json({ success: false, error: 'Please enter a valid business email address.' });
+    }
+
+    db.run(
+        `INSERT INTO leads (name, email, company, phone, service, budget, subject, message, is_read) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+        [
+            cleanName,
+            cleanEmail,
+            String(company || '').trim(),
+            String(phone || '').trim(),
+            String(service || 'Other Enquiry').trim(),
+            String(budget || '').trim(),
+            cleanSubject,
+            cleanMessage
+        ],
+        function (err) {
+            if (err) {
+                console.error('Contact form lead insert error:', err);
+                return res.status(500).json({ success: false, error: 'Unable to save your enquiry right now. Please email us directly.' });
+            }
+            res.json({
+                success: true,
+                message: 'Thank you for your enquiry. Our team has received your project details and will respond to review your requirements.',
+                leadId: this.lastID
+            });
+        }
+    );
+});
+
+// POST /api/newsletter (Mailing List Subscription with Privacy Consent & Unsubscribe Token)
+router.post('/newsletter', formRateLimiter, (req, res) => {
+    const { email, consent, website } = req.body || {};
+
+    if (website && String(website).trim().length > 0) {
+        return res.status(400).json({ success: false, error: 'Invalid subscription request.' });
+    }
+    if (!email) {
+        return res.status(400).json({ success: false, error: 'Email address is required.' });
+    }
+    if (consent !== true && consent !== 'true' && consent !== 'on' && consent !== 1) {
+        return res.status(400).json({ success: false, error: 'Please confirm your consent to receive updates before subscribing.' });
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(cleanEmail)) {
+        return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+    }
+
+    const token = crypto.randomBytes(18).toString('hex');
+    db.run(
+        `INSERT INTO newsletter (email, status, unsubscribe_token, consent)
+         VALUES (?, 'active', ?, 1)
+         ON CONFLICT(email) DO UPDATE SET status = 'active', unsubscribe_token = COALESCE(newsletter.unsubscribe_token, excluded.unsubscribe_token), consent = 1`,
+        [cleanEmail, token],
+        function (err) {
+            if (err) {
+                console.error('Newsletter subscriber error:', err);
+                return res.status(500).json({ success: false, error: 'Failed to register subscription. Please try again.' });
+            }
+            db.get('SELECT unsubscribe_token FROM newsletter WHERE email = ?', [cleanEmail], (tokErr, row) => {
+                const activeToken = (row && row.unsubscribe_token) || token;
+                res.json({
+                    success: true,
+                    message: 'Thank you for subscribing to updates from Jyotsna Tech Digital Ventures.',
+                    unsubscribeUrl: `/api/newsletter/unsubscribe?email=${encodeURIComponent(cleanEmail)}&token=${encodeURIComponent(activeToken)}`
+                });
+            });
+        }
+    );
+});
+
+// GET /api/newsletter/unsubscribe (1-Click Unsubscribe Handler)
+router.get('/newsletter/unsubscribe', (req, res) => {
+    const cleanEmail = String(req.query.email || '').trim().toLowerCase();
+    const token = String(req.query.token || '').trim();
+    const wantsJson = req.query.format === 'json';
+
+    if (!cleanEmail || !token) {
+        return wantsJson
+            ? res.status(400).json({ success: false, error: 'Missing email or token.' })
+            : res.status(400).send('Invalid unsubscribe link.');
+    }
+
+    db.run(
+        `UPDATE newsletter SET status = 'unsubscribed' WHERE email = ? AND unsubscribe_token = ?`,
+        [cleanEmail, token],
+        function (err) {
+            if (err) {
+                return wantsJson
+                    ? res.status(500).json({ success: false, error: 'Database error' })
+                    : res.status(500).send('Unable to process unsubscribe request.');
+            }
+            if (!this.changes) {
+                return wantsJson
+                    ? res.status(404).json({ success: false, error: 'Subscription record not found.' })
+                    : res.status(404).send('Subscription record not found or invalid token.');
+            }
+            if (wantsJson) {
+                return res.json({ success: true, message: 'You have been unsubscribed from Jyotsna Tech mailing updates.' });
+            }
+            res.send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Unsubscribed | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f8fbff;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:16px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:22px;">Unsubscribed</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.6;"><strong>${cleanEmail.replace(/[<>&"']/g, '')}</strong> has been unsubscribed from Jyotsna Tech updates.</p><a href="/blog" style="display:inline-block;padding:10px 20px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:600;">Return to Blog</a></div></body></html>`);
+        }
+    );
+});
+
+// ==========================================
+// PROTECTED ADMIN ENDPOINTS
+// ==========================================
+
+// GET /api/admin/overview
+router.get('/admin/overview', requireAuth, (req, res) => {
+    const data = {};
+
+    db.get('SELECT COUNT(*) as total, SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread FROM leads', (err, row) => {
+        data.leadsTotal = (row && row.total) || 0;
+        data.leadsUnread = (row && row.unread) || 0;
+
+        db.get('SELECT COUNT(*) as total FROM newsletter', (err3, row3) => {
+            data.newsletterTotal = (row3 && row3.total) || 0;
+
+            db.get('SELECT COUNT(*) as total FROM services', (err4, row4) => {
+                data.servicesTotal = (row4 && row4.total) || 0;
+
+                db.get('SELECT COUNT(*) as total FROM blog_posts', (err5, row5) => {
+                    data.blogTotal = (row5 && row5.total) || 0;
+
+                    db.all('SELECT * FROM leads ORDER BY id DESC LIMIT 5', (err6, recentLeads) => {
+                        data.recentLeads = recentLeads || [];
+                        res.json({ success: true, stats: data });
+                    });
+                });
+            });
+        });
+    });
+});
+
+// LEADS CRUD
+router.get('/admin/leads', requireAuth, (req, res) => {
+    db.all('SELECT * FROM leads ORDER BY id DESC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, leads: rows || [] });
+    });
+});
+
+router.get('/admin/leads/export', requireAuth, (req, res) => {
+    db.all(
+        'SELECT id, name, email, phone, company, service, budget, subject, message, is_read, created_at FROM leads ORDER BY id DESC',
+        (err, rows) => {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            const escapeCsv = (val) => {
+                const str = String(val === null || val === undefined ? '' : val).replace(/\r?\n/g, ' ');
+                return `"${str.replace(/"/g, '""')}"`;
+            };
+            const headers = ['ID', 'Status', 'Name', 'Email', 'Phone', 'Company', 'Service', 'Budget / Volume', 'Subject', 'Message', 'Date'];
+            const lines = [headers.map(escapeCsv).join(',')];
+            (rows || []).forEach(r => {
+                lines.push([
+                    r.id,
+                    r.is_read ? 'Read' : 'Unread',
+                    r.name,
+                    r.email,
+                    r.phone || '',
+                    r.company || '',
+                    r.service || '',
+                    r.budget || '',
+                    r.subject || '',
+                    r.message || '',
+                    r.created_at || ''
+                ].map(escapeCsv).join(','));
+            });
+            const dateTag = new Date().toISOString().slice(0, 10);
+            res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+            res.setHeader('Content-Disposition', `attachment; filename="jyotsnatech-leads-${dateTag}.csv"`);
+            res.send('\uFEFF' + lines.join('\r\n'));
+        }
+    );
+});
+
+router.put('/admin/leads/:id/read', requireAuth, (req, res) => {
+    const isRead = req.body.is_read !== undefined ? (req.body.is_read ? 1 : 0) : 1;
+    db.run('UPDATE leads SET is_read = ? WHERE id = ?', [isRead, req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Lead read status updated' });
+    });
+});
+
+router.delete('/admin/leads/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM leads WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Lead deleted successfully' });
+    });
+});
+
+// NEWSLETTER CRUD
+router.get('/admin/newsletter', requireAuth, (req, res) => {
+    db.all('SELECT * FROM newsletter ORDER BY id DESC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, subscribers: rows || [] });
+    });
+});
+
+router.delete('/admin/newsletter/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM newsletter WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Subscriber deleted' });
+    });
+});
+
+// SERVICES CRUD
+router.get('/admin/services', requireAuth, (req, res) => {
+    db.all('SELECT * FROM services ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        const services = (rows || []).map(r => {
+            try { r.features = JSON.parse(r.features || '[]'); } catch (e) { r.features = []; }
+            return r;
+        });
+        res.json({ success: true, services });
+    });
+});
+
+router.post('/admin/services', requireAuth, (req, res) => {
+    const { title, description, icon_svg, features, display_order, is_active } = req.body;
+    if (!title) return res.status(400).json({ success: false, error: 'Title is required' });
+
+    const featsJson = Array.isArray(features) ? JSON.stringify(features) : (typeof features === 'string' ? features : '[]');
+    db.run(
+        `INSERT INTO services (title, description, icon_svg, features, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?)`,
+        [title, description || '', icon_svg || '', featsJson, display_order || 0, is_active !== undefined ? (is_active ? 1 : 0) : 1],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            res.json({ success: true, message: 'Service added successfully', id: this.lastID });
+        }
+    );
+});
+
+router.put('/admin/services/:id', requireAuth, (req, res) => {
+    const { title, description, icon_svg, features, display_order, is_active } = req.body;
+    const featsJson = Array.isArray(features) ? JSON.stringify(features) : (typeof features === 'string' ? features : '[]');
+    db.run(
+        `UPDATE services SET title = ?, description = ?, icon_svg = ?, features = ?, display_order = ?, is_active = ? WHERE id = ?`,
+        [title, description, icon_svg, featsJson, display_order, is_active !== undefined ? (is_active ? 1 : 0) : 1, req.params.id],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            res.json({ success: true, message: 'Service updated successfully' });
+        }
+    );
+});
+
+router.delete('/admin/services/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM services WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Service deleted' });
+    });
+});
+
+// TEAM CRUD
+router.get('/admin/team', requireAuth, (req, res) => {
+    db.all('SELECT * FROM team ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, team: rows || [] });
+    });
+});
+
+router.post('/admin/team', requireAuth, (req, res) => {
+    const {
+        name, role, company, phone, website, bio,
+        image_url, pov_pre_heading, pov_title, pov_text,
+        display_order, visible, is_founder
+    } = req.body;
+    if (!name) return res.status(400).json({ success: false, error: 'Name is required' });
+
+    db.run(
+        `INSERT INTO team (name, role, company, phone, website, bio, image_url, pov_pre_heading, pov_title, pov_text, display_order, visible, is_founder)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+            name,
+            role || '',
+            company || '',
+            phone || '',
+            website || '',
+            bio || '',
+            image_url || '',
+            pov_pre_heading || '',
+            pov_title || '',
+            pov_text || '',
+            display_order || 0,
+            visible ? 1 : 0,
+            is_founder ? 1 : 0
+        ],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            res.json({ success: true, message: 'Team member added', id: this.lastID });
+        }
+    );
+});
+
+router.put('/admin/team/:id', requireAuth, (req, res) => {
+    const {
+        name, role, company, phone, website, bio,
+        image_url, pov_pre_heading, pov_title, pov_text,
+        display_order, visible, is_founder
+    } = req.body;
+    db.run(
+        `UPDATE team SET name = ?, role = ?, company = ?, phone = ?, website = ?, bio = ?, image_url = ?, pov_pre_heading = ?, pov_title = ?, pov_text = ?, display_order = ?, visible = ?, is_founder = ? WHERE id = ?`,
+        [
+            name,
+            role || '',
+            company || '',
+            phone || '',
+            website || '',
+            bio || '',
+            image_url || '',
+            pov_pre_heading || '',
+            pov_title || '',
+            pov_text || '',
+            display_order || 0,
+            visible ? 1 : 0,
+            is_founder ? 1 : 0,
+            req.params.id
+        ],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            res.json({ success: true, message: 'Team member updated' });
+        }
+    );
+});
+
+router.delete('/admin/team/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM team WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Team member deleted' });
+    });
+});
+
+// TESTIMONIALS CRUD
+router.get('/admin/testimonials', requireAuth, (req, res) => {
+    db.all('SELECT * FROM testimonials ORDER BY display_order ASC, id ASC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, testimonials: rows || [] });
+    });
+});
+
+router.post('/admin/testimonials', requireAuth, (req, res) => {
+    const { author_name, author_role, quote, rating, author_image, published, display_order } = req.body;
+    if (!author_name || !quote) return res.status(400).json({ success: false, error: 'Author name and quote are required' });
+
+    db.run(
+        `INSERT INTO testimonials (author_name, author_role, quote, rating, author_image, published, display_order) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [author_name, author_role || '', quote, rating || 5, author_image || '', published ? 1 : 0, display_order || 0],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            res.json({ success: true, message: 'Testimonial added', id: this.lastID });
+        }
+    );
+});
+
+router.put('/admin/testimonials/:id', requireAuth, (req, res) => {
+    const { author_name, author_role, quote, rating, author_image, published, display_order } = req.body;
+    db.run(
+        `UPDATE testimonials SET author_name = ?, author_role = ?, quote = ?, rating = ?, author_image = ?, published = ?, display_order = ? WHERE id = ?`,
+        [author_name, author_role, quote, rating, author_image, published ? 1 : 0, display_order, req.params.id],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            res.json({ success: true, message: 'Testimonial updated' });
+        }
+    );
+});
+
+router.delete('/admin/testimonials/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM testimonials WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Testimonial deleted' });
+    });
+});
+
+// BLOG CRUD
+router.get('/admin/blog', requireAuth, (req, res) => {
+    db.all('SELECT * FROM blog_posts ORDER BY id DESC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, posts: rows || [] });
+    });
+});
+
+router.post('/admin/blog', requireAuth, (req, res) => {
+    let { title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published } = req.body;
+    if (!title) return res.status(400).json({ success: false, error: 'Title is required' });
+
+    if (!slug) {
+        slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+    }
+
+    const featuredFlag = is_featured ? 1 : 0;
+    const insertPost = () => {
+        db.run(
+            `INSERT INTO blog_posts (title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [title, slug, excerpt || '', content || '', author || 'Jyotsna Tech', tag || 'Email Marketing', read_time || '5 min read', image_url || '', featuredFlag, published ? 1 : 0],
+            function (err) {
+                if (err) {
+                    if (err.message && err.message.includes('UNIQUE constraint failed: blog_posts.slug')) {
+                        return res.status(400).json({ success: false, error: 'A post with this slug already exists' });
+                    }
+                    return res.status(500).json({ success: false, error: 'Database error' });
+                }
+                res.json({ success: true, message: 'Article created successfully', id: this.lastID, slug });
+            }
+        );
+    };
+
+    if (featuredFlag) {
+        db.run('UPDATE blog_posts SET is_featured = 0', insertPost);
+    } else {
+        insertPost();
+    }
+});
+
+router.put('/admin/blog/:id', requireAuth, (req, res) => {
+    const { title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published } = req.body;
+    const featuredFlag = is_featured ? 1 : 0;
+    const updatePost = () => {
+        db.run(
+            `UPDATE blog_posts SET title = ?, slug = ?, excerpt = ?, content = ?, author = ?, tag = ?, read_time = ?, image_url = ?, is_featured = ?, published = ? WHERE id = ?`,
+            [title, slug, excerpt, content, author, tag, read_time, image_url || '', featuredFlag, published ? 1 : 0, req.params.id],
+            function (err) {
+                if (err) return res.status(500).json({ success: false, error: 'Database error' });
+                res.json({ success: true, message: 'Article updated' });
+            }
+        );
+    };
+
+    if (featuredFlag) {
+        db.run('UPDATE blog_posts SET is_featured = 0 WHERE id != ?', [req.params.id], updatePost);
+    } else {
+        updatePost();
+    }
+});
+
+router.delete('/admin/blog/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM blog_posts WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, message: 'Article deleted' });
+    });
+});
+
+// SETTINGS MANAGEMENT
+router.get('/admin/settings', requireAuth, async (req, res) => {
+    try {
+        const settings = await getMergedSettings();
+        res.json({ success: true, settings });
+    } catch (e) {
+        res.status(500).json({ success: false, error: 'Failed to retrieve settings' });
+    }
+});
+
+router.post('/admin/settings', requireAuth, async (req, res) => {
+    const newSettings = req.body;
+    if (!newSettings || typeof newSettings !== 'object') {
+        return res.status(400).json({ success: false, error: 'Invalid settings payload' });
+    }
+
+    try {
+        // Save to DB settings table
+        for (const [key, value] of Object.entries(newSettings)) {
+            const valStr = typeof value === 'object' ? JSON.stringify(value) : String(value);
+            await new Promise((resolve, reject) => {
+                db.run(
+                    `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+                    [key, valStr],
+                    (err) => (err ? reject(err) : resolve())
+                );
+            });
+        }
+
+        // Also update local settings.json for zero-downtime resilience
+        const settingsPath = path.join(__dirname, '../settings.json');
+        let currentFileSettings = {};
+        if (fs.existsSync(settingsPath)) {
+            try {
+                currentFileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+            } catch (e) {}
+        }
+        const mergedFileSettings = deepMerge(currentFileSettings, newSettings);
+        fs.writeFileSync(settingsPath, JSON.stringify(mergedFileSettings, null, 2), 'utf8');
+
+        res.json({ success: true, message: 'Settings saved successfully', settings: mergedFileSettings });
+    } catch (e) {
+        console.error('Settings save error:', e);
+        res.status(500).json({ success: false, error: 'Failed to save settings' });
+    }
+});
+
+router.post('/admin/settings/general', requireAuth, async (req, res) => {
+    const generalData = req.body;
+    if (!generalData || typeof generalData !== 'object') {
+        return res.status(400).json({ success: false, error: 'Invalid settings payload' });
+    }
+    try {
+        const valStr = JSON.stringify(generalData);
+        await new Promise((resolve, reject) => {
+            db.run(
+                `INSERT INTO settings (key, value) VALUES ('general', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+                [valStr],
+                (err) => (err ? reject(err) : resolve())
+            );
+        });
+
+        const settingsPath = path.join(__dirname, '../settings.json');
+        let currentFileSettings = {};
+        if (fs.existsSync(settingsPath)) {
+            try { currentFileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8')); } catch (e) {}
+        }
+        currentFileSettings.general = deepMerge(currentFileSettings.general || {}, generalData);
+        fs.writeFileSync(settingsPath, JSON.stringify(currentFileSettings, null, 2), 'utf8');
+
+        res.json({ success: true, message: 'General settings saved successfully', settings: currentFileSettings });
+    } catch (e) {
+        console.error('Settings save error:', e);
+        res.status(500).json({ success: false, error: 'Failed to save settings' });
+    }
+});
+
+// MULTER FILE UPLOAD & LOCAL MEDIA LIBRARY (Hostinger-ready, stored in public/uploads)
+router.post('/upload', requireAuth, upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ success: false, error: 'No file uploaded' });
+    }
+    const publicUrl = `/uploads/${req.file.filename}`;
+    res.json({
+        success: true,
+        url: publicUrl,
+        filename: req.file.filename,
+        mimetype: req.file.mimetype,
+        size: req.file.size
+    });
+});
+
+router.get('/admin/media', requireAuth, (req, res) => {
+    fs.readdir(uploadsDir, (err, files) => {
+        if (err) return res.status(500).json({ success: false, error: 'Unable to read uploads directory' });
+        const allowedExt = /\.(jpe?g|png|webp|svg|gif|ico)$/i;
+        const items = (files || [])
+            .filter(f => allowedExt.test(f))
+            .map(f => {
+                const fullPath = path.join(uploadsDir, f);
+                const stat = fs.statSync(fullPath);
+                return {
+                    filename: f,
+                    url: `/uploads/${f}`,
+                    size: stat.size,
+                    createdAt: stat.mtimeMs
+                };
+            })
+            .sort((a, b) => b.createdAt - a.createdAt);
+        res.json({ success: true, media: items });
+    });
+});
+
+router.delete('/admin/media/:filename', requireAuth, (req, res) => {
+    const safeName = path.basename(String(req.params.filename || ''));
+    if (!safeName || safeName === '.' || safeName === '..') {
+        return res.status(400).json({ success: false, error: 'Invalid filename' });
+    }
+    const targetPath = path.join(uploadsDir, safeName);
+    if (!fs.existsSync(targetPath)) {
+        return res.status(404).json({ success: false, error: 'File not found' });
+    }
+    fs.unlink(targetPath, (err) => {
+        if (err) return res.status(500).json({ success: false, error: 'Failed to delete file' });
+        res.json({ success: true, message: 'Media file deleted' });
+    });
+});
+
+module.exports = router;

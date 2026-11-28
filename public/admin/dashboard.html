@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jyotsna Tech | Infrastructure NOC Dashboard</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="stylesheet" href="admin.css?v=fix_layout_20261124">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+</head>
+<body class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <!-- Top: Sidebar Brand Lockup -->
+        <a class="sidebar-brand" href="/" target="_blank" rel="noopener" title="Open Live Site (jyotsnatech.com)">
+            <div class="sidebar-brand-logo">
+                <img src="/logo-mark.png" alt="Jyotsna Tech Logo" />
+            </div>
+            <div class="sidebar-brand-text">
+                <div class="sidebar-brand-name">
+                    <span>Jyotsna</span><span class="brand-tech">Tech</span>
+                </div>
+                <div class="sidebar-brand-sub">
+                    <span class="sidebar-live-dot"></span>
+                    <span>NOC Console</span>
+                </div>
+            </div>
+        </a>
+
+        <!-- Middle: Scrollable Menu List with Custom Modest Scrollbar -->
+        <nav class="sidebar-scroll sidebar-nav">
+            <button class="nav-item active" data-section="overview">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Overview</span>
+            </button>
+
+            <button class="nav-item" data-section="leads">
+                <span class="material-symbols-outlined">inbox</span>
+                <span>Leads</span>
+                <span class="nav-item-badge" id="leadsBadge" style="display:none;">0</span>
+            </button>
+
+            <button class="nav-item" data-section="newsletter">
+                <span class="material-symbols-outlined">mark_email_read</span>
+                <span>Subscribers</span>
+            </button>
+
+            <p class="sidebar-section-label">Content</p>
+
+            <button class="nav-item" data-section="services">
+                <span class="material-symbols-outlined">dns</span>
+                <span>Services</span>
+            </button>
+
+            <button class="nav-item" data-section="team">
+                <span class="material-symbols-outlined">engineering</span>
+                <span>Team</span>
+            </button>
+
+            <button class="nav-item" data-section="testimonials">
+                <span class="material-symbols-outlined">format_quote</span>
+                <span>Reviews</span>
+            </button>
+
+            <button class="nav-item" data-section="blog">
+                <span class="material-symbols-outlined">article</span>
+                <span>Blog</span>
+            </button>
+
+            <button class="nav-item" data-section="promo">
+                <span class="material-symbols-outlined">campaign</span>
+                <span>Promotion Bar</span>
+            </button>
+
+            <button class="nav-item" data-section="media">
+                <span class="material-symbols-outlined">perm_media</span>
+                <span>Media Library</span>
+            </button>
+
+            <p class="sidebar-section-label">System</p>
+
+            <button class="nav-item" data-section="settings">
+                <span class="material-symbols-outlined">tune</span>
+                <span>Settings</span>
+            </button>
+
+            <button class="nav-item" data-section="account">
+                <span class="material-symbols-outlined">admin_panel_settings</span>
+                <span>Account</span>
+            </button>
+
+            <a class="nav-item" href="/" target="_blank" rel="noopener">
+                <span class="material-symbols-outlined">open_in_new</span>
+                <span>View Site</span>
+            </a>
+        </nav>
+
+        <!-- Bottom: Permanently Anchored Bottom Corner Footer -->
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar" id="userAvatar">A</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name" id="userName">Administrator</div>
+                    <div class="sidebar-user-role">Super Admin</div>
+                </div>
+            </div>
+            <button class="sidebar-logout-btn" onclick="handleLogout()" title="Log out of admin panel">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="topbar-page-title" id="topbarTitle">NOC Overview</div>
+                <div class="topbar-breadcrumb">Jyotsna Tech / Admin / <span id="topbarBreadcrumb">Overview</span></div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-status">
+                    <span style="width:7px; height:7px; border-radius:50%; background:#10B981;"></span>
+                    Telemetry Online
+                </div>
+                <button class="icon-btn" onclick="refreshCurrentSection()" title="Reload data">
+                    <span class="material-symbols-outlined">refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="page-content">
+
+            <!-- SECTION: OVERVIEW -->
+            <section class="admin-section active" id="sec-overview">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Telemetry &amp; Operations Center</h2>
+                        <p class="section-subtitle">Real-time inbound inquiries, domain deliverability requests, and service health.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card s1">
+                        <div class="stat-icon"><span class="material-symbols-outlined">contact_mail</span></div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-leads">—</div>
+                            <div class="stat-label">Total Inquiries</div>
+                        </div>
+                    </div>
+                    <div class="stat-card s2">
+                        <div class="stat-icon"><span class="material-symbols-outlined">mark_email_unread</span></div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-leads-unread">—</div>
+                            <div class="stat-label">Unread Leads</div>
+                        </div>
+                    </div>
+                    <div class="stat-card s4">
+                        <div class="stat-icon"><span class="material-symbols-outlined">forward_to_inbox</span></div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-newsletter">—</div>
+                            <div class="stat-label">Dispatch Readers</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Inbound Inquiries</h3>
+                        <button class="btn btn-secondary" onclick="switchSection('leads')">View All Leads →</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Sender</th>
+                                    <th>Company</th>
+                                    <th>Service Interest</th>
+                                    <th>Status</th>
+                                    <th>Received</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overviewRecentLeadsTable">
+                                <tr><td colspan="5" style="text-align:center; color:#94A3B8;">Loading inquiries...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: LEADS INBOX -->
+            <section class="admin-section" id="sec-leads">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+                    <div>
+                        <h2 class="section-title">Inbound Contact Leads</h2>
+                        <p class="section-subtitle">Inquiries submitted via enterprise consultation form.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="exportLeadsExcel()" style="display:inline-flex; align-items:center; gap:8px;">
+                        <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+                        <span>Export to Excel</span>
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Sender</th>
+                                    <th>Contact</th>
+                                    <th>Company / Org</th>
+                                    <th>Required Capability</th>
+                                    <th>Estimated Volume</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leadsTableBody">
+                                <tr><td colspan="8" style="text-align:center; color:#94A3B8;">Loading leads...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: NEWSLETTER -->
+            <section class="admin-section" id="sec-newsletter">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Deliverability Dispatch Subscribers</h2>
+                        <p class="section-subtitle">Engineering subscriber list receiving bi-weekly ISP benchmarks.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subscriber Email</th>
+                                    <th>Status</th>
+                                    <th>Subscribed At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="newsletterTableBody">
+                                <tr><td colspan="4" style="text-align:center; color:#94A3B8;">Loading subscribers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: SERVICES -->
+            <section class="admin-section" id="sec-services">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Email Infrastructure Services</h2>
+                        <p class="section-subtitle">Manage service offerings shown across homepage and services page.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openServiceModal()">
+                        <span class="material-symbols-outlined">add</span>
+                        Add Capability
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Service Title</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesTableBody">
+                                <tr><td colspan="5" style="text-align:center; color:#94A3B8;">Loading services...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TEAM -->
+            <section class="admin-section" id="sec-team">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Engineering Leadership &amp; SREs</h2>
+                        <p class="section-subtitle">Manage infrastructure engineers and leadership roster.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openTeamModal()">
+                        <span class="material-symbols-outlined">person_add</span>
+                        Add Engineer
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Initials</th>
+                                    <th>Name</th>
+                                    <th>Role / Focus</th>
+                                    <th>Order</th>
+                                    <th>Visibility</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teamTableBody">
+                                <tr><td colspan="6" style="text-align:center; color:#94A3B8;">Loading team...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: TESTIMONIALS -->
+            <section class="admin-section" id="sec-testimonials">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Enterprise Client Reviews</h2>
+                        <p class="section-subtitle">Quotes and ratings from engineering leaders.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openTestimonialModal()">
+                        <span class="material-symbols-outlined">add_comment</span>
+                        Add Review
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Author</th>
+                                    <th>Role &amp; Company</th>
+                                    <th>Review Quote</th>
+                                    <th>Rating</th>
+                                    <th>Published</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="testimonialsTableBody">
+                                <tr><td colspan="6" style="text-align:center; color:#94A3B8;">Loading reviews...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: BLOG -->
+            <section class="admin-section" id="sec-blog">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Technical Articles &amp; Guides</h2>
+                        <p class="section-subtitle">In-depth deliverability and MTA architecture papers.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openBlogModal()">
+                        <span class="material-symbols-outlined">post_add</span>
+                        Create Guide
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Article Title</th>
+                                    <th>Slug</th>
+                                    <th>Author</th>
+                                    <th>Tag</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blogTableBody">
+                                <tr><td colspan="6" style="text-align:center; color:#94A3B8;">Loading articles...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: SETTINGS -->
+            <section class="admin-section" id="sec-settings">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">System Settings &amp; Server Availability</h2>
+                        <p class="section-subtitle">Control live site deployment, scheduled maintenance mode, contact coordinates, and social handles.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <span class="material-symbols-outlined">save</span>
+                        Save All Settings
+                    </button>
+                </div>
+
+                <!-- NEW: Server Status & Maintenance Controls (Matching AS Creates) -->
+                <div class="card" style="margin-bottom: 24px; border: 1px solid var(--color-border-light); box-shadow: var(--shadow-sm);">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h3 class="card-title">Website Status &amp; Server Availability</h3>
+                            <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--color-text-secondary);">Control whether your website is currently live to the public, stopped with a Coming Soon screen, or undergoing scheduled maintenance.</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <a href="/coming-soon" target="_blank" class="btn btn-secondary" style="font-size:12px; padding:6px 14px; display:inline-flex; align-items:center; gap:6px;">
+                                <span class="material-symbols-outlined" style="font-size:16px;">visibility</span>
+                                Preview Coming Soon
+                            </a>
+                            <a href="/maintenance" target="_blank" class="btn btn-secondary" style="font-size:12px; padding:6px 14px; display:inline-flex; align-items:center; gap:6px;">
+                                <span class="material-symbols-outlined" style="font-size:16px;">visibility</span>
+                                Preview Maintenance
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body" style="display:flex; flex-direction:column; gap:12px; padding: 20px 24px;">
+                        <!-- Row 1: Website Status (Live / Stop Website) -->
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <div class="toggle-info">
+                                <div class="toggle-name" style="display: flex; align-items: center;">
+                                    Website Status 
+                                    <span id="live-status-indicator" style="margin-left: 12px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; background: rgba(32, 201, 151, 0.1); color: #20c997;">
+                                        <span id="live-status-dot" style="width: 6px; height: 6px; border-radius: 50%; background: #20c997; display: inline-block; box-shadow: 0 0 8px rgba(32,201,151,0.5);"></span>
+                                        <span id="live-status-text">Live</span>
+                                    </span>
+                                </div>
+                                <div class="toggle-desc">Control whether your website is currently live to the public or showing a "Coming Soon" screen.</div>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary" id="btn-toggle-status" type="button" onclick="toggleSiteDeployment()" style="min-width: 160px; transition: all 0.3s; display: flex; align-items: center; justify-content: center; border: none; background: #ff4d4f; color: #ffffff; border-radius: 12px; padding: 10px 20px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 14px rgba(255, 77, 79, 0.3); cursor: pointer;">
+                                    <span id="toggle-status-icon" style="display:inline-flex; margin-right:8px;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                    </span>
+                                    <span id="toggle-status-text">Stop Website</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Maintenance Mode (Toggle Switch) -->
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <div class="toggle-info">
+                                <div class="toggle-name">Maintenance Mode</div>
+                                <div class="toggle-desc">Show a maintenance page to visitors while the site is updated.</div>
+                            </div>
+                            <label class="toggle-switch" aria-label="Toggle maintenance mode">
+                                <input type="checkbox" id="maintenanceMode" onchange="toggleMaintenanceMode()">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">General Platform Config</h3></div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Site Name</label>
+                                <input class="admin-input" type="text" id="set-siteName" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Tagline</label>
+                                <input class="admin-input" type="text" id="set-tagline" />
+                            </div>
+                        </div>
+                        <div class="admin-input-group">
+                            <label class="admin-label">Site Meta Description</label>
+                            <textarea class="admin-textarea" id="set-description" style="min-height:70px;"></textarea>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">Engineering HQ &amp; NOC Contact Coordinates</h3></div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Physical HQ Address</label>
+                                <input class="admin-input" type="text" id="set-address" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Primary Ops Email</label>
+                                <input class="admin-input" type="email" id="set-email" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Direct Phone</label>
+                                <input class="admin-input" type="text" id="set-phone" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">24/7 SRE NOC Phone</label>
+                                <input class="admin-input" type="text" id="set-nocPhone" />
+                            </div>
+                        </div>
+                        <div class="admin-input-group">
+                            <label class="admin-label">Google Maps Embed URL</label>
+                            <input class="admin-input" type="text" id="set-mapLink" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: PROMOTION BAR & POPUP -->
+            <section class="admin-section" id="sec-promo">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Promotion Bar &amp; Popup</h2>
+                        <p class="section-subtitle">Manage the scrolling top announcement bar and first-visit promotional popup.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="savePromoSection(this)">
+                        <span class="material-symbols-outlined">save</span>
+                        Save Promotion
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <h3 class="card-title">Promotional Announcement Bar</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Scrolling announcement banner displayed across the top of the website.</p>
+                        </div>
+                        <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:700; color:#1E293B;">
+                            <span>Enabled</span>
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="set-promoEnabled" />
+                                <span class="toggle-slider"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:20px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Announcement Message</label>
+                                <input class="admin-input" type="text" id="set-promoText" placeholder="⚡ Special offer — Get a free consultation this month!" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Button Label (Optional)</label>
+                                <input class="admin-input" type="text" id="set-promoBtnText" placeholder="Contact Us →" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Button Destination URL</label>
+                                <input class="admin-input" type="text" id="set-promoBtnUrl" placeholder="/contact" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Scroll Speed (Seconds)</label>
+                                <input class="admin-input" type="number" id="set-promoSpeed" min="5" max="120" value="60" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px;">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <h3 class="card-title">Promotional Popup Image</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">First-visit promotional banner popup (supports desktop &amp; mobile images).</p>
+                        </div>
+                        <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:700; color:#1E293B;">
+                            <span>Enabled</span>
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="set-popupEnabled" />
+                                <span class="toggle-slider"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="card-body">
+                        <div class="admin-input-group">
+                            <label class="admin-label">Popup Click Destination URL (Optional)</label>
+                            <input class="admin-input" type="text" id="set-popupLinkUrl" placeholder="/contact or https://..." />
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:20px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Desktop Popup Image URL</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input class="admin-input" type="text" id="set-popupDesktopImg" placeholder="/uploads/... or https://..." style="flex:1;" />
+                                    <input type="file" id="popup-desktop-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'set-popupDesktopImg')" />
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('popup-desktop-upload').click()">Upload</button>
+                                </div>
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Mobile Popup Image URL</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input class="admin-input" type="text" id="set-popupMobileImg" placeholder="/uploads/... or https://..." style="flex:1;" />
+                                    <input type="file" id="popup-mobile-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'set-popupMobileImg')" />
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('popup-mobile-upload').click()">Upload</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: LOCAL MEDIA LIBRARY -->
+            <section class="admin-section" id="sec-media">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Media Library</h2>
+                        <p class="section-subtitle">Upload images directly to your server (<code>/uploads/</code>) and copy links for blogs, popups, or pages.</p>
+                    </div>
+                    <div>
+                        <input type="file" id="media-library-upload" accept="image/*" multiple style="display:none;" onchange="uploadMediaFile(this)" />
+                        <button type="button" class="btn btn-primary" onclick="document.getElementById('media-library-upload').click()">
+                            <span class="material-symbols-outlined">cloud_upload</span>
+                            Upload Images
+                        </button>
+                    </div>
+                </div>
+
+                <div id="mediaGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:18px;">
+                    <div class="card" style="padding:24px; text-align:center; color:#94A3B8; grid-column:1/-1;">Loading media files...</div>
+                </div>
+            </section>
+
+            <!-- SECTION: ACCOUNT SECURITY -->
+            <section class="admin-section" id="sec-account">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Account Security</h2>
+                        <p class="section-subtitle">Update administrator credentials and master password.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="max-width:600px;">
+                    <div class="card-body">
+                        <form onsubmit="handleAccountUpdate(event)">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Display Name</label>
+                                <input class="admin-input" type="text" id="acc-name" required />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Administrator Email</label>
+                                <input class="admin-input" type="email" id="acc-email" required />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">New Password (leave blank to keep current)</label>
+                                <input class="admin-input" type="password" id="acc-password" placeholder="••••••••••" />
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="btnUpdateAccount">Update Credentials</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- MODAL: Service Form -->
+    <div class="modal-overlay" id="serviceModal">
+        <div class="modal-card">
+            <h3 class="card-title" id="serviceModalTitle" style="margin-bottom:20px;">Add MTA Service</h3>
+            <form onsubmit="handleSaveService(event)">
+                <input type="hidden" id="service-id" />
+                <div class="admin-input-group">
+                    <label class="admin-label">Service Title</label>
+                    <input class="admin-input" type="text" id="service-title" required />
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Description</label>
+                    <textarea class="admin-textarea" id="service-desc" required></textarea>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Features (one per line)</label>
+                    <textarea class="admin-textarea" id="service-features" placeholder="Feature 1&#10;Feature 2&#10;Feature 3"></textarea>
+                </div>
+                <div style="display:flex; gap:16px; margin-bottom:20px;">
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Display Order</label>
+                        <input class="admin-input" type="number" id="service-order" value="1" />
+                    </div>
+                    <div class="admin-input-group" style="flex:1; display:flex; align-items:center; padding-top:24px;">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="service-active" checked />
+                                <span class="toggle-slider"></span>
+                            </span>
+                            <span style="font-size:14px; font-weight:600;">Active</span>
+                        </label>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Capability</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Team Form -->
+    <div class="modal-overlay" id="teamModal">
+        <div class="modal-card" style="max-width:700px; max-height:90vh; overflow-y:auto;">
+            <h3 class="card-title" id="teamModalTitle" style="margin-bottom:20px;">Add Team Member</h3>
+            <form onsubmit="handleSaveTeam(event)">
+                <input type="hidden" id="team-id" />
+                <div style="display:flex; gap:14px;">
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Full Name</label>
+                        <input class="admin-input" type="text" id="team-name" required />
+                    </div>
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Role / Title</label>
+                        <input class="admin-input" type="text" id="team-role" required />
+                    </div>
+                </div>
+                <div style="display:flex; gap:14px;">
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Company</label>
+                        <input class="admin-input" type="text" id="team-company" placeholder="Jyotsnatech DigitalVentures Pvt. Ltd." />
+                    </div>
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Phone</label>
+                        <input class="admin-input" type="text" id="team-phone" placeholder="+91 ..." />
+                    </div>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Website URL</label>
+                    <input class="admin-input" type="url" id="team-website" placeholder="https://jyotsnatechdigitalventures.com/" />
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Short Bio / Summary</label>
+                    <textarea class="admin-textarea" id="team-bio" rows="2"></textarea>
+                </div>
+                <div style="display:flex; gap:14px;">
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">POV Pre-Heading</label>
+                        <input class="admin-input" type="text" id="team-pov-pre" placeholder="Founder's POV" />
+                    </div>
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">POV Title</label>
+                        <input class="admin-input" type="text" id="team-pov-title" placeholder="Dependable Digital Growth" />
+                    </div>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">POV Statement (Founder Showdown)</label>
+                    <textarea class="admin-textarea" id="team-pov-text" rows="3"></textarea>
+                </div>
+                <input type="hidden" id="team-image" />
+                <div style="display:flex; gap:16px; margin-bottom:20px; align-items:center;">
+                    <div class="admin-input-group" style="flex:1; margin-bottom:0;">
+                        <label class="admin-label">Display Order</label>
+                        <input class="admin-input" type="number" id="team-order" value="1" />
+                    </div>
+                    <div class="admin-input-group" style="flex:1; display:flex; align-items:center; gap:16px; padding-top:20px; margin-bottom:0;">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="team-founder" />
+                                <span class="toggle-slider"></span>
+                            </span>
+                            <span style="font-size:14px; font-weight:600;">Founder</span>
+                        </label>
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="team-visible" checked />
+                                <span class="toggle-slider"></span>
+                            </span>
+                            <span style="font-size:14px; font-weight:600;">Visible</span>
+                        </label>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Testimonial Form -->
+    <div class="modal-overlay" id="testimonialModal">
+        <div class="modal-card" style="max-width:700px; max-height:90vh; overflow-y:auto;">
+            <h3 class="card-title" id="testimonialModalTitle" style="margin-bottom:20px;">Add Client Review</h3>
+            <form onsubmit="handleSaveTestimonial(event)">
+                <input type="hidden" id="test-id" />
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+                    <div class="admin-input-group">
+                        <label class="admin-label">Author Name</label>
+                        <input class="admin-input" type="text" id="test-name" required />
+                    </div>
+                    <div class="admin-input-group">
+                        <label class="admin-label">Author Role &amp; Organization</label>
+                        <input class="admin-input" type="text" id="test-role" placeholder="e.g. VP Engineering, Acme FinTech" required />
+                    </div>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Author Photo (Optional)</label>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <input class="admin-input" type="text" id="test-image" placeholder="https://... or /uploads/..." style="flex:1;" />
+                        <input type="file" id="test-image-upload" accept="image/*" style="display:none;" onchange="uploadTestimonialAuthorImage(this)" />
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('test-image-upload').click()" style="white-space:nowrap;">Upload Photo</button>
+                    </div>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Review Quote (Rich Text Editor)</label>
+                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:6px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+                            <button type="button" class="icon-btn" onclick="execTestCmd('bold')" title="Bold" style="font-weight:800;">B</button>
+                            <button type="button" class="icon-btn" onclick="execTestCmd('italic')" title="Italic" style="font-style:italic; font-family:serif;">I</button>
+                            <button type="button" class="icon-btn" onclick="execTestCmd('underline')" title="Underline" style="text-decoration:underline;">U</button>
+                            <label title="Highlight Color" style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px; font-weight:700; padding:3px 6px; border:1px solid #E2E8F0; border-radius:6px; background:#fff;">
+                                <span style="background:#FEF08A; padding:0 3px;">H</span>
+                                <input type="color" value="#fef08a" onchange="execTestCmd('hiliteColor', this.value)" style="width:16px; height:16px; border:none; padding:0; background:none; cursor:pointer;" />
+                            </label>
+                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                            <button type="button" class="icon-btn" onclick="execTestCmd('insertUnorderedList')" title="Bullet List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_bulleted</span></button>
+                            <button type="button" class="icon-btn" onclick="insertTestLink()" title="Insert Link"><span class="material-symbols-outlined" style="font-size:17px;">link</span></button>
+                            <button type="button" class="icon-btn" onclick="execTestCmd('undo')" title="Undo"><span class="material-symbols-outlined" style="font-size:17px;">undo</span></button>
+                            <button type="button" class="icon-btn" onclick="execTestCmd('redo')" title="Redo"><span class="material-symbols-outlined" style="font-size:17px;">redo</span></button>
+                            <button type="button" class="icon-btn" onclick="execTestCmd('removeFormat')" title="Clear Formatting"><span class="material-symbols-outlined" style="font-size:17px;">format_clear</span></button>
+                        </div>
+                        <div id="test-editor" contenteditable="true" style="min-height:130px; max-height:240px; overflow-y:auto; padding:14px 16px; font-size:14px; line-height:1.65; color:#1E293B; outline:none;"></div>
+                    </div>
+                    <textarea id="test-quote" style="display:none;"></textarea>
+                </div>
+                <div style="display:flex; gap:16px; margin-bottom:20px;">
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Rating (Stars)</label>
+                        <input class="admin-input" type="number" id="test-rating" min="1" max="5" value="5" />
+                    </div>
+                    <div class="admin-input-group" style="flex:1;">
+                        <label class="admin-label">Order</label>
+                        <input class="admin-input" type="number" id="test-order" value="1" />
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Blog Form -->
+    <div class="modal-overlay" id="blogModal">
+        <div class="modal-card" style="max-width:800px; max-height:90vh; overflow-y:auto;">
+            <h3 class="card-title" id="blogModalTitle" style="margin-bottom:20px;">Create Technical Guide</h3>
+            <form onsubmit="handleSaveBlog(event)">
+                <input type="hidden" id="blog-id" />
+                <div class="admin-input-group">
+                    <label class="admin-label">Article Title</label>
+                    <input class="admin-input" type="text" id="blog-title" required />
+                </div>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+                    <div class="admin-input-group">
+                        <label class="admin-label">Author</label>
+                        <input class="admin-input" type="text" id="blog-author" value="Jyotsna Tech SRE" />
+                    </div>
+                    <div class="admin-input-group">
+                        <label class="admin-label">Topic / Tag</label>
+                        <input class="admin-input" type="text" id="blog-tag" value="MTA Architecture" />
+                    </div>
+                    <div class="admin-input-group">
+                        <label class="admin-label">Read Time</label>
+                        <input class="admin-input" type="text" id="blog-readtime" value="8 min read" />
+                    </div>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Featured Cover Image (Optional)</label>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <input class="admin-input" type="text" id="blog-image" placeholder="https://... or /uploads/..." style="flex:1;" />
+                        <input type="file" id="blog-cover-upload" accept="image/*" style="display:none;" onchange="uploadBlogCoverImage(this)" />
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('blog-cover-upload').click()" style="white-space:nowrap;">Upload Cover</button>
+                    </div>
+                </div>
+                <div class="admin-input-group" style="display:flex; align-items:center; gap:12px; padding-top:4px;">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="blog-featured" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <label for="blog-featured" class="admin-label" style="margin:0; cursor:pointer;">Feature in "Featured Insights" on Blog page</label>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Excerpt / Summary</label>
+                    <textarea class="admin-textarea" id="blog-excerpt" style="min-height:70px;"></textarea>
+                </div>
+                <div class="admin-input-group">
+                    <label class="admin-label">Article Document (MS Word–Style Rich Editor)</label>
+                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
+                        <!-- Word-style Formatting Toolbar -->
+                        <div id="blogEditorToolbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:8px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+                            <select onchange="execBlogCmd('formatBlock', this.value); this.value='p';" title="Heading Style" style="padding:4px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:600; background:#fff; color:#1E293B;">
+                                <option value="p">Normal Text</option>
+                                <option value="h1">Heading 1</option>
+                                <option value="h2">Heading 2</option>
+                                <option value="h3">Heading 3</option>
+                                <option value="blockquote">Quote</option>
+                            </select>
+                            <select onchange="execBlogFontSize(this.value); this.value='';" title="Font Size" style="padding:4px 6px; border:1px solid #CBD5E1; border-radius:6px; font-size:12px; background:#fff; color:#1E293B;">
+                                <option value="">Size</option>
+                                <option value="2">Small</option>
+                                <option value="3">Normal</option>
+                                <option value="4">Medium</option>
+                                <option value="5">Large</option>
+                                <option value="6">XL</option>
+                            </select>
+                            <span style="width:1px; height:20px; background:#CBD5E1; margin:0 3px;"></span>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('bold')" title="Bold (Ctrl+B)" style="font-weight:800;">B</button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('italic')" title="Italic (Ctrl+I)" style="font-style:italic; font-family:serif;">I</button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('underline')" title="Underline (Ctrl+U)" style="text-decoration:underline;">U</button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('strikeThrough')" title="Strikethrough" style="text-decoration:line-through;">S</button>
+                            <span style="width:1px; height:20px; background:#CBD5E1; margin:0 3px;"></span>
+                            <label title="Text Color" style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px; font-weight:700; padding:3px 6px; border:1px solid #E2E8F0; border-radius:6px; background:#fff;">
+                                <span>A</span>
+                                <input type="color" value="#0f172a" onchange="execBlogCmd('foreColor', this.value)" style="width:16px; height:16px; border:none; padding:0; background:none; cursor:pointer;" />
+                            </label>
+                            <label title="Highlight Color" style="display:inline-flex; align-items:center; gap:2px; cursor:pointer; font-size:11px; font-weight:700; padding:3px 6px; border:1px solid #E2E8F0; border-radius:6px; background:#fff;">
+                                <span style="background:#FEF08A; padding:0 3px;">H</span>
+                                <input type="color" value="#fef08a" onchange="execBlogCmd('hiliteColor', this.value)" style="width:16px; height:16px; border:none; padding:0; background:none; cursor:pointer;" />
+                            </label>
+                            <span style="width:1px; height:20px; background:#CBD5E1; margin:0 3px;"></span>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('insertUnorderedList')" title="Bullet List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_bulleted</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('insertOrderedList')" title="Numbered List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_numbered</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('justifyLeft')" title="Align Left"><span class="material-symbols-outlined" style="font-size:17px;">format_align_left</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('justifyCenter')" title="Align Center"><span class="material-symbols-outlined" style="font-size:17px;">format_align_center</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('justifyRight')" title="Align Right"><span class="material-symbols-outlined" style="font-size:17px;">format_align_right</span></button>
+                            <span style="width:1px; height:20px; background:#CBD5E1; margin:0 3px;"></span>
+                            <button type="button" class="icon-btn" onclick="insertBlogLink()" title="Insert Link"><span class="material-symbols-outlined" style="font-size:17px;">link</span></button>
+                            <input type="file" id="blog-inline-img-upload" accept="image/*" style="display:none;" onchange="uploadBlogInlineImage(this)" />
+                            <button type="button" class="icon-btn" onclick="document.getElementById('blog-inline-img-upload').click()" title="Upload & Insert Image" style="color:#2563EB;"><span class="material-symbols-outlined" style="font-size:17px;">add_photo_alternate</span></button>
+                            <button type="button" class="icon-btn" onclick="insertBlogImageUrl()" title="Insert Image by URL"><span class="material-symbols-outlined" style="font-size:17px;">image</span></button>
+                            <button type="button" class="icon-btn" onclick="insertBlogTable()" title="Insert Table"><span class="material-symbols-outlined" style="font-size:17px;">table_chart</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('insertHorizontalRule')" title="Insert Divider"><span class="material-symbols-outlined" style="font-size:17px;">horizontal_rule</span></button>
+                            <span style="width:1px; height:20px; background:#CBD5E1; margin:0 3px;"></span>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('undo')" title="Undo"><span class="material-symbols-outlined" style="font-size:17px;">undo</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('redo')" title="Redo"><span class="material-symbols-outlined" style="font-size:17px;">redo</span></button>
+                            <button type="button" class="icon-btn" onclick="execBlogCmd('removeFormat')" title="Clear Formatting"><span class="material-symbols-outlined" style="font-size:17px;">format_clear</span></button>
+                        </div>
+                        <!-- Editable Word-like Document Surface -->
+                        <div id="blog-editor" contenteditable="true" style="min-height:260px; max-height:400px; overflow-y:auto; padding:18px 22px; font-size:15px; line-height:1.75; color:#1E293B; outline:none;" placeholder="Write your article here, format headings, paste or upload images..."></div>
+                    </div>
+                    <textarea id="blog-content" style="display:none;"></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:12px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModals()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Publish Guide</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Lead Detail View -->
+    <div class="modal-overlay" id="leadViewModal">
+        <div class="modal-card" style="max-width:640px; max-height:90vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+                <div>
+                    <h3 class="card-title" style="margin:0;">Lead Enquiry Details</h3>
+                    <p id="lead-view-date" style="font-size:12px; color:#64748B; margin-top:4px;"></p>
+                </div>
+                <span id="lead-view-status" class="badge badge-unread">New</span>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px; padding:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;">
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Name</div><div id="lead-view-name" style="font-size:14px; font-weight:700; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Email</div><div id="lead-view-email" style="font-size:14px; color:#2563EB; margin-top:2px; word-break:break-all;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Phone</div><div id="lead-view-phone" style="font-size:14px; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Company / Org</div><div id="lead-view-company" style="font-size:14px; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Required Service</div><div id="lead-view-service" style="font-size:14px; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Budget / Volume</div><div id="lead-view-budget" style="font-size:14px; color:#0F172A; margin-top:2px;"></div></div>
+            </div>
+            <div class="admin-input-group">
+                <label class="admin-label">Subject</label>
+                <div id="lead-view-subject" style="padding:10px 12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:14px; font-weight:600; color:#0F172A;"></div>
+            </div>
+            <div class="admin-input-group">
+                <label class="admin-label">Message / Project Details</label>
+                <div id="lead-view-message" style="padding:12px 14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:14px; line-height:1.65; color:#334155; white-space:pre-wrap; min-height:90px;"></div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                <a id="lead-view-reply" href="#" class="btn btn-primary" style="text-decoration:none;">Reply via Email</a>
+                <button type="button" class="btn btn-secondary" onclick="closeModals()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Slow-Network & Upload Progress Popup -->
+    <div id="adminProgressPopup" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.45); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#ffffff; border-radius:18px; padding:24px 28px; max-width:360px; width:100%; box-shadow:0 24px 48px -12px rgba(15,23,42,0.28); border:1px solid #E2E8F0; text-align:center;">
+            <div style="width:44px; height:44px; margin:0 auto 14px; border-radius:9999px; border:3px solid #DBEAFE; border-top-color:#2563EB; animation:spinAdminLoader 0.8s linear infinite;"></div>
+            <div id="adminProgressTitle" style="font-size:15px; font-weight:800; color:#0F172A;">Working on it...</div>
+            <div id="adminProgressSubtitle" style="font-size:12px; color:#64748B; margin-top:4px;">Please wait while we process your request.</div>
+            <div id="adminProgressBarWrap" style="display:none; width:100%; height:8px; background:#E2E8F0; border-radius:9999px; overflow:hidden; margin-top:14px;">
+                <div id="adminProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg,#2563EB,#4F46E5); border-radius:9999px; transition:width 0.25s ease;"></div>
+            </div>
+        </div>
+    </div>
+    <style>@keyframes spinAdminLoader { to { transform: rotate(360deg); } }</style>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Smart Slow-Network & Upload Progress Popup Helpers
+        let slowNetTimer = null;
+        function showProgressPopup(title, subtitle, percent = null) {
+            const el = document.getElementById('adminProgressPopup');
+            if (!el) return;
+            document.getElementById('adminProgressTitle').textContent = title || 'Loading...';
+            document.getElementById('adminProgressSubtitle').textContent = subtitle || 'Please wait...';
+            const barWrap = document.getElementById('adminProgressBarWrap');
+            const bar = document.getElementById('adminProgressBar');
+            if (barWrap && bar) {
+                if (percent !== null && Number.isFinite(percent)) {
+                    barWrap.style.display = 'block';
+                    bar.style.width = Math.max(5, Math.min(100, percent)) + '%';
+                } else {
+                    barWrap.style.display = 'none';
+                    bar.style.width = '0%';
+                }
+            }
+            el.style.display = 'flex';
+        }
+        function hideProgressPopup() {
+            if (slowNetTimer) { clearTimeout(slowNetTimer); slowNetTimer = null; }
+            const el = document.getElementById('adminProgressPopup');
+            if (el) el.style.display = 'none';
+        }
+        // Automatically show loader only when a fetch takes > 2500ms (genuine long network delay) or during file uploads
+        const _origFetch = window.fetch;
+        window.fetch = async function(...args) {
+            const isUpload = args[1] && args[1].body instanceof FormData;
+            if (isUpload) {
+                showProgressPopup('Uploading File...', 'Saving image securely to server.');
+            } else {
+                if (slowNetTimer) clearTimeout(slowNetTimer);
+                slowNetTimer = setTimeout(() => {
+                    showProgressPopup('Still Connecting...', 'Network is taking longer than usual...');
+                }, 2500);
+            }
+            try {
+                return await _origFetch.apply(this, args);
+            } finally {
+                hideProgressPopup();
+            }
+        };
+
+        // Professional Button Saving State Helper (inline spinner + "Saving...")
+        document.addEventListener('submit', (e) => {
+            const form = e.target;
+            const btn = form && form.querySelector('button[type="submit"]');
+            if (!btn || btn.dataset.saving === '1') return;
+            btn.dataset.saving = '1';
+            btn.dataset.origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.style.opacity = '0.82';
+            btn.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.45);border-top-color:#fff;border-radius:9999px;animation:spinAdminLoader 0.7s linear infinite;vertical-align:middle;margin-right:6px;"></span>Saving...`;
+            setTimeout(() => {
+                if (btn.dataset.saving === '1') {
+                    btn.disabled = false;
+                    btn.style.opacity = '';
+                    btn.innerHTML = btn.dataset.origHtml || 'Save';
+                    delete btn.dataset.saving;
+                }
+            }, 1200);
+        }, true);
+        // State
+        let currentSection = 'overview';
+        let currentUser = null;
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span class="material-symbols-outlined" style="font-size:18px;">${type === 'success' ? 'check_circle' : 'error'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Section Routing
+        document.querySelectorAll('.nav-item[data-section]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchSection(btn.dataset.section);
+            });
+        });
+
+        function switchSection(secId) {
+            currentSection = secId;
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.querySelector(`.nav-item[data-section="${secId}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            const sec = document.getElementById(`sec-${secId}`);
+            if (sec) sec.classList.add('active');
+
+            const titleMap = {
+                overview: 'NOC Overview',
+                leads: 'Inbound Leads Inbox',
+                audits: 'Deliverability Audits',
+                newsletter: 'Dispatch Subscribers',
+                services: 'MTA Capabilities',
+                team: 'Engineering Leadership',
+                testimonials: 'Client Reviews',
+                blog: 'Technical Guides',
+                settings: 'System Telemetry',
+                account: 'Account Security'
+            };
+            document.getElementById('topbarTitle').textContent = titleMap[secId] || 'Dashboard';
+            document.getElementById('topbarBreadcrumb').textContent = titleMap[secId] || 'Dashboard';
+
+            loadSectionData(secId);
+        }
+
+        function refreshCurrentSection() {
+            loadSectionData(currentSection);
+            showToast('Refreshed data telemetry');
+        }
+
+        // Auth Check
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/admin/check-auth');
+                const data = await res.json();
+                if (!data.authenticated) {
+                    window.location.href = '/admin/login';
+                    return;
+                }
+                currentUser = data.user;
+                document.getElementById('userName').textContent = currentUser.name || 'Administrator';
+                document.getElementById('userAvatar').textContent = (currentUser.name || 'A')[0].toUpperCase();
+                document.getElementById('acc-name').value = currentUser.name || '';
+                document.getElementById('acc-email').value = currentUser.email || '';
+                loadSectionData('overview');
+            } catch (e) {
+                window.location.href = '/admin/login';
+            }
+        }
+
+        async function handleLogout() {
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin/login';
+        }
+
+        // Load Section Data
+        function loadSectionData(sec) {
+            if (sec === 'overview') loadOverview();
+            else if (sec === 'leads') loadLeads();
+            else if (sec === 'audits') loadAudits();
+            else if (sec === 'newsletter') loadNewsletter();
+            else if (sec === 'services') loadServices();
+            else if (sec === 'team') loadTeam();
+            else if (sec === 'testimonials') loadTestimonials();
+            else if (sec === 'blog') loadBlog();
+            else if (sec === 'promo') loadSettings();
+            else if (sec === 'media') loadMedia();
+            else if (sec === 'settings') loadSettings();
+        }
+
+        // 1. Overview
+        async function loadOverview() {
+            try {
+                const res = await fetch('/api/admin/overview');
+                const { stats } = await res.json();
+                if (stats) {
+                    document.getElementById('stat-leads').textContent = stats.leadsTotal;
+                    document.getElementById('stat-leads-unread').textContent = stats.leadsUnread;
+                    document.getElementById('stat-newsletter').textContent = stats.newsletterTotal;
+
+                    // Badges
+                    const leadsBadge = document.getElementById('leadsBadge');
+                    if (stats.leadsUnread > 0) {
+                        leadsBadge.style.display = 'inline-block';
+                        leadsBadge.textContent = stats.leadsUnread;
+                    } else {
+                        leadsBadge.style.display = 'none';
+                    }
+
+                    // Render recent leads table
+                    const tbody = document.getElementById('overviewRecentLeadsTable');
+                    if (stats.recentLeads && stats.recentLeads.length > 0) {
+                        tbody.innerHTML = stats.recentLeads.map(l => `
+                            <tr>
+                                <td><strong>${escapeHtml(l.name)}</strong><br/><span style="font-size:12px; color:#64748B;">${escapeHtml(l.email)}</span></td>
+                                <td>${escapeHtml(l.company || '—')}</td>
+                                <td>${escapeHtml(l.service || '—')}</td>
+                                <td><span class="badge ${l.is_read ? 'badge-read' : 'badge-unread'}">${l.is_read ? 'Read' : 'New Lead'}</span></td>
+                                <td style="font-size:12px; color:#64748B;">${new Date(l.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94A3B8;">No inquiries logged yet.</td></tr>`;
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // 2. Leads Inbox
+        async function exportLeadsExcel() {
+            try {
+                const res = await fetch('/api/admin/leads/export');
+                if (!res.ok) {
+                    alert('Failed to export leads. Please make sure you are logged in.');
+                    return;
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `jyotsnatech-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                console.error(e);
+                alert('Unable to export leads right now.');
+            }
+        }
+
+        let leadsList = [];
+        async function loadLeads() {
+            try {
+                const res = await fetch('/api/admin/leads');
+                const data = await res.json();
+                leadsList = data.leads || [];
+                const tbody = document.getElementById('leadsTableBody');
+                if (leadsList.length > 0) {
+                    tbody.innerHTML = leadsList.map(l => `
+                        <tr>
+                            <td><span class="badge ${l.is_read ? 'badge-read' : 'badge-unread'}">${l.is_read ? 'Read' : 'New'}</span></td>
+                            <td><strong>${escapeHtml(l.name)}</strong></td>
+                            <td><a href="mailto:${escapeHtml(l.email)}" style="color:#2563EB;">${escapeHtml(l.email)}</a></td>
+                            <td>${escapeHtml(l.company || '—')}</td>
+                            <td>${escapeHtml(l.service || '—')}</td>
+                            <td>${escapeHtml(l.budget || '—')}</td>
+                            <td style="font-size:12px; color:#64748B;">${new Date(l.created_at).toLocaleString()}</td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button class="icon-btn" onclick="viewLead(${l.id})" title="View Full Details">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">visibility</span>
+                                    </button>
+                                    <button class="icon-btn" onclick="toggleLeadRead(${l.id}, ${l.is_read ? 0 : 1})" title="${l.is_read ? 'Mark Unread' : 'Mark Read'}">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">${l.is_read ? 'mark_email_unread' : 'mark_email_read'}</span>
+                                    </button>
+                                    <button class="icon-btn danger" onclick="deleteLead(${l.id})" title="Delete">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94A3B8;">No leads recorded.</td></tr>`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function viewLead(id) {
+            const l = leadsList.find(x => x.id === id);
+            if (!l) return;
+            document.getElementById('lead-view-name').textContent = l.name || '—';
+            document.getElementById('lead-view-email').textContent = l.email || '—';
+            document.getElementById('lead-view-phone').textContent = l.phone || '—';
+            document.getElementById('lead-view-company').textContent = l.company || '—';
+            document.getElementById('lead-view-service').textContent = l.service || '—';
+            document.getElementById('lead-view-budget').textContent = l.budget || '—';
+            document.getElementById('lead-view-subject').textContent = l.subject || '—';
+            document.getElementById('lead-view-message').textContent = l.message || '—';
+            document.getElementById('lead-view-date').textContent = l.created_at ? 'Submitted: ' + new Date(l.created_at).toLocaleString() : '';
+
+            const statusEl = document.getElementById('lead-view-status');
+            statusEl.textContent = l.is_read ? 'Read' : 'New';
+            statusEl.className = 'badge ' + (l.is_read ? 'badge-read' : 'badge-unread');
+
+            const replyEl = document.getElementById('lead-view-reply');
+            replyEl.href = l.email ? `mailto:${l.email}?subject=${encodeURIComponent('Re: ' + (l.subject || 'Your Enquiry'))}` : '#';
+
+            document.getElementById('leadViewModal').classList.add('active');
+        }
+
+        async function toggleLeadRead(id, status) {
+            await fetch(`/api/admin/leads/${id}/read`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_read: status })
+            });
+            loadLeads();
+            loadOverview();
+        }
+
+        async function deleteLead(id) {
+            if (!confirm('Permanently delete this inquiry?')) return;
+            await fetch(`/api/admin/leads/${id}`, { method: 'DELETE' });
+            showToast('Lead deleted');
+            loadLeads();
+            loadOverview();
+        }
+
+        // 4. Newsletter
+        async function loadNewsletter() {
+            try {
+                const res = await fetch('/api/admin/newsletter');
+                const data = await res.json();
+                const tbody = document.getElementById('newsletterTableBody');
+                if (data.subscribers && data.subscribers.length > 0) {
+                    tbody.innerHTML = data.subscribers.map(s => `
+                        <tr>
+                            <td><strong>${escapeHtml(s.email)}</strong></td>
+                            <td><span class="badge badge-read">${escapeHtml(s.status)}</span></td>
+                            <td style="font-size:12px; color:#64748B;">${new Date(s.created_at).toLocaleString()}</td>
+                            <td>
+                                <button class="icon-btn danger" onclick="deleteNewsletter(${s.id})" title="Remove">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94A3B8;">No subscribers yet.</td></tr>`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function deleteNewsletter(id) {
+            if (!confirm('Remove this subscriber?')) return;
+            await fetch(`/api/admin/newsletter/${id}`, { method: 'DELETE' });
+            showToast('Subscriber removed');
+            loadNewsletter();
+            loadOverview();
+        }
+
+        // 5. Services CRUD
+        let servicesList = [];
+        async function loadServices() {
+            try {
+                const res = await fetch('/api/admin/services');
+                const data = await res.json();
+                servicesList = data.services || [];
+                const tbody = document.getElementById('servicesTableBody');
+                if (servicesList.length > 0) {
+                    tbody.innerHTML = servicesList.map(s => `
+                        <tr>
+                            <td><span style="font-weight:700; color:#64748B;">#${s.display_order}</span></td>
+                            <td><strong>${escapeHtml(s.title)}</strong></td>
+                            <td style="font-size:13px; color:#475569; max-width:350px;">${escapeHtml(s.description)}</td>
+                            <td><span class="badge ${s.is_active ? 'badge-read' : 'badge-unread'}">${s.is_active ? 'Active' : 'Disabled'}</span></td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button class="icon-btn" onclick="editService(${s.id})" title="Edit">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
+                                    </button>
+                                    <button class="icon-btn danger" onclick="deleteService(${s.id})" title="Delete">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#94A3B8;">No services defined.</td></tr>`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function openServiceModal() {
+            document.getElementById('service-id').value = '';
+            document.getElementById('service-title').value = '';
+            document.getElementById('service-desc').value = '';
+            document.getElementById('service-features').value = '';
+            document.getElementById('service-order').value = servicesList.length + 1;
+            document.getElementById('service-active').checked = true;
+            document.getElementById('serviceModalTitle').textContent = 'Add MTA Service';
+            document.getElementById('serviceModal').classList.add('active');
+        }
+
+        function editService(id) {
+            const s = servicesList.find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('service-id').value = s.id;
+            document.getElementById('service-title').value = s.title;
+            document.getElementById('service-desc').value = s.description;
+            document.getElementById('service-features').value = (s.features || []).join('\n');
+            document.getElementById('service-order').value = s.display_order || 1;
+            document.getElementById('service-active').checked = s.is_active === 1;
+            document.getElementById('serviceModalTitle').textContent = 'Edit MTA Service';
+            document.getElementById('serviceModal').classList.add('active');
+        }
+
+        async function handleSaveService(e) {
+            e.preventDefault();
+            const id = document.getElementById('service-id').value;
+            const title = document.getElementById('service-title').value.trim();
+            const description = document.getElementById('service-desc').value.trim();
+            const featsRaw = document.getElementById('service-features').value.split('\n').map(x => x.trim()).filter(Boolean);
+            const display_order = parseInt(document.getElementById('service-order').value) || 1;
+            const is_active = document.getElementById('service-active').checked ? 1 : 0;
+
+            const url = id ? `/api/admin/services/${id}` : '/api/admin/services';
+            const method = id ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, description, features: featsRaw, display_order, is_active })
+            });
+
+            closeModals();
+            showToast(id ? 'Service updated' : 'Service added');
+            loadServices();
+        }
+
+        async function deleteService(id) {
+            if (!confirm('Delete this service?')) return;
+            await fetch(`/api/admin/services/${id}`, { method: 'DELETE' });
+            showToast('Service deleted');
+            loadServices();
+        }
+
+        // 6. Team CRUD
+        let teamList = [];
+        async function loadTeam() {
+            try {
+                const res = await fetch('/api/admin/team');
+                const data = await res.json();
+                teamList = data.team || [];
+                const tbody = document.getElementById('teamTableBody');
+                if (teamList.length > 0) {
+                    tbody.innerHTML = teamList.map(t => {
+                        const initials = (t.name || 'JT').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+                        return `
+                        <tr>
+                            <td><span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#EFF6FF;color:#2563EB;font-weight:800;font-size:12px;border:1px solid #BFDBFE;">${escapeHtml(initials)}</span></td>
+                            <td><strong>${escapeHtml(t.name)}</strong>${t.is_founder ? ' <span class="badge badge-read" style="font-size:10px;margin-left:6px;">Founder</span>' : ''}</td>
+                            <td>${escapeHtml(t.role)}${t.phone ? '<div style="font-size:11px;color:#64748B;">' + escapeHtml(t.phone) + '</div>' : ''}</td>
+                            <td>#${t.display_order}</td>
+                            <td><span class="badge ${t.visible ? 'badge-read' : 'badge-unread'}">${t.visible ? 'Visible' : 'Hidden'}</span></td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button class="icon-btn" onclick="editTeam(${t.id})" title="Edit">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
+                                    </button>
+                                    <button class="icon-btn danger" onclick="deleteTeam(${t.id})" title="Delete">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `; }).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94A3B8;">No team members defined.</td></tr>`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function openTeamModal() {
+            document.getElementById('team-id').value = '';
+            document.getElementById('team-name').value = '';
+            document.getElementById('team-role').value = '';
+            document.getElementById('team-company').value = 'Jyotsnatech DigitalVentures Pvt. Ltd.';
+            document.getElementById('team-phone').value = '';
+            document.getElementById('team-website').value = 'https://jyotsnatechdigitalventures.com/';
+            document.getElementById('team-bio').value = '';
+            document.getElementById('team-pov-pre').value = '';
+            document.getElementById('team-pov-title').value = '';
+            document.getElementById('team-pov-text').value = '';
+            document.getElementById('team-image').value = '';
+            document.getElementById('team-order').value = teamList.length + 1;
+            document.getElementById('team-founder').checked = false;
+            document.getElementById('team-visible').checked = true;
+            document.getElementById('teamModalTitle').textContent = 'Add Team Member';
+            document.getElementById('teamModal').classList.add('active');
+        }
+
+        function editTeam(id) {
+            const t = teamList.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('team-id').value = t.id;
+            document.getElementById('team-name').value = t.name;
+            document.getElementById('team-role').value = t.role || '';
+            document.getElementById('team-company').value = t.company || '';
+            document.getElementById('team-phone').value = t.phone || '';
+            document.getElementById('team-website').value = t.website || '';
+            document.getElementById('team-bio').value = t.bio || '';
+            document.getElementById('team-pov-pre').value = t.pov_pre_heading || '';
+            document.getElementById('team-pov-title').value = t.pov_title || '';
+            document.getElementById('team-pov-text').value = t.pov_text || '';
+            document.getElementById('team-image').value = t.image_url || '';
+            document.getElementById('team-order').value = t.display_order || 1;
+            document.getElementById('team-founder').checked = t.is_founder === 1;
+            document.getElementById('team-visible').checked = t.visible === 1;
+            document.getElementById('teamModalTitle').textContent = 'Edit Team Member';
+            document.getElementById('teamModal').classList.add('active');
+        }
+
+        async function handleSaveTeam(e) {
+            e.preventDefault();
+            const id = document.getElementById('team-id').value;
+            const name = document.getElementById('team-name').value.trim();
+            const role = document.getElementById('team-role').value.trim();
+            const company = document.getElementById('team-company').value.trim();
+            const phone = document.getElementById('team-phone').value.trim();
+            const website = document.getElementById('team-website').value.trim();
+            const bio = document.getElementById('team-bio').value.trim();
+            const pov_pre_heading = document.getElementById('team-pov-pre').value.trim();
+            const pov_title = document.getElementById('team-pov-title').value.trim();
+            const pov_text = document.getElementById('team-pov-text').value.trim();
+            const image_url = document.getElementById('team-image').value.trim();
+            const display_order = parseInt(document.getElementById('team-order').value) || 1;
+            const is_founder = document.getElementById('team-founder').checked ? 1 : 0;
+            const visible = document.getElementById('team-visible').checked ? 1 : 0;
+
+            const url = id ? `/api/admin/team/${id}` : '/api/admin/team';
+            const method = id ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, role, company, phone, website, bio, pov_pre_heading, pov_title, pov_text, image_url, display_order, is_founder, visible })
+            });
+
+            closeModals();
+            showToast(id ? 'Team member updated' : 'Team member added');
+            loadTeam();
+        }
+
+        async function deleteTeam(id) {
+            if (!confirm('Delete this team member?')) return;
+            await fetch(`/api/admin/team/${id}`, { method: 'DELETE' });
+            showToast('Team member removed');
+            loadTeam();
+        }
+
+        // 7. Testimonials CRUD
+        let testimonialsList = [];
+        async function loadTestimonials() {
+            try {
+                const res = await fetch('/api/admin/testimonials');
+                const data = await res.json();
+                testimonialsList = data.testimonials || [];
+                const tbody = document.getElementById('testimonialsTableBody');
+                if (testimonialsList.length > 0) {
+                    tbody.innerHTML = testimonialsList.map(t => `
+                        <tr>
+                            <td><strong>${escapeHtml(t.author_name)}</strong></td>
+                            <td>${escapeHtml(t.author_role)}</td>
+                            <td style="font-size:13px; color:#475569; max-width:300px;">"${escapeHtml(t.quote)}"</td>
+                            <td><span style="color:#F59E0B;">★</span> ${t.rating || 5}</td>
+                            <td><span class="badge ${t.published ? 'badge-read' : 'badge-unread'}">${t.published ? 'Live' : 'Draft'}</span></td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button class="icon-btn" onclick="editTestimonial(${t.id})" title="Edit">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
+                                    </button>
+                                    <button class="icon-btn danger" onclick="deleteTestimonial(${t.id})" title="Delete">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94A3B8;">No client reviews defined.</td></tr>`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function execTestCmd(cmd, value = null) {
+            const editor = document.getElementById('test-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(cmd, false, value);
+        }
+
+        function insertTestLink() {
+            const url = prompt('Enter link URL (https://...):');
+            if (url && url.trim()) {
+                execTestCmd('createLink', url.trim());
+            }
+        }
+
+        async function uploadTestimonialAuthorImage(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data && data.success && data.url) {
+                    document.getElementById('test-image').value = data.url;
+                    showToast('Author photo uploaded');
+                } else {
+                    alert(data.error || 'Photo upload failed');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload photo');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        function openTestimonialModal() {
+            document.getElementById('test-id').value = '';
+            document.getElementById('test-name').value = '';
+            document.getElementById('test-role').value = '';
+            document.getElementById('test-image').value = '';
+            document.getElementById('test-quote').value = '';
+            document.getElementById('test-editor').innerHTML = '';
+            document.getElementById('test-rating').value = 5;
+            document.getElementById('test-order').value = testimonialsList.length + 1;
+            document.getElementById('testimonialModalTitle').textContent = 'Add Client Review';
+            document.getElementById('testimonialModal').classList.add('active');
+        }
+
+        function editTestimonial(id) {
+            const t = testimonialsList.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('test-id').value = t.id;
+            document.getElementById('test-name').value = t.author_name;
+            document.getElementById('test-role').value = t.author_role;
+            document.getElementById('test-image').value = t.author_image || '';
+            document.getElementById('test-quote').value = t.quote || '';
+            document.getElementById('test-editor').innerHTML = t.quote || '';
+            document.getElementById('test-rating').value = t.rating || 5;
+            document.getElementById('test-order').value = t.display_order || 1;
+            document.getElementById('testimonialModalTitle').textContent = 'Edit Client Review';
+            document.getElementById('testimonialModal').classList.add('active');
+        }
+
+        async function handleSaveTestimonial(e) {
+            e.preventDefault();
+            const id = document.getElementById('test-id').value;
+            const author_name = document.getElementById('test-name').value.trim();
+            const author_role = document.getElementById('test-role').value.trim();
+            const author_image = document.getElementById('test-image').value.trim();
+            const quoteHtml = document.getElementById('test-editor').innerHTML.trim();
+            if (!quoteHtml || quoteHtml === '<br>') {
+                alert('Please enter a review quote.');
+                return;
+            }
+            document.getElementById('test-quote').value = quoteHtml;
+            const quote = quoteHtml;
+            const rating = parseInt(document.getElementById('test-rating').value) || 5;
+            const display_order = parseInt(document.getElementById('test-order').value) || 1;
+
+            const url = id ? `/api/admin/testimonials/${id}` : '/api/admin/testimonials';
+            const method = id ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ author_name, author_role, author_image, quote, rating, display_order, published: 1 })
+            });
+
+            closeModals();
+            showToast(id ? 'Review updated' : 'Review published');
+            loadTestimonials();
+        }
+
+        async function deleteTestimonial(id) {
+            if (!confirm('Delete this client review?')) return;
+            await fetch(`/api/admin/testimonials/${id}`, { method: 'DELETE' });
+            showToast('Review removed');
+            loadTestimonials();
+        }
+
+        // 8. Blog CRUD
+        let blogList = [];
+        async function loadBlog() {
+            try {
+                const res = await fetch('/api/admin/blog');
+                const data = await res.json();
+                blogList = data.posts || [];
+                const tbody = document.getElementById('blogTableBody');
+                if (blogList.length > 0) {
+                    tbody.innerHTML = blogList.map(b => `
+                        <tr>
+                            <td><strong>${escapeHtml(b.title)}</strong></td>
+                            <td><code style="font-size:12px; color:#2563EB;">${escapeHtml(b.slug)}</code></td>
+                            <td>${escapeHtml(b.author)}</td>
+                            <td><span class="badge" style="background:#EFF6FF; color:#2563EB;">${escapeHtml(b.tag)}</span></td>
+                            <td><span class="badge ${b.published ? 'badge-read' : 'badge-unread'}">${b.published ? 'Published' : 'Draft'}</span></td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <button class="icon-btn" onclick="editBlog(${b.id})" title="Edit">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
+                                    </button>
+                                    <button class="icon-btn danger" onclick="deleteBlog(${b.id})" title="Delete">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94A3B8;">No technical guides published yet.</td></tr>`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function execBlogCmd(cmd, value = null) {
+            const editor = document.getElementById('blog-editor');
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(cmd, false, value);
+        }
+
+        function execBlogFontSize(size) {
+            if (!size) return;
+            execBlogCmd('fontSize', size);
+        }
+
+        function insertBlogLink() {
+            const url = prompt('Enter link URL (https://...):');
+            if (url && url.trim()) {
+                execBlogCmd('createLink', url.trim());
+            }
+        }
+
+        function insertBlogImageUrl() {
+            const url = prompt('Enter image URL (https://... or /uploads/...):');
+            if (url && url.trim()) {
+                const html = `<figure style="margin:18px 0;"><img src="${escapeHtml(url.trim())}" alt="Article Image" style="max-width:100%; height:auto; border-radius:12px; display:block;" /></figure><p><br></p>`;
+                execBlogCmd('insertHTML', html);
+            }
+        }
+
+        async function uploadBlogInlineImage(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data && data.success && data.url) {
+                    const html = `<figure style="margin:18px 0;"><img src="${escapeHtml(data.url)}" alt="${escapeHtml(file.name)}" style="max-width:100%; height:auto; border-radius:12px; display:block;" /></figure><p><br></p>`;
+                    execBlogCmd('insertHTML', html);
+                    showToast('Image uploaded and inserted');
+                } else {
+                    alert(data.error || 'Image upload failed');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload image');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        async function uploadBlogCoverImage(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data && data.success && data.url) {
+                    document.getElementById('blog-image').value = data.url;
+                    showToast('Cover image uploaded');
+                } else {
+                    alert(data.error || 'Cover upload failed');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to upload cover image');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        function insertBlogTable() {
+            const tableHtml = `
+              <table style="width:100%; border-collapse:collapse; margin:18px 0; font-size:14px;">
+                <thead>
+                  <tr style="background:#F1F5F9;">
+                    <th style="border:1px solid #CBD5E1; padding:8px 12px; text-align:left;">Column 1</th>
+                    <th style="border:1px solid #CBD5E1; padding:8px 12px; text-align:left;">Column 2</th>
+                    <th style="border:1px solid #CBD5E1; padding:8px 12px; text-align:left;">Column 3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="border:1px solid #CBD5E1; padding:8px 12px;">Data 1</td>
+                    <td style="border:1px solid #CBD5E1; padding:8px 12px;">Data 2</td>
+                    <td style="border:1px solid #CBD5E1; padding:8px 12px;">Data 3</td>
+                  </tr>
+                </tbody>
+              </table><p><br></p>`;
+            execBlogCmd('insertHTML', tableHtml);
+        }
+
+        function openBlogModal() {
+            document.getElementById('blog-id').value = '';
+            document.getElementById('blog-title').value = '';
+            document.getElementById('blog-author').value = 'Jyotsna Tech';
+            document.getElementById('blog-tag').value = 'Email Marketing';
+            document.getElementById('blog-readtime').value = '6 min read';
+            document.getElementById('blog-image').value = '';
+            document.getElementById('blog-featured').checked = false;
+            document.getElementById('blog-excerpt').value = '';
+            document.getElementById('blog-content').value = '';
+            document.getElementById('blog-editor').innerHTML = '<p><br></p>';
+            document.getElementById('blogModalTitle').textContent = 'Create Technical Guide';
+            document.getElementById('blogModal').classList.add('active');
+        }
+
+        async function editBlog(id) {
+            const b = blogList.find(x => x.id === id);
+            if (!b) return;
+            // Fetch full post
+            const res = await fetch(`/api/blog/${b.slug}`);
+            const data = await res.json();
+            const post = data.post || b;
+
+            document.getElementById('blog-id').value = post.id;
+            document.getElementById('blog-title').value = post.title;
+            document.getElementById('blog-author').value = post.author || '';
+            document.getElementById('blog-tag').value = post.tag || '';
+            document.getElementById('blog-readtime').value = post.read_time || '';
+            document.getElementById('blog-image').value = post.image_url || '';
+            document.getElementById('blog-featured').checked = Boolean(post.is_featured);
+            document.getElementById('blog-excerpt').value = post.excerpt || '';
+            document.getElementById('blog-content').value = post.content || '';
+            document.getElementById('blog-editor').innerHTML = post.content || '<p><br></p>';
+            document.getElementById('blogModalTitle').textContent = 'Edit Technical Guide';
+            document.getElementById('blogModal').classList.add('active');
+        }
+
+        async function handleSaveBlog(e) {
+            e.preventDefault();
+            const id = document.getElementById('blog-id').value;
+            const title = document.getElementById('blog-title').value.trim();
+            const author = document.getElementById('blog-author').value.trim();
+            const tag = document.getElementById('blog-tag').value.trim();
+            const read_time = document.getElementById('blog-readtime').value.trim();
+            const image_url = document.getElementById('blog-image').value.trim();
+            const is_featured = document.getElementById('blog-featured').checked ? 1 : 0;
+            const excerpt = document.getElementById('blog-excerpt').value.trim();
+            const editorHtml = document.getElementById('blog-editor').innerHTML.trim();
+            document.getElementById('blog-content').value = editorHtml;
+            const content = editorHtml;
+            const slug = id ? (blogList.find(x => String(x.id) === String(id))?.slug || undefined) : undefined;
+
+            const url = id ? `/api/admin/blog/${id}` : '/api/admin/blog';
+            const method = id ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, slug, author, tag, read_time, image_url, is_featured, excerpt, content, published: 1 })
+            });
+
+            closeModals();
+            showToast(id ? 'Guide updated' : 'Guide published');
+            loadBlog();
+        }
+
+        async function deleteBlog(id) {
+            if (!confirm('Delete this guide?')) return;
+            await fetch(`/api/admin/blog/${id}`, { method: 'DELETE' });
+            showToast('Guide deleted');
+            loadBlog();
+        }
+
+        // 9. Settings
+        let rawSettings = {};
+        let isSiteDeployed = true;
+
+        function updateLiveStatusUI(deployed) {
+            isSiteDeployed = deployed;
+            const indicatorDot = document.getElementById('live-status-dot');
+            const indicatorText = document.getElementById('live-status-text');
+            const indicatorBadge = document.getElementById('live-status-indicator');
+            const toggleBtn = document.getElementById('btn-toggle-status');
+            const toggleIcon = document.getElementById('toggle-status-icon');
+            const toggleText = document.getElementById('toggle-status-text');
+            
+            if (!indicatorDot) return;
+            
+            if (deployed) {
+                indicatorDot.style.background = '#20c997';
+                indicatorDot.style.boxShadow = '0 0 8px rgba(32,201,151,0.5)';
+                indicatorText.textContent = 'Live';
+                indicatorBadge.style.background = 'rgba(32, 201, 151, 0.1)';
+                indicatorBadge.style.color = '#20c997';
+                
+                toggleBtn.style.background = '#ff4d4f';
+                toggleBtn.style.color = '#ffffff';
+                toggleBtn.style.boxShadow = '0 4px 14px rgba(255, 77, 79, 0.3)';
+                toggleIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+                toggleText.textContent = 'Stop Website';
+            } else {
+                indicatorDot.style.background = '#ffb84d';
+                indicatorDot.style.boxShadow = '0 0 8px rgba(255,184,77,0.5)';
+                indicatorText.textContent = 'Stopped (Coming Soon)';
+                indicatorBadge.style.background = 'rgba(255, 184, 77, 0.1)';
+                indicatorBadge.style.color = '#ffb84d';
+                
+                toggleBtn.style.background = '#20c997';
+                toggleBtn.style.color = '#ffffff';
+                toggleBtn.style.boxShadow = '0 4px 14px rgba(32, 201, 151, 0.3)';
+                toggleIcon.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';
+                toggleText.textContent = 'Deploy Website';
+            }
+        }
+
+        async function toggleSiteDeployment() {
+            const newState = !isSiteDeployed;
+            updateLiveStatusUI(newState);
+            const isMaint = document.getElementById('maintenanceMode') ? document.getElementById('maintenanceMode').checked : false;
+            try {
+                const res = await fetch('/api/admin/settings/general', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isDeployed: newState, maintenance: isMaint })
+                });
+                if (res.ok) {
+                    showToast(newState ? 'Website Deployed & Live!' : 'Website Stopped (Coming Soon)', newState ? 'success' : 'warning');
+                } else {
+                    showToast('Failed to update server status', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Server communication error', 'error');
+            }
+        }
+
+        async function toggleMaintenanceMode() {
+            const isMaint = document.getElementById('maintenanceMode').checked;
+            try {
+                const res = await fetch('/api/admin/settings/general', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ maintenance: isMaint, isDeployed: isSiteDeployed })
+                });
+                if (res.ok) {
+                    showToast(isMaint ? 'Maintenance Mode Enabled' : 'Maintenance Mode Disabled', isMaint ? 'warning' : 'success');
+                } else {
+                    showToast('Failed to update maintenance mode', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Server communication error', 'error');
+            }
+        }
+
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                rawSettings = data.settings || {};
+                const gen = rawSettings.general || {};
+                const contact = rawSettings.contact || {};
+
+                document.getElementById('set-siteName').value = gen.siteName || '';
+                document.getElementById('set-tagline').value = gen.tagline || '';
+                document.getElementById('set-description').value = gen.description || '';
+                
+                const maintCheckbox = document.getElementById('maintenanceMode');
+                if (maintCheckbox) {
+                    maintCheckbox.checked = gen.maintenance === true;
+                }
+                updateLiveStatusUI(gen.isDeployed !== false);
+
+                document.getElementById('set-address').value = contact.address || '';
+                document.getElementById('set-email').value = contact.email || '';
+                document.getElementById('set-phone').value = contact.phone || '';
+                document.getElementById('set-nocPhone').value = contact.nocPhone || '';
+                document.getElementById('set-mapLink').value = contact.mapLink || '';
+
+                const promo = rawSettings.promo || {};
+                document.getElementById('set-promoEnabled').checked = promo.enabled === true;
+                document.getElementById('set-promoText').value = promo.text || '';
+                document.getElementById('set-promoBtnText').value = promo.btnText || '';
+                document.getElementById('set-promoBtnUrl').value = promo.btnUrl || '';
+                document.getElementById('set-promoSpeed').value = promo.speed || 60;
+
+                const popup = promo.popup || {};
+                document.getElementById('set-popupEnabled').checked = popup.enabled === true;
+                document.getElementById('set-popupLinkUrl').value = popup.link_url || '';
+                document.getElementById('set-popupDesktopImg').value = popup.desktop_image || '';
+                document.getElementById('set-popupMobileImg').value = popup.mobile_image || '';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function uploadPromoPopupImage(input, targetInputId) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data && data.success && data.url) {
+                    document.getElementById(targetInputId).value = data.url;
+                    showToast('Popup image uploaded');
+                } else {
+                    showToast(data.error || 'Upload failed', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Upload failed', 'error');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        async function savePromoSection(btn) {
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = '0.82';
+                btn.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.45);border-top-color:#fff;border-radius:9999px;animation:spinAdminLoader 0.7s linear infinite;vertical-align:middle;margin-right:6px;"></span>Saving...`;
+            }
+            try {
+                const updated = {
+                    ...rawSettings,
+                    promo: {
+                        ...(rawSettings.promo || {}),
+                        enabled: document.getElementById('set-promoEnabled').checked,
+                        text: document.getElementById('set-promoText').value.trim(),
+                        btnText: document.getElementById('set-promoBtnText').value.trim(),
+                        btnUrl: document.getElementById('set-promoBtnUrl').value.trim(),
+                        speed: parseInt(document.getElementById('set-promoSpeed').value, 10) || 60,
+                        popup: {
+                            enabled: document.getElementById('set-popupEnabled').checked,
+                            link_url: document.getElementById('set-popupLinkUrl').value.trim(),
+                            desktop_image: document.getElementById('set-popupDesktopImg').value.trim(),
+                            mobile_image: document.getElementById('set-popupMobileImg').value.trim()
+                        }
+                    }
+                };
+                const res = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updated)
+                });
+                if (res.ok) {
+                    rawSettings = updated;
+                    showToast('Promotion Bar & Popup saved');
+                } else {
+                    showToast('Failed to save promotion settings', 'error');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = '';
+                    btn.innerHTML = origHtml;
+                }
+            }
+        }
+
+        async function loadMedia() {
+            const grid = document.getElementById('mediaGrid');
+            if (!grid) return;
+            try {
+                const res = await fetch('/api/admin/media');
+                const data = await res.json();
+                const items = (data && data.media) || [];
+                if (items.length === 0) {
+                    grid.innerHTML = `<div class="card" style="padding:32px; text-align:center; color:#94A3B8; grid-column:1/-1;">No uploaded images yet. Click <strong>Upload Image</strong> to add your first file.</div>`;
+                    return;
+                }
+                grid.innerHTML = items.map(m => {
+                    const kb = Math.max(1, Math.round((m.size || 0) / 1024));
+                    return `
+                        <div class="card" style="overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
+                            <div style="height:150px; background:#F8FAFC; display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:1px solid #E2E8F0;">
+                                <img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.filename)}" style="width:100%; height:100%; object-fit:cover;" />
+                            </div>
+                            <div style="padding:12px;">
+                                <div style="font-size:12px; font-weight:700; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(m.filename)}">${escapeHtml(m.filename)}</div>
+                                <div style="font-size:11px; color:#64748B; margin-top:2px;">${kb} KB &bull; <code>${escapeHtml(m.url)}</code></div>
+                                <div style="display:flex; gap:8px; margin-top:10px;">
+                                    <button type="button" class="btn btn-secondary" onclick="copyMediaUrl('${escapeHtml(m.url)}')" style="flex:1; padding:6px 10px; font-size:12px;">Copy Link</button>
+                                    <button type="button" class="icon-btn danger" onclick="deleteMediaFile('${escapeHtml(m.filename)}')" title="Delete">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = `<div class="card" style="padding:24px; text-align:center; color:#EF4444; grid-column:1/-1;">Failed to load media library.</div>`;
+            }
+        }
+
+        async function uploadMediaFile(input) {
+            const files = Array.from(input.files || []);
+            if (!files.length) return;
+            let uploaded = 0;
+            try {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const pct = Math.round(((i) / files.length) * 100);
+                    showProgressPopup(`Uploading ${i + 1} of ${files.length}...`, file.name, pct);
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    const res = await _origFetch('/api/upload', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data && data.success) uploaded++;
+                }
+                showProgressPopup('Upload Complete!', `${uploaded} of ${files.length} image(s) uploaded.`, 100);
+                setTimeout(() => {
+                    hideProgressPopup();
+                    showToast(`${uploaded} image(s) uploaded to /uploads/`);
+                    loadMedia();
+                }, 700);
+            } catch (e) {
+                console.error(e);
+                hideProgressPopup();
+                showToast('Upload failed', 'error');
+            } finally {
+                input.value = '';
+            }
+        }
+
+        async function copyMediaUrl(url) {
+            const fullUrl = window.location.origin + url;
+            try {
+                await navigator.clipboard.writeText(fullUrl);
+                showToast('Image link copied: ' + fullUrl);
+            } catch (_) {
+                prompt('Copy image link:', fullUrl);
+            }
+        }
+
+        async function deleteMediaFile(filename) {
+            if (!confirm(`Delete ${filename} from server?`)) return;
+            const res = await fetch(`/api/admin/media/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast('Image deleted');
+                loadMedia();
+            } else {
+                showToast('Failed to delete image', 'error');
+            }
+        }
+
+        async function saveSettings() {
+            const updated = {
+                ...rawSettings,
+                general: {
+                    ...(rawSettings.general || {}),
+                    siteName: document.getElementById('set-siteName').value.trim(),
+                    tagline: document.getElementById('set-tagline').value.trim(),
+                    description: document.getElementById('set-description').value.trim(),
+                    maintenance: document.getElementById('maintenanceMode') ? document.getElementById('maintenanceMode').checked : false,
+                    isDeployed: isSiteDeployed
+                },
+                contact: {
+                    ...(rawSettings.contact || {}),
+                    address: document.getElementById('set-address').value.trim(),
+                    email: document.getElementById('set-email').value.trim(),
+                    phone: document.getElementById('set-phone').value.trim(),
+                    nocPhone: document.getElementById('set-nocPhone').value.trim(),
+                    mapLink: document.getElementById('set-mapLink').value.trim()
+                },
+                promo: {
+                    ...(rawSettings.promo || {}),
+                    enabled: document.getElementById('set-promoEnabled').checked,
+                    text: document.getElementById('set-promoText').value.trim(),
+                    btnText: document.getElementById('set-promoBtnText').value.trim(),
+                    btnUrl: document.getElementById('set-promoBtnUrl').value.trim(),
+                    speed: parseInt(document.getElementById('set-promoSpeed').value, 10) || 60,
+                    popup: {
+                        enabled: document.getElementById('set-popupEnabled').checked,
+                        link_url: document.getElementById('set-popupLinkUrl').value.trim(),
+                        desktop_image: document.getElementById('set-popupDesktopImg').value.trim(),
+                        mobile_image: document.getElementById('set-popupMobileImg').value.trim()
+                    }
+                }
+            };
+
+            const res = await fetch('/api/admin/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updated)
+            });
+
+            if (res.ok) {
+                showToast('Platform settings saved successfully');
+                loadSettings();
+            } else {
+                showToast('Failed to save settings', 'error');
+            }
+        }
+
+        // 10. Account Update
+        async function handleAccountUpdate(e) {
+            e.preventDefault();
+            const name = document.getElementById('acc-name').value.trim();
+            const email = document.getElementById('acc-email').value.trim();
+            const password = document.getElementById('acc-password').value;
+            const btn = document.getElementById('btnUpdateAccount');
+
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            const payload = { name, email };
+            if (password) payload.password = password;
+
+            const res = await fetch('/api/admin/account', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            btn.disabled = false;
+            btn.textContent = 'Update Credentials';
+
+            if (data.success) {
+                showToast('Credentials updated successfully');
+                document.getElementById('acc-password').value = '';
+                document.getElementById('userName').textContent = name;
+                document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+            } else {
+                showToast(data.error || 'Failed to update credentials', 'error');
+            }
+        }
+
+        // Utilities
+        function closeModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Close modal on escape
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModals();
+        });
+
+        // Initialize
+        checkAuth();
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+.env
+database.sqlite
+database.sqlite-wal
+database.sqlite-shm
+npm-debug.log*
+.DS_Store
+public/uploads/*
+!public/uploads/.gitkeep

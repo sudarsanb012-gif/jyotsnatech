@@ -1,0 +1,106 @@
+{
+  "general": {
+    "siteName": "Jyotsna Tech",
+    "tagline": "aa",
+    "description": "High-throughput bare-metal cloud nodes, automated IP warming, and 99.99% inbox placement engineering for enterprise senders.",
+    "googleAnalyticsId": "",
+    "maintenance": false,
+    "contactForm": true,
+    "isDeployed": true
+  },
+  "promo": {
+    "enabled": true,
+    "text": "⚡ 2025 Deliverability Mandate: Free DMARC & BIMI Health Check for Enterprise Domains",
+    "btnText": "Request Audit →",
+    "btnUrl": "/services",
+    "speed": 60,
+    "popup": {
+      "enabled": true,
+      "link_url": "",
+      "desktop_image": "uploads/1795838689722-261927114.png",
+      "mobile_image": ""
+    }
+  },
+  "socials": [
+    {
+      "name": "LinkedIn",
+      "url": "https://linkedin.com/company/jyotsnatech",
+      "icon": "linkedin",
+      "handle": "@jyotsnatech",
+      "visible": true
+    },
+    {
+      "name": "X / Twitter",
+      "url": "https://x.com/jyotsnatech",
+      "icon": "x",
+      "handle": "@jyotsnatech",
+      "visible": true
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/jyotsnatech",
+      "icon": "github",
+      "handle": "jyotsnatech",
+      "visible": true
+    },
+    {
+      "name": "YouTube",
+      "url": "https://youtube.com/@jyotsnatech",
+      "icon": "youtube",
+      "handle": "@jyotsnatech",
+      "visible": true
+    }
+  ],
+  "contact": {
+    "address": "Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India",
+    "coords": "28.4908, 77.0898",
+    "mapLink": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14028.98808605151!2d77.0795!3d28.4908!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d19a4e2efafeb%3A0xb3574c3e80eb8a61!2sDLF%20Cyber%20City%2C%20Gurugram!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+    "showMap": true,
+    "zoom": 15,
+    "markerLabel": "Jyotsna Tech Engineering HQ",
+    "email": "ops@jyotsnatech.com",
+    "phone": "+91 (0124) 489-3200",
+    "nocPhone": "+91 (0124) 489-3299 (24/7 SRE NOC)"
+  },
+  "contactFormConfig": {
+    "fields": {
+      "company": {
+        "label": "Company / Organisation",
+        "show": true,
+        "required": true
+      },
+      "monthlyVolume": {
+        "label": "Monthly Send Volume",
+        "show": true,
+        "required": false
+      }
+    },
+    "services": [
+      {
+        "id": "private-mta",
+        "name": "Dedicated MTA Cloud Infrastructure",
+        "show": true
+      },
+      {
+        "id": "deliverability-audit",
+        "name": "Inbox Deliverability & Spam Score Audit",
+        "show": true
+      },
+      {
+        "id": "ip-warming",
+        "name": "Automated IP Warming & Reputation Recovery",
+        "show": true
+      },
+      {
+        "id": "dmarc-bimi",
+        "name": "DMARC Enforce & BIMI Logo Certification",
+        "show": true
+      },
+      {
+        "id": "custom-relay",
+        "name": "Enterprise SMTP Relay & API Integration",
+        "show": true
+      }
+    ]
+  }
+}

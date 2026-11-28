@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" width="100%" height="100%">
+  <defs>
+    <!-- Bar 1 Gradient (Solar Amber / Gold) -->
+    <linearGradient id="bar1Grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ffb703" />
+      <stop offset="100%" stop-color="#fb8500" />
+    </linearGradient>
+    <!-- Bar 2 Gradient (Vibrant Cyber Orange) -->
+    <linearGradient id="bar2Grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fb8500" />
+      <stop offset="100%" stop-color="#ff6b00" />
+    </linearGradient>
+    <!-- Bar 3 Gradient (Fiery Crimson-Orange) -->
+    <linearGradient id="bar3Grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ff6b00" />
+      <stop offset="100%" stop-color="#ff3d00" />
+    </linearGradient>
+    <!-- Orbital Sweeping Arc Gradient -->
+    <linearGradient id="swooshGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff3d00" />
+      <stop offset="35%" stop-color="#ff6b00" />
+      <stop offset="70%" stop-color="#ffa200" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <g id="logo-mark" filter="url(#glow)">
+    <!-- Bar 1 (Left) -->
+    <path d="M 30 78 L 30 52 L 56 43 L 56 78 Z" fill="url(#bar1Grad)" />
+    <!-- Bar 2 (Middle) -->
+    <path d="M 65 78 L 65 34 L 91 23 L 91 78 Z" fill="url(#bar2Grad)" />
+    <!-- Bar 3 (Right) -->
+    <path d="M 100 78 L 100 16 L 126 5 L 126 52 Z" fill="url(#bar3Grad)" />
+    <!-- Orbital Sweeping Vector Arc -->
+    <path d="M 5 98 C 45 102 95 86 142 54 L 133 46 L 160 48 L 152 74 L 142 63 C 100 92 52 101 5 98 Z" fill="url(#swooshGrad)" />
+  </g>
+
+  <!-- Typography -->
+  <g font-family="'Syne', 'Space Grotesk', -apple-system, sans-serif" font-weight="800">
+    <text x="175" y="55" font-size="52" fill="#ffffff" letter-spacing="-1">Jyotsna</text>
+    <text x="175" y="104" font-size="52" fill="#ff6b00" letter-spacing="-1">Tech</text>
+  </g>
+</svg>
+
