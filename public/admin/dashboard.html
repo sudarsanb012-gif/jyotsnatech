@@ -620,9 +620,9 @@
                     </div>
                     <div class="card-body">
                         <div class="admin-input-group" style="margin-bottom:0;">
-                            <label class="admin-label" for="hc-videoUrl">Home Video URL (MP4 / WebM)</label>
+                            <label class="admin-label" for="hc-videoUrl">Home Video URL (YouTube Link or MP4 / WebM)</label>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <input class="admin-input" type="text" id="hc-videoUrl" placeholder="/uploads/... or https://res.cloudinary.com/.../video.mp4" style="flex:1; min-width:220px;" />
+                                <input class="admin-input" type="text" id="hc-videoUrl" placeholder="https://www.youtube.com/watch?v=... or /uploads/video.mp4" style="flex:1; min-width:220px;" />
                                 <input type="file" id="hc-video-upload" accept="video/mp4,video/webm,video/quicktime" style="display:none;" onchange="uploadHomeVideo(this)" />
                                 <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-video-upload').click()">Upload Video</button>
                                 <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-videoUrl').value=''">Clear</button>
@@ -2279,8 +2279,8 @@
             if (!grid) return;
             if (note) {
                 note.textContent = hcPartnersState.length > 6
-                    ? `${hcPartnersState.length} brand slots active — Auto-scrolling Left → Right enabled on Home page.`
-                    : `${hcPartnersState.length} brand slots active (up to 6 show in static grid; >6 triggers auto-scroll Left → Right).`;
+                    ? `${hcPartnersState.length} brand slots active — Auto-scrolling Right → Left enabled on Home page.`
+                    : `${hcPartnersState.length} brand slots active (up to 6 show in static grid; >6 triggers auto-scroll Right → Left).`;
                 note.style.color = hcPartnersState.length > 6 ? '#2563eb' : '#64748B';
             }
             grid.innerHTML = hcPartnersState.map((item, idx) => `

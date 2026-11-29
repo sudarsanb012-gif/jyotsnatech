@@ -41,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initArticlePage();
   initTeamSection();
   initPromoBannerAndPopup();
+  initAboutVideoAutoplay();
 });
 
 /* ==========================================================================
@@ -1707,6 +1708,41 @@ function initPromoBannerAndPopup() {
       }
     })
     .catch(() => {});
+}
+
+function initAboutVideoAutoplay() {
+  const aboutSection = document.getElementById('about');
+  if (!aboutSection) return;
+
+  const mp4Video = document.getElementById('about-home-video');
+  const ytFrame = document.getElementById('about-yt-player');
+  if (!mp4Video && !ytFrame) return;
+
+  let ytStarted = false;
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        if (mp4Video) {
+          mp4Video.muted = true;
+          mp4Video.play().catch(() => {});
+        }
+        if (ytFrame && !ytStarted) {
+          ytStarted = true;
+          const ytId = ytFrame.getAttribute('data-yt-id');
+          if (ytId) {
+            ytFrame.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0`;
+          }
+        }
+      } else {
+        if (mp4Video && !mp4Video.paused) {
+          mp4Video.pause();
+        }
+      }
+    });
+  }, { threshold: 0.3 });
+
+  observer.observe(aboutSection);
 }
 
 function showToast(message) {

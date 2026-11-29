@@ -1480,10 +1480,10 @@ section.bg-transparent .map-container {
   animation-play-state: paused;
 }
 
-/* Brand Integration Auto-Scroll (Left to Right when > 6 brands) */
-@keyframes brandScrollLTR {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
+/* Brand Integration Auto-Scroll (Right to Left when > 6 brands) */
+@keyframes brandScrollRTL {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 .brand-marquee-container {
@@ -1494,9 +1494,13 @@ section.bg-transparent .map-container {
 
 .brand-marquee-track {
   display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
   gap: 0.875rem;
   width: max-content;
-  animation: brandScrollLTR 28s linear infinite;
+  animation: brandScrollRTL 28s linear infinite;
+  will-change: transform;
 }
 
 .brand-marquee-track:hover {
@@ -1504,8 +1508,9 @@ section.bg-transparent .map-container {
 }
 
 .brand-marquee-item {
-  width: 185px;
-  flex-shrink: 0;
+  width: 190px;
+  min-width: 190px;
+  flex: 0 0 190px;
 }
 
 /* =========================================================================

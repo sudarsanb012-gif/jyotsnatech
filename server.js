@@ -267,15 +267,25 @@ function applySiteConfigToHtml(html, pageName, config) {
             html = html.replace(/<!-- HOME_PILLARS_START -->[\s\S]*?<!-- HOME_PILLARS_END -->/, `<!-- HOME_PILLARS_START -->\n<div class="${containerClass}">${cardsHtml}</div>\n<!-- HOME_PILLARS_END -->`);
         }
 
-        // 3c. About Us Home Video
+        // 3c. About Us Home Video (Supports YouTube links + MP4/WebM files, autoplays muted when scrolled into view)
         const videoUrl = String(hc.videoUrl || '').trim();
         if (videoUrl) {
-            const safeVideoUrl = escapeHtmlAttr(videoUrl);
-            const aboutMediaHtml = `<video src="${safeVideoUrl}" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-700 ease-out"></video>`;
-            html = html.replace(/<!-- HOME_ABOUT_MEDIA_START -->[\s\S]*?<!-- HOME_ABOUT_MEDIA_END -->/, `<!-- HOME_ABOUT_MEDIA_START -->\n${aboutMediaHtml}\n<!-- HOME_ABOUT_MEDIA_END -->`);
+            const ytMatch = videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            if (ytMatch && ytMatch[1]) {
+                const ytId = escapeHtmlAttr(ytMatch[1]);
+                const aboutMediaHtml = `<iframe id="about-yt-player" data-yt-id="${ytId}" src="https://www.youtube.com/embed/${ytId}?mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0" title="Jyotsna Tech Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="absolute inset-0 w-full h-full border-0"></iframe>`;
+                html = html.replace(/<!-- HOME_ABOUT_MEDIA_START -->[\s\S]*?<!-- HOME_ABOUT_MEDIA_END -->/, `<!-- HOME_ABOUT_MEDIA_START -->\n${aboutMediaHtml}\n<!-- HOME_ABOUT_MEDIA_END -->`);
 
-            const reelBodyHtml = `<div class="bg-slate-950 flex items-center justify-center"><video src="${safeVideoUrl}" controls playsinline class="w-full max-h-[75vh] object-contain"></video></div>`;
-            html = html.replace(/<!-- HOME_REEL_BODY_START -->[\s\S]*?<!-- HOME_REEL_BODY_END -->/, `<!-- HOME_REEL_BODY_START -->\n${reelBodyHtml}\n<!-- HOME_REEL_BODY_END -->`);
+                const reelBodyHtml = `<div class="bg-slate-950 aspect-video w-full"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" title="Jyotsna Tech Showreel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="w-full h-full border-0"></iframe></div>`;
+                html = html.replace(/<!-- HOME_REEL_BODY_START -->[\s\S]*?<!-- HOME_REEL_BODY_END -->/, `<!-- HOME_REEL_BODY_START -->\n${reelBodyHtml}\n<!-- HOME_REEL_BODY_END -->`);
+            } else {
+                const safeVideoUrl = escapeHtmlAttr(videoUrl);
+                const aboutMediaHtml = `<video id="about-home-video" src="${safeVideoUrl}" loop muted playsinline preload="metadata" class="absolute inset-0 w-full h-full object-cover opacity-90"></video>`;
+                html = html.replace(/<!-- HOME_ABOUT_MEDIA_START -->[\s\S]*?<!-- HOME_ABOUT_MEDIA_END -->/, `<!-- HOME_ABOUT_MEDIA_START -->\n${aboutMediaHtml}\n<!-- HOME_ABOUT_MEDIA_END -->`);
+
+                const reelBodyHtml = `<div class="bg-slate-950 flex items-center justify-center"><video src="${safeVideoUrl}" controls playsinline class="w-full max-h-[75vh] object-contain"></video></div>`;
+                html = html.replace(/<!-- HOME_REEL_BODY_START -->[\s\S]*?<!-- HOME_REEL_BODY_END -->/, `<!-- HOME_REEL_BODY_START -->\n${reelBodyHtml}\n<!-- HOME_REEL_BODY_END -->`);
+            }
         }
     }
 
