@@ -155,7 +155,7 @@ function initMobileMenu() {
   const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
   const closeBtn = document.getElementById('mobile-menu-close');
-  const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+  const mobileLinks = mobileMenu.querySelectorAll('a');
 
   if (!mobileBtn || !mobileMenu) return;
 
