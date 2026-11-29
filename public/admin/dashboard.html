@@ -625,27 +625,73 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Account Security</h2>
-                        <p class="section-subtitle">Update administrator credentials and master password.</p>
+                        <p class="section-subtitle">Update administrator credentials, change password, and review login device activity.</p>
                     </div>
                 </div>
 
-                <div class="card" style="max-width:600px;">
-                    <div class="card-body">
-                        <form onsubmit="handleAccountUpdate(event)">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Display Name</label>
-                                <input class="admin-input" type="text" id="acc-name" required />
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:24px; align-items:start;">
+                    <!-- Card 1: Update Credentials & Password -->
+                    <div class="card">
+                        <div class="card-header" style="padding:18px 22px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between;">
+                            <h3 class="card-title" style="margin:0; display:flex; align-items:center; gap:8px;">
+                                <span class="material-symbols-outlined" style="font-size:20px; color:#2563eb;">lock_reset</span>
+                                <span>Credentials &amp; Password</span>
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form onsubmit="handleAccountUpdate(event)" novalidate>
+                                <div class="admin-input-group">
+                                    <label class="admin-label" for="acc-name">Display Name</label>
+                                    <input class="admin-input" type="text" id="acc-name" required />
+                                </div>
+                                <div class="admin-input-group">
+                                    <label class="admin-label" for="acc-email">Administrator Email</label>
+                                    <input class="admin-input" type="email" id="acc-email" required />
+                                </div>
+
+                                <div style="margin:20px 0 14px; padding-top:16px; border-top:1px dashed #cbd5e1;">
+                                    <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#475569; margin-bottom:4px;">Change Password</div>
+                                    <div style="font-size:12px; color:#64748b;">Leave all password fields blank if you only want to update your name or email.</div>
+                                </div>
+
+                                <div class="admin-input-group">
+                                    <label class="admin-label" for="acc-old-password">Current (Old) Password</label>
+                                    <input class="admin-input" type="password" id="acc-old-password" autocomplete="current-password" placeholder="Enter current password" />
+                                </div>
+                                <div class="admin-input-group">
+                                    <label class="admin-label" for="acc-new-password">New Password</label>
+                                    <input class="admin-input" type="password" id="acc-new-password" autocomplete="new-password" placeholder="Minimum 6 characters" />
+                                </div>
+                                <div class="admin-input-group">
+                                    <label class="admin-label" for="acc-confirm-password">Confirm New Password</label>
+                                    <input class="admin-input" type="password" id="acc-confirm-password" autocomplete="new-password" placeholder="Re-enter new password" />
+                                </div>
+
+                                <div id="acc-feedback" style="display:none; padding:12px 14px; border-radius:10px; font-size:13px; font-weight:600; margin-bottom:14px; line-height:1.45;"></div>
+
+                                <button type="submit" class="btn btn-primary" id="btnUpdateAccount">Update Credentials</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Account Activity & Logged-in Devices -->
+                    <div class="card">
+                        <div class="card-header" style="padding:18px 22px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                            <h3 class="card-title" style="margin:0; display:flex; align-items:center; gap:8px;">
+                                <span class="material-symbols-outlined" style="font-size:20px; color:#2563eb;">devices</span>
+                                <span>Account Activity</span>
+                            </h3>
+                            <button type="button" class="btn btn-secondary" onclick="loadAccountActivity()" style="padding:6px 12px; font-size:12px; display:inline-flex; align-items:center; gap:4px;">
+                                <span class="material-symbols-outlined" style="font-size:16px;">refresh</span>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:13px; color:#64748b; margin:0 0 14px;">Recent sign-ins showing active devices logged in now and previous login sessions.</p>
+                            <div id="accountActivityList" style="display:flex; flex-direction:column; gap:10px;">
+                                <div style="font-size:13px; color:#64748b; padding:16px; text-align:center;">Loading account activity...</div>
                             </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Administrator Email</label>
-                                <input class="admin-input" type="email" id="acc-email" required />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">New Password (leave blank to keep current)</label>
-                                <input class="admin-input" type="password" id="acc-password" placeholder="••••••••••" />
-                            </div>
-                            <button type="submit" class="btn btn-primary" id="btnUpdateAccount">Update Credentials</button>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1152,6 +1198,7 @@
             else if (sec === 'promo') loadSettings();
             else if (sec === 'media') loadMedia();
             else if (sec === 'settings') loadSettings();
+            else if (sec === 'account') loadAccountActivity();
         }
 
         // 1. Overview
@@ -2204,37 +2251,190 @@
             }
         }
 
-        // 10. Account Update
+        // 10. Account Update & Activity
+        function showAccountFeedback(message, type) {
+            const box = document.getElementById('acc-feedback');
+            if (!box) return;
+            if (!message) {
+                box.style.display = 'none';
+                box.textContent = '';
+                return;
+            }
+            box.style.display = 'block';
+            box.textContent = message;
+            if (type === 'success') {
+                box.style.background = '#ecfdf5';
+                box.style.border = '1px solid #a7f3d0';
+                box.style.color = '#065f46';
+            } else if (type === 'warning') {
+                box.style.background = '#fffbeb';
+                box.style.border = '1px solid #fde68a';
+                box.style.color = '#92400e';
+            } else {
+                box.style.background = '#fef2f2';
+                box.style.border = '1px solid #fecaca';
+                box.style.color = '#991b1b';
+            }
+        }
+
         async function handleAccountUpdate(e) {
             e.preventDefault();
+            showAccountFeedback('', '');
+
             const name = document.getElementById('acc-name').value.trim();
             const email = document.getElementById('acc-email').value.trim();
-            const password = document.getElementById('acc-password').value;
+            const oldPassword = document.getElementById('acc-old-password').value;
+            const newPassword = document.getElementById('acc-new-password').value;
+            const confirmPassword = document.getElementById('acc-confirm-password').value;
             const btn = document.getElementById('btnUpdateAccount');
+
+            if (!name || !email) {
+                showAccountFeedback('Display Name and Administrator Email are required.', 'warning');
+                showToast('Display Name and Email are required', 'error');
+                return;
+            }
+
+            const wantsPasswordChange = Boolean(oldPassword || newPassword || confirmPassword);
+            if (wantsPasswordChange) {
+                if (!oldPassword) {
+                    showAccountFeedback('Warning: Please enter your current (old) password to change your password.', 'warning');
+                    showToast('Current (old) password is required', 'error');
+                    return;
+                }
+                if (!newPassword) {
+                    showAccountFeedback('Warning: Please enter a new password.', 'warning');
+                    showToast('New password is required', 'error');
+                    return;
+                }
+                if (newPassword.length < 6) {
+                    showAccountFeedback('Warning: New password must be at least 6 characters long.', 'warning');
+                    showToast('New password must be at least 6 characters', 'error');
+                    return;
+                }
+                if (newPassword !== confirmPassword) {
+                    showAccountFeedback('Warning: New password and confirm password do not match. Password was not changed.', 'warning');
+                    showToast('New password and confirmation do not match', 'error');
+                    return;
+                }
+                if (oldPassword === newPassword) {
+                    showAccountFeedback('Warning: Your new password matches your old password. Please enter a different new password.', 'warning');
+                    showToast('New password cannot match old password', 'error');
+                    return;
+                }
+            }
 
             btn.disabled = true;
             btn.textContent = 'Saving...';
 
             const payload = { name, email };
-            if (password) payload.password = password;
+            if (wantsPasswordChange) {
+                payload.oldPassword = oldPassword;
+                payload.newPassword = newPassword;
+                payload.confirmPassword = confirmPassword;
+            }
 
-            const res = await fetch('/api/admin/account', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+            try {
+                const res = await fetch('/api/admin/account', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                btn.disabled = false;
+                btn.textContent = 'Update Credentials';
+
+                if (data.success) {
+                    showAccountFeedback(data.message || 'Credentials updated successfully.', 'success');
+                    showToast(data.message || 'Credentials updated successfully');
+                    document.getElementById('acc-old-password').value = '';
+                    document.getElementById('acc-new-password').value = '';
+                    document.getElementById('acc-confirm-password').value = '';
+                    document.getElementById('userName').textContent = name;
+                    document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+                } else {
+                    showAccountFeedback('Warning: ' + (data.error || 'Failed to update credentials. Password was not changed.'), 'error');
+                    showToast(data.error || 'Failed to update credentials', 'error');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Update Credentials';
+                showAccountFeedback('Network error while updating credentials. Please try again.', 'error');
+                showToast('Network error updating credentials', 'error');
+            }
+        }
+
+        function formatActivityTime(ts) {
+            if (!ts) return '—';
+            const normalized = ts.includes('T') ? ts : ts.replace(' ', 'T') + 'Z';
+            const d = new Date(normalized);
+            if (isNaN(d.getTime())) return ts;
+            return d.toLocaleString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
             });
+        }
 
-            const data = await res.json();
-            btn.disabled = false;
-            btn.textContent = 'Update Credentials';
+        async function loadAccountActivity() {
+            const container = document.getElementById('accountActivityList');
+            if (!container) return;
+            container.innerHTML = '<div style="font-size:13px; color:#64748b; padding:16px; text-align:center;">Loading account activity...</div>';
 
-            if (data.success) {
-                showToast('Credentials updated successfully');
-                document.getElementById('acc-password').value = '';
-                document.getElementById('userName').textContent = name;
-                document.getElementById('userAvatar').textContent = name[0].toUpperCase();
-            } else {
-                showToast(data.error || 'Failed to update credentials', 'error');
+            try {
+                const res = await fetch('/api/admin/account/activity');
+                const data = await res.json();
+                if (!data.success) {
+                    container.innerHTML = '<div style="font-size:13px; color:#b91c1c; padding:14px;">Unable to load account activity.</div>';
+                    return;
+                }
+
+                const list = data.activity || [];
+                if (list.length === 0) {
+                    container.innerHTML = '<div style="font-size:13px; color:#64748b; padding:16px; text-align:center; border:1px dashed #cbd5e1; border-radius:10px;">No login activity recorded yet. Sign in again to see this device listed.</div>';
+                    return;
+                }
+
+                container.innerHTML = list.map(item => {
+                    const icon = item.device_type === 'Mobile' ? 'smartphone' : (item.device_type === 'Tablet' ? 'tablet_mac' : 'computer');
+                    let badgeHtml = '';
+                    let cardBg = '#f8fafc';
+                    let cardBorder = '#e2e8f0';
+
+                    if (item.isCurrent) {
+                        badgeHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; border:1px solid #bbf7d0;"><span style="width:6px; height:6px; border-radius:50%; background:#16a34a;"></span>Logged In Now (This Device)</span>';
+                        cardBg = '#f0fdf4';
+                        cardBorder = '#bbf7d0';
+                    } else if (item.status === 'active') {
+                        badgeHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">Active Session</span>';
+                    } else {
+                        badgeHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">Previously Logged In</span>';
+                    }
+
+                    const subTime = item.status === 'logged_out' && item.logged_out_at
+                        ? `Signed out: ${formatActivityTime(item.logged_out_at)}`
+                        : `Last active: ${formatActivityTime(item.last_seen_at || item.logged_in_at)}`;
+
+                    return `
+                        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; background:${cardBg}; border:1px solid ${cardBorder};">
+                            <div style="display:flex; align-items:flex-start; gap:12px; min-width:0;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#2563eb;">
+                                    <span class="material-symbols-outlined" style="font-size:20px;">${icon}</span>
+                                </div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">${escapeHtml(item.device_name)}</div>
+                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">${escapeHtml(item.device_type)} &bull; IP: ${escapeHtml(item.ip_address)}</div>
+                                    <div style="font-size:11.5px; color:#64748b;">Logged in: ${escapeHtml(formatActivityTime(item.logged_in_at))} &bull; ${escapeHtml(subTime)}</div>
+                                </div>
+                            </div>
+                            <div style="flex-shrink:0;">${badgeHtml}</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                container.innerHTML = '<div style="font-size:13px; color:#b91c1c; padding:14px;">Error loading account activity.</div>';
             }
         }
 

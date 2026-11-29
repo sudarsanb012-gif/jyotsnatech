@@ -112,6 +112,24 @@ db.serialize(() => {
         name TEXT
     )`);
 
+    // 2b. Account Activity table (Login sessions & device history)
+    db.run(`CREATE TABLE IF NOT EXISTS account_activity (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        email TEXT,
+        session_id TEXT,
+        device_name TEXT,
+        browser TEXT,
+        os TEXT,
+        device_type TEXT,
+        ip_address TEXT,
+        user_agent TEXT,
+        status TEXT DEFAULT 'active',
+        logged_in_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        last_seen_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        logged_out_at DATETIME
+    )`);
+
     // 3. Leads table (Contact Form)
     db.run(`CREATE TABLE IF NOT EXISTS leads (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
