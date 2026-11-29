@@ -1,141 +1,389 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coming Soon | Jyotsna Tech Digital Ventures</title>
-  <link rel="icon" href="/favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      min-height: 100vh;
-      background: radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.14), transparent 45%),
-                  radial-gradient(circle at 85% 80%, rgba(79, 70, 229, 0.14), transparent 45%),
-                  linear-gradient(180deg, #F0F7FF 0%, #FAF9F5 100%);
-      color: #0F172A;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 24px 20px;
-    }
-    .header-logos {
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #0F172A;
-      font-family: 'Outfit', sans-serif;
-      font-weight: 800;
-      font-size: 18px;
-    }
-    .brand-link img { height: 36px; width: auto; object-fit: contain; }
-    .as-creates-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: #475569;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #E2E8F0;
-    }
-    .as-creates-link img { height: 18px; width: auto; }
-    .center-card {
-      max-width: 560px;
-      width: 100%;
-      margin: 32px auto;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid #E2E8F0;
-      border-radius: 28px;
-      padding: 40px 32px;
-      text-align: center;
-      box-shadow: 0 24px 50px -16px rgba(15, 23, 42, 0.1);
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      background: #EFF6FF;
-      border: 1px solid #BFDBFE;
-      color: #1D4ED8;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 18px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 9999px; background: #2563EB; }
-    h1 {
-      font-family: 'Outfit', sans-serif;
-      font-size: clamp(1.75rem, 4vw, 2.35rem);
-      font-weight: 800;
-      line-height: 1.15;
-      margin-bottom: 14px;
-      color: #0F172A;
-    }
-    p { font-size: 15px; line-height: 1.7; color: #475569; margin-bottom: 24px; }
-    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    .btn-primary {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 11px 22px; border-radius: 12px; background: #2563EB; color: #fff;
-      text-decoration: none; font-size: 13px; font-weight: 700;
-    }
-    .btn-secondary {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 11px 22px; border-radius: 12px; background: #F8FAFC; color: #0F172A;
-      border: 1px solid #CBD5E1; text-decoration: none; font-size: 13px; font-weight: 700;
-    }
-    .footer-note { text-align: center; font-size: 12px; color: #64748B; }
-    @media (max-width: 640px) {
-      .header-logos { flex-direction: column; gap: 10px; }
-      .center-card { padding: 28px 20px; border-radius: 22px; }
-      .actions a { width: 100%; }
-    }
-  </style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coming Soon - Jyotsna Tech</title>
+    <meta name="application-name" content="Jyotsna Tech">
+    <meta name="apple-mobile-web-app-title" content="Jyotsna Tech">
+    <link rel="icon" href="/favicon.png" sizes="any">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-background: #06070d;
+            --color-surface: #10111f;
+            --color-secondary: #60a5fa;
+            --color-accent: #2563eb;
+            --color-outline: #263e9a;
+            --color-on-surface: #f1f5f9;
+            --color-on-surface-variant: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-on-surface);
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Responsive Video Wrapper */
+        .video-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            background: var(--color-background);
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Overlay to make text readable */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Header Logos (Always Visible) */
+        .header-logos {
+            position: absolute;
+            top: 24px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .header-logos * {
+            pointer-events: auto;
+        }
+
+        .brand-logo img {
+            height: 52px;
+            width: auto;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+            transition: transform 0.3s;
+        }
+        .brand-logo img:hover {
+            transform: scale(1.05);
+        }
+
+        .as-creates-logo {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+            text-decoration: none;
+        }
+
+        .as-creates-logo strong {
+            color: var(--color-secondary);
+        }
+
+        /* Coming Soon Card */
+        .coming-soon-card {
+            position: relative;
+            z-index: 3;
+            max-width: 500px;
+            width: 90%;
+            background: rgba(16, 17, 31, 0.78);
+            backdrop-filter: blur(16px) saturate(120%);
+            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            padding: 48px 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 40px rgba(37, 99, 235, 0.12);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .coming-soon-card.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        /* Close Button inside Card */
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--color-on-surface-variant);
+            font-size: 24px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .rocket-icon {
+            font-size: 54px;
+            color: var(--color-secondary);
+            margin-bottom: 24px;
+            display: inline-flex;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffffff;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--color-on-surface-variant);
+            margin-bottom: 30px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            color: var(--color-secondary);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-secondary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--color-secondary);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        .footer-text {
+            margin-top: 36px;
+            font-size: 12px;
+            color: rgba(203, 213, 225, 0.55);
+            border-top: 1px solid rgba(96, 165, 250, 0.15);
+            padding-top: 24px;
+        }
+
+        .footer-text a {
+            color: var(--color-secondary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        /* Floating Info Trigger (shows when card is hidden) */
+        .info-trigger {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            z-index: 10;
+            background: rgba(16, 17, 31, 0.88);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            color: var(--color-on-surface);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 10px 18px;
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+        }
+
+        .info-trigger.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .info-trigger:hover {
+            border-color: var(--color-secondary);
+            color: var(--color-secondary);
+        }
+
+        @media (max-width: 640px) {
+            .header-logos {
+                top: 16px;
+                padding: 0 18px;
+            }
+            .brand-logo img {
+                height: 38px;
+            }
+            .as-creates-logo {
+                font-size: 12px;
+            }
+            .coming-soon-card {
+                padding: 36px 24px;
+            }
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header class="header-logos">
-    <a class="brand-link" href="/">
-      <img src="/logo-mark.png" alt="Jyotsna Tech" />
-      <span>Jyotsna Tech</span>
-    </a>
-    <a class="as-creates-link" href="https://ascreates.vercel.app/" target="_blank" rel="noopener noreferrer">
-      <img src="/ascreates-logo.png" alt="AS Creates" />
-      <span>Developed by AS Creates ↗</span>
-    </a>
-  </header>
-
-  <main class="center-card">
-    <div class="status-pill"><span class="dot"></span>Launching Soon</div>
-    <h1>Something Great Is On The Way</h1>
-    <p>Jyotsnatech DigitalVentures Pvt. Ltd. is preparing our new digital experience. Reach out to our team directly for email marketing, web development, and infrastructure enquiries.</p>
-    <div class="actions">
-      <a class="btn-primary" href="mailto:ops@jyotsnatech.com">Email: ops@jyotsnatech.com</a>
-      <a class="btn-secondary" href="tel:+917008054220">Call: +91 7008054220</a>
+    <div id="video-wrapper" class="video-wrapper">
+        <video id="maintenance-video" autoplay loop muted playsinline></video>
+        <div class="video-overlay"></div>
     </div>
-  </main>
 
-  <footer class="footer-note">
-    &copy; 2025 Jyotsnatech DigitalVentures Pvt. Ltd. &bull; Bhubaneswar, Odisha
-  </footer>
+    <!-- Floating Logos (Always Visible) -->
+    <div class="header-logos">
+        <a href="/" class="brand-logo">
+            <img src="/logo-light.svg" alt="Jyotsna Tech">
+        </a>
+        <a href="https://ascreates.vercel.app/" target="_blank" rel="noopener noreferrer" class="as-creates-logo">
+            Developing by <strong>AS Creates</strong>
+        </a>
+    </div>
+
+    <div class="coming-soon-card" id="fallback-card">
+        <button id="close-card-btn" class="close-btn" aria-label="Close Card">&times;</button>
+        <div class="rocket-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-3.05 11a22.35 22.35 0 0 1-3.95 2z"/><path d="M9 12H4.5s.55-3.03 2-4.5c1.45-1.47 4.5-2 4.5-2"/><path d="M12 15v4.5s3.03-.55 4.5-2c1.47-1.45 2-4.5 2-4.5"/></svg>
+        </div>
+        <h1>Coming Soon</h1>
+        <p>We're launching soon! Our team is putting on the final touches to bring you the ultimate digital marketing &amp; automation hub. Check back soon.</p>
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            Pre-launch phase
+        </div>
+        <div class="footer-text">
+            &copy; 2026 <a href="/">Jyotsna Tech</a>. All rights reserved.<br>
+            <span style="font-size: 10px; opacity: 0.8; margin-top: 4px; display: block;">Developing by AS Creates</span>
+        </div>
+    </div>
+
+    <!-- Info Button to restore card -->
+    <button class="info-trigger" id="info-btn">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-3.05 11a22.35 22.35 0 0 1-3.95 2z"/><path d="M9 12H4.5s.55-3.03 2-4.5c1.45-1.47 4.5-2 4.5-2"/><path d="M12 15v4.5s3.03-.55 4.5-2c1.47-1.45 2-4.5 2-4.5"/></svg></span> Status Info
+    </button>
+
+    <script>
+        var video = document.getElementById('maintenance-video');
+        var wrapper = document.getElementById('video-wrapper');
+        var fallbackCard = document.getElementById('fallback-card');
+        var closeBtn = document.getElementById('close-card-btn');
+        var infoBtn = document.getElementById('info-btn');
+        var hideTimeout;
+
+        var desktopVideoSrc = "https://res.cloudinary.com/nsqqegj1/video/upload/q_auto,f_auto/v1784749054/coming_soon_dzqqpd.mp4";
+        var mobileVideoSrc = "https://res.cloudinary.com/nsqqegj1/video/upload/q_auto,f_auto/v1784749050/coming_soon_mobile_yuxk9x.mp4";
+        var currentVideoSrc = "";
+
+        function updateVideoSource() {
+            var isPortrait = window.matchMedia("(orientation: portrait)").matches;
+            var isMobileOrTab = window.innerWidth <= 1024 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+            var newSrc = (isPortrait && isMobileOrTab) ? mobileVideoSrc : desktopVideoSrc;
+
+            if (currentVideoSrc !== newSrc) {
+                currentVideoSrc = newSrc;
+                video.src = newSrc;
+                video.load();
+                var playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(function(error) {
+                        console.log('Video autoplay prevented');
+                    });
+                }
+            }
+        }
+
+        window.addEventListener('resize', updateVideoSource);
+        updateVideoSource();
+
+        // Hide / Show card functionality
+        function showCard() {
+            fallbackCard.classList.remove('hidden');
+            infoBtn.classList.remove('visible');
+        }
+
+        function hideCard() {
+            fallbackCard.classList.add('hidden');
+            infoBtn.classList.add('visible');
+        }
+
+        closeBtn.addEventListener('click', function() {
+            clearTimeout(hideTimeout);
+            hideCard();
+        });
+
+        infoBtn.addEventListener('click', function() {
+            showCard();
+        });
+
+        // Auto hide card after 3 seconds
+        hideTimeout = setTimeout(hideCard, 3000);
+    </script>
 </body>
 </html>
