@@ -109,5 +109,66 @@
         "show": true
       }
     ]
+  },
+  "homeContent": {
+    "partners": {
+      "preheading": "Verified Enterprise Senders",
+      "title": "Trusted by Growing Brands",
+      "badge": "+500M+ Emails Delivered Across Major Webmails",
+      "items": [
+        { "name": "PAYTIME", "subtitle": "Fintech OTP & Mail" },
+        { "name": "OCEANIC", "subtitle": "SaaS Lifecycle" },
+        { "name": "PAPERPLANE", "subtitle": "Growth CRM Drips" },
+        { "name": "LEAF & CO", "subtitle": "E-Commerce Bulk" },
+        { "name": "NORTHERN", "subtitle": "B2B Outbound" },
+        { "name": "HIVE DIGITAL", "subtitle": "Web3 Platform" }
+      ]
+    },
+    "pillars": {
+      "preheading": "Core Capabilities & Tech Stack",
+      "title": "Core Technical Capabilities",
+      "description": "From full-scale email broadcast pipelines to bespoke web platforms, databases, and secure domain routing, Jyotsnatech powers your digital operations end-to-end.",
+      "items": [
+        {
+          "badge": "Key Pillar 01",
+          "title": "Email Marketing",
+          "description": "Enterprise bulk email campaigns, automated drip funnels, subscriber lifecycle nurturing, and precision segmentation delivering unmatched inbox placement and ROI.",
+          "footer": "High-Volume Scale"
+        },
+        {
+          "badge": "Key Pillar 02",
+          "title": "Website Design",
+          "description": "High-converting responsive landing pages, conversion rate-optimized brand portals, dynamic lead-capture architecture, and seamless mobile UX designed to turn clicks into buyers.",
+          "footer": "Conversion Focused"
+        },
+        {
+          "badge": "Key Pillar 03",
+          "title": "PHP & Database",
+          "description": "Custom PHP backend engineering, high-throughput MySQL/PostgreSQL databases, automated mail spooling queues, subscriber synchronization, and resilient API webhooks.",
+          "footer": "Custom Engineering"
+        },
+        {
+          "badge": "Key Pillar 04",
+          "title": "Domain & DNS",
+          "description": "Domain registration, authoritative DNS management, SPF records, DKIM 2048-bit keys, DMARC alignment, MX configuration, and reputation warming protocols.",
+          "footer": "Reputation & Trust"
+        }
+      ]
+    },
+    "about": {
+      "preheading": "Who We Are",
+      "title": "Focused Engineering. Reliable Delivery.",
+      "description": "Jyotsna Tech is a specialized engineering and digital marketing solutions firm. We design dedicated mail clusters, manage domain reputation, and calibrate email authentication—helping businesses scale campaigns with strong, consistent inbox delivery.",
+      "btnText": "Learn More About Us",
+      "btnUrl": "about.html"
+    },
+    "videos": {
+      "posterUrl": "/images/screen.png",
+      "streamLabel": "NOC-STREAM-01",
+      "badgeText": "1080P • LIVE NOC",
+      "videoTitle": "System Architecture & IP Telemetry",
+      "reelTitle": "High-Velocity Email Infrastructure Reel",
+      "reelDescription": "See how our dedicated SMTP clusters, IP rotation, and campaign automation power high-volume outreach with strong inbox placement."
+    }
   }
 }

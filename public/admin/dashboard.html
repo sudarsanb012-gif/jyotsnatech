@@ -51,6 +51,11 @@
 
             <p class="sidebar-section-label">Content</p>
 
+            <button class="nav-item" data-section="home-content">
+                <span class="material-symbols-outlined">home</span>
+                <span>Home Content</span>
+            </button>
+
             <button class="nav-item" data-section="services">
                 <span class="material-symbols-outlined">dns</span>
                 <span>Services</span>
@@ -538,6 +543,275 @@
                                 <input type="checkbox" id="vis-contact" onchange="togglePageVisibility('contact', this.checked)" checked>
                                 <span class="toggle-slider"></span>
                             </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: HOME CONTENT -->
+            <section class="admin-section" id="sec-home-content">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Home Content</h2>
+                        <p class="section-subtitle">Manage all Home page sections in one place — Promotional Bar, Image Popup, Brand Integration Rows, Core Capabilities, About Us, and Home Videos.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveHomeContentSection(this)">
+                        <span class="material-symbols-outlined">save</span>
+                        Save Home Content
+                    </button>
+                </div>
+
+                <!-- Blue Bar Design Row with Clickable "See More / View All" Icon & Quick-Scroll Buttons -->
+                <div style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%); color: #ffffff; border-radius: 18px; padding: 18px 22px; margin-bottom: 24px; box-shadow: 0 14px 34px -10px rgba(37, 99, 235, 0.45); border: 1px solid rgba(255,255,255,0.18);">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                            <div style="width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <span class="material-symbols-outlined" style="font-size:22px; color:#fef08a;">campaign</span>
+                            </div>
+                            <div style="min-width:0;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <span style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; background:rgba(255,255,255,0.18); padding:2px 9px; border-radius:9999px;">Promotional Bar</span>
+                                    <span id="hc-bluebar-status" style="font-size:11px; font-weight:700; color:#bbf7d0;">● Active</span>
+                                </div>
+                                <div id="hc-bluebar-preview" style="font-size:14px; font-weight:600; color:#ffffff; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Loading promotional bar preview...</div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="hc-seemore-btn" onclick="toggleBlueBarMenu()" style="display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s;">
+                            <span>See More &amp; View All</span>
+                            <span class="material-symbols-outlined" id="hc-seemore-icon" style="font-size:18px; transition:transform 0.25s;">expand_more</span>
+                        </button>
+                    </div>
+
+                    <!-- Quick-Scroll Section Buttons (Scroll down to desired section) -->
+                    <div id="hc-quick-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.18);">
+                        <button type="button" onclick="scrollToHomeBlock('hc-promo-bar')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:#ffffff; color:#1e3a8a; border:none; font-size:12px; font-weight:700; cursor:pointer;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">campaign</span>
+                            Promotional Bar
+                        </button>
+                        <button type="button" onclick="scrollToHomeBlock('hc-image-popup')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">web_asset</span>
+                            Image Popup
+                        </button>
+                        <button type="button" onclick="scrollToHomeBlock('hc-brand-integration')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">handshake</span>
+                            Brand Integration Rows
+                        </button>
+                        <button type="button" onclick="scrollToHomeBlock('hc-core-capabilities')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">dns</span>
+                            Core Technical Capabilities
+                        </button>
+                        <button type="button" onclick="scrollToHomeBlock('hc-about-us')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">info</span>
+                            About Us
+                        </button>
+                        <button type="button" onclick="scrollToHomeBlock('hc-home-videos')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">play_circle</span>
+                            Home Videos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. Promotional Bar -->
+                <div class="card" id="hc-promo-bar" style="margin-bottom:20px; scroll-margin-top:88px;">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <h3 class="card-title">1. Promotional Bar</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Scrolling blue announcement banner displayed across the top of the website.</p>
+                        </div>
+                        <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:700; color:#1E293B;">
+                            <span>Enabled</span>
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="hc-promoEnabled" />
+                                <span class="toggle-slider"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Announcement Message</label>
+                                <input class="admin-input" type="text" id="hc-promoText" oninput="syncBlueBarPreview()" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Button Label</label>
+                                <input class="admin-input" type="text" id="hc-promoBtnText" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Button Destination URL</label>
+                                <input class="admin-input" type="text" id="hc-promoBtnUrl" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Scroll Speed (Seconds)</label>
+                                <input class="admin-input" type="number" id="hc-promoSpeed" min="5" max="120" value="60" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Image Popup -->
+                <div class="card" id="hc-image-popup" style="margin-bottom:20px; scroll-margin-top:88px;">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <h3 class="card-title">2. Image Popup</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">First-visit promotional banner popup for desktop and mobile visitors.</p>
+                        </div>
+                        <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:700; color:#1E293B;">
+                            <span>Enabled</span>
+                            <span class="toggle-switch">
+                                <input type="checkbox" id="hc-popupEnabled" />
+                                <span class="toggle-slider"></span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="card-body">
+                        <div class="admin-input-group">
+                            <label class="admin-label">Popup Click Destination URL (Optional)</label>
+                            <input class="admin-input" type="text" id="hc-popupLinkUrl" placeholder="/contact#proposal-form or https://..." />
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label">Desktop Popup Image URL</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input class="admin-input" type="text" id="hc-popupDesktopImg" style="flex:1;" />
+                                    <input type="file" id="hc-popup-desktop-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'hc-popupDesktopImg')" />
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-popup-desktop-upload').click()">Upload</button>
+                                </div>
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label">Mobile Popup Image URL</label>
+                                <div style="display:flex; gap:8px;">
+                                    <input class="admin-input" type="text" id="hc-popupMobileImg" style="flex:1;" />
+                                    <input type="file" id="hc-popup-mobile-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'hc-popupMobileImg')" />
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-popup-mobile-upload').click()">Upload</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Brand Integration Rows -->
+                <div class="card" id="hc-brand-integration" style="margin-bottom:20px; scroll-margin-top:88px;">
+                    <div class="card-header">
+                        <h3 class="card-title">3. Brand Integration Rows</h3>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Partner &amp; enterprise sender cards displayed in the Trusted by Growing Brands strip on the Home page.</p>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:16px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Section Pre-Heading</label>
+                                <input class="admin-input" type="text" id="hc-partnersPre" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Section Heading</label>
+                                <input class="admin-input" type="text" id="hc-partnersTitle" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Right Highlight Badge</label>
+                                <input class="admin-input" type="text" id="hc-partnersBadge" />
+                            </div>
+                        </div>
+                        <div id="hc-partnersGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;"></div>
+                    </div>
+                </div>
+
+                <!-- 4. Home Services of the Core Technical Capabilities -->
+                <div class="card" id="hc-core-capabilities" style="margin-bottom:20px; scroll-margin-top:88px;">
+                    <div class="card-header">
+                        <h3 class="card-title">4. Home Services (Core Technical Capabilities)</h3>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">The 4 core technical capability cards displayed on the Home page.</p>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:12px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Section Pre-Heading</label>
+                                <input class="admin-input" type="text" id="hc-pillarsPre" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Section Title</label>
+                                <input class="admin-input" type="text" id="hc-pillarsTitle" />
+                            </div>
+                        </div>
+                        <div class="admin-input-group">
+                            <label class="admin-label">Section Description</label>
+                            <textarea class="admin-textarea" id="hc-pillarsDesc" style="min-height:60px;"></textarea>
+                        </div>
+                        <div id="hc-pillarsGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px;"></div>
+                    </div>
+                </div>
+
+                <!-- 5. About Us (Home Section) -->
+                <div class="card" id="hc-about-us" style="margin-bottom:20px; scroll-margin-top:88px;">
+                    <div class="card-header">
+                        <h3 class="card-title">5. About Us (Home Section)</h3>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">The Who We Are / About Us introduction displayed on the Home page.</p>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Pre-Heading</label>
+                                <input class="admin-input" type="text" id="hc-aboutPre" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Section Heading</label>
+                                <input class="admin-input" type="text" id="hc-aboutTitle" />
+                            </div>
+                        </div>
+                        <div class="admin-input-group">
+                            <label class="admin-label">About Us Description</label>
+                            <textarea class="admin-textarea" id="hc-aboutDesc" style="min-height:80px;"></textarea>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label">Button Label</label>
+                                <input class="admin-input" type="text" id="hc-aboutBtnText" />
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label">Button Destination URL</label>
+                                <input class="admin-input" type="text" id="hc-aboutBtnUrl" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Home Videos -->
+                <div class="card" id="hc-home-videos" style="scroll-margin-top:88px;">
+                    <div class="card-header">
+                        <h3 class="card-title">6. Home Videos</h3>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Configure the 16:9 Home video player preview and Showreel modal.</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="admin-input-group">
+                            <label class="admin-label">Video Player Poster / Preview Image URL</label>
+                            <div style="display:flex; gap:8px;">
+                                <input class="admin-input" type="text" id="hc-videoPoster" style="flex:1;" />
+                                <input type="file" id="hc-video-poster-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'hc-videoPoster')" />
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-video-poster-upload').click()">Upload</button>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Stream Label</label>
+                                <input class="admin-input" type="text" id="hc-videoStreamLabel" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Quality / Live Badge</label>
+                                <input class="admin-input" type="text" id="hc-videoBadge" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label">Player Caption Title</label>
+                                <input class="admin-input" type="text" id="hc-videoTitle" />
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label">Showreel Modal Title</label>
+                                <input class="admin-input" type="text" id="hc-reelTitle" />
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label">Showreel Modal Description</label>
+                                <input class="admin-input" type="text" id="hc-reelDesc" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1180,6 +1454,7 @@
                 team: 'Engineering Leadership',
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
+                'home-content': 'Home Content',
                 settings: 'System Telemetry',
                 account: 'Account Security'
             };
@@ -1230,6 +1505,7 @@
             else if (sec === 'testimonials') loadTestimonials();
             else if (sec === 'blog') loadBlog();
             else if (sec === 'promo') loadSettings();
+            else if (sec === 'home-content') loadHomeContentSection();
             else if (sec === 'media') loadMedia();
             else if (sec === 'settings') loadSettings();
             else if (sec === 'account') loadAccountActivity();
@@ -2102,6 +2378,210 @@
                 document.getElementById('set-popupMobileImg').value = popup.mobile_image || '';
             } catch (e) {
                 console.error(e);
+            }
+        }
+
+        function toggleBlueBarMenu() {
+            const box = document.getElementById('hc-quick-buttons');
+            const icon = document.getElementById('hc-seemore-icon');
+            if (!box) return;
+            const isHidden = box.style.display === 'none';
+            box.style.display = isHidden ? 'flex' : 'none';
+            if (icon) icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+        }
+
+        function scrollToHomeBlock(blockId) {
+            const el = document.getElementById(blockId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function syncBlueBarPreview() {
+            const preview = document.getElementById('hc-bluebar-preview');
+            const status = document.getElementById('hc-bluebar-status');
+            const textEl = document.getElementById('hc-promoText');
+            const enabledEl = document.getElementById('hc-promoEnabled');
+            if (preview && textEl) {
+                preview.textContent = textEl.value.trim() || 'No announcement message configured';
+            }
+            if (status && enabledEl) {
+                status.textContent = enabledEl.checked ? '● Active' : '○ Paused';
+                status.style.color = enabledEl.checked ? '#bbf7d0' : '#fde68a';
+            }
+        }
+
+        async function loadHomeContentSection() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                rawSettings = data.settings || {};
+
+                const promo = rawSettings.promo || {};
+                const popup = promo.popup || {};
+                const hc = rawSettings.homeContent || {};
+
+                document.getElementById('hc-promoEnabled').checked = promo.enabled === true;
+                document.getElementById('hc-promoText').value = promo.text || '';
+                document.getElementById('hc-promoBtnText').value = promo.btnText || '';
+                document.getElementById('hc-promoBtnUrl').value = promo.btnUrl || '';
+                document.getElementById('hc-promoSpeed').value = promo.speed || 60;
+                syncBlueBarPreview();
+
+                document.getElementById('hc-popupEnabled').checked = popup.enabled === true;
+                document.getElementById('hc-popupLinkUrl').value = popup.link_url || '';
+                document.getElementById('hc-popupDesktopImg').value = popup.desktop_image || '';
+                document.getElementById('hc-popupMobileImg').value = popup.mobile_image || '';
+
+                const partners = hc.partners || {};
+                document.getElementById('hc-partnersPre').value = partners.preheading || 'Verified Enterprise Senders';
+                document.getElementById('hc-partnersTitle').value = partners.title || 'Trusted by Growing Brands';
+                document.getElementById('hc-partnersBadge').value = partners.badge || '+500M+ Emails Delivered Across Major Webmails';
+                const partnerItems = Array.isArray(partners.items) && partners.items.length ? partners.items : [
+                    { name: 'PAYTIME', subtitle: 'Fintech OTP & Mail' },
+                    { name: 'OCEANIC', subtitle: 'SaaS Lifecycle' },
+                    { name: 'PAPERPLANE', subtitle: 'Growth CRM Drips' },
+                    { name: 'LEAF & CO', subtitle: 'E-Commerce Bulk' },
+                    { name: 'NORTHERN', subtitle: 'B2B Outbound' },
+                    { name: 'HIVE DIGITAL', subtitle: 'Web3 Platform' }
+                ];
+                document.getElementById('hc-partnersGrid').innerHTML = partnerItems.map((item, idx) => `
+                    <div style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                        <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:8px;">Brand Slot ${idx + 1}</div>
+                        <input class="admin-input hc-partner-name" type="text" value="${escapeHtml(item.name || '')}" placeholder="Brand Name" style="margin-bottom:8px;" />
+                        <input class="admin-input hc-partner-sub" type="text" value="${escapeHtml(item.subtitle || '')}" placeholder="Subtitle" />
+                    </div>
+                `).join('');
+
+                const pillars = hc.pillars || {};
+                document.getElementById('hc-pillarsPre').value = pillars.preheading || 'Core Capabilities & Tech Stack';
+                document.getElementById('hc-pillarsTitle').value = pillars.title || 'Core Technical Capabilities';
+                document.getElementById('hc-pillarsDesc').value = pillars.description || '';
+                const pillarItems = Array.isArray(pillars.items) && pillars.items.length ? pillars.items : [
+                    { badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale' },
+                    { badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused' },
+                    { badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering' },
+                    { badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust' }
+                ];
+                document.getElementById('hc-pillarsGrid').innerHTML = pillarItems.map((item, idx) => `
+                    <div style="padding:14px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                        <div style="font-size:11px; font-weight:700; color:#2563eb; margin-bottom:8px;">Capability ${idx + 1}</div>
+                        <input class="admin-input hc-pillar-badge" type="text" value="${escapeHtml(item.badge || '')}" placeholder="Badge" style="margin-bottom:8px;" />
+                        <input class="admin-input hc-pillar-title" type="text" value="${escapeHtml(item.title || '')}" placeholder="Title" style="margin-bottom:8px;" />
+                        <textarea class="admin-textarea hc-pillar-desc" style="min-height:64px; margin-bottom:8px;" placeholder="Description">${escapeHtml(item.description || '')}</textarea>
+                        <input class="admin-input hc-pillar-footer" type="text" value="${escapeHtml(item.footer || '')}" placeholder="Footer Label" />
+                    </div>
+                `).join('');
+
+                const about = hc.about || {};
+                document.getElementById('hc-aboutPre').value = about.preheading || 'Who We Are';
+                document.getElementById('hc-aboutTitle').value = about.title || 'Focused Engineering. Reliable Delivery.';
+                document.getElementById('hc-aboutDesc').value = about.description || '';
+                document.getElementById('hc-aboutBtnText').value = about.btnText || 'Learn More About Us';
+                document.getElementById('hc-aboutBtnUrl').value = about.btnUrl || 'about.html';
+
+                const videos = hc.videos || {};
+                document.getElementById('hc-videoPoster').value = videos.posterUrl || '/images/screen.png';
+                document.getElementById('hc-videoStreamLabel').value = videos.streamLabel || 'NOC-STREAM-01';
+                document.getElementById('hc-videoBadge').value = videos.badgeText || '1080P • LIVE NOC';
+                document.getElementById('hc-videoTitle').value = videos.videoTitle || 'System Architecture & IP Telemetry';
+                document.getElementById('hc-reelTitle').value = videos.reelTitle || 'High-Velocity Email Infrastructure Reel';
+                document.getElementById('hc-reelDesc').value = videos.reelDescription || '';
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load Home Content', 'error');
+            }
+        }
+
+        async function saveHomeContentSection(btn) {
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = 'Saving...';
+            }
+            try {
+                const partnerNames = document.querySelectorAll('.hc-partner-name');
+                const partnerSubs = document.querySelectorAll('.hc-partner-sub');
+                const partnerItems = Array.from(partnerNames).map((el, i) => ({
+                    name: el.value.trim(),
+                    subtitle: (partnerSubs[i] && partnerSubs[i].value.trim()) || ''
+                }));
+
+                const pBadges = document.querySelectorAll('.hc-pillar-badge');
+                const pTitles = document.querySelectorAll('.hc-pillar-title');
+                const pDescs = document.querySelectorAll('.hc-pillar-desc');
+                const pFooters = document.querySelectorAll('.hc-pillar-footer');
+                const pillarItems = Array.from(pTitles).map((el, i) => ({
+                    badge: (pBadges[i] && pBadges[i].value.trim()) || '',
+                    title: el.value.trim(),
+                    description: (pDescs[i] && pDescs[i].value.trim()) || '',
+                    footer: (pFooters[i] && pFooters[i].value.trim()) || ''
+                }));
+
+                const updated = {
+                    ...rawSettings,
+                    promo: {
+                        ...(rawSettings.promo || {}),
+                        enabled: document.getElementById('hc-promoEnabled').checked,
+                        text: document.getElementById('hc-promoText').value.trim(),
+                        btnText: document.getElementById('hc-promoBtnText').value.trim(),
+                        btnUrl: document.getElementById('hc-promoBtnUrl').value.trim(),
+                        speed: parseInt(document.getElementById('hc-promoSpeed').value, 10) || 60,
+                        popup: {
+                            enabled: document.getElementById('hc-popupEnabled').checked,
+                            link_url: document.getElementById('hc-popupLinkUrl').value.trim(),
+                            desktop_image: document.getElementById('hc-popupDesktopImg').value.trim(),
+                            mobile_image: document.getElementById('hc-popupMobileImg').value.trim()
+                        }
+                    },
+                    homeContent: {
+                        partners: {
+                            preheading: document.getElementById('hc-partnersPre').value.trim(),
+                            title: document.getElementById('hc-partnersTitle').value.trim(),
+                            badge: document.getElementById('hc-partnersBadge').value.trim(),
+                            items: partnerItems
+                        },
+                        pillars: {
+                            preheading: document.getElementById('hc-pillarsPre').value.trim(),
+                            title: document.getElementById('hc-pillarsTitle').value.trim(),
+                            description: document.getElementById('hc-pillarsDesc').value.trim(),
+                            items: pillarItems
+                        },
+                        about: {
+                            preheading: document.getElementById('hc-aboutPre').value.trim(),
+                            title: document.getElementById('hc-aboutTitle').value.trim(),
+                            description: document.getElementById('hc-aboutDesc').value.trim(),
+                            btnText: document.getElementById('hc-aboutBtnText').value.trim(),
+                            btnUrl: document.getElementById('hc-aboutBtnUrl').value.trim()
+                        },
+                        videos: {
+                            posterUrl: document.getElementById('hc-videoPoster').value.trim(),
+                            streamLabel: document.getElementById('hc-videoStreamLabel').value.trim(),
+                            badgeText: document.getElementById('hc-videoBadge').value.trim(),
+                            videoTitle: document.getElementById('hc-videoTitle').value.trim(),
+                            reelTitle: document.getElementById('hc-reelTitle').value.trim(),
+                            reelDescription: document.getElementById('hc-reelDesc').value.trim()
+                        }
+                    }
+                };
+
+                const res = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updated)
+                });
+                if (res.ok) {
+                    rawSettings = updated;
+                    syncBlueBarPreview();
+                    showToast('Home Content saved successfully');
+                } else {
+                    showToast('Failed to save Home Content', 'error');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
             }
         }
 
