@@ -774,25 +774,62 @@ router.post('/upload', requireAuth, upload.single('file'), (req, res) => {
     });
 });
 
-router.get('/admin/media', requireAuth, (req, res) => {
-    fs.readdir(uploadsDir, (err, files) => {
-        if (err) return res.status(500).json({ success: false, error: 'Unable to read uploads directory' });
-        const allowedExt = /\.(jpe?g|png|webp|svg|gif|ico)$/i;
-        const items = (files || [])
-            .filter(f => allowedExt.test(f))
-            .map(f => {
-                const fullPath = path.join(uploadsDir, f);
-                const stat = fs.statSync(fullPath);
-                return {
-                    filename: f,
-                    url: `/uploads/${f}`,
-                    size: stat.size,
-                    createdAt: stat.mtimeMs
-                };
-            })
-            .sort((a, b) => b.createdAt - a.createdAt);
-        res.json({ success: true, media: items });
-    });
+router.get('/admin/media', requireAuth, async (req, res) => {
+    try {
+        const settings = await getMergedSettings();
+        const promo = settings.promo || {};
+        const popup = promo.popup || {};
+        const hc = settings.homeContent || {};
+
+        const dbRefs = await new Promise((resolve) => {
+            const refs = { blog: [], team: [], testimonials: [] };
+            db.all('SELECT title, image_url, content FROM blog_posts', (e1, blogs) => {
+                if (!e1 && Array.isArray(blogs)) refs.blog = blogs;
+                db.all('SELECT name, image_url FROM team', (e2, teamRows) => {
+                    if (!e2 && Array.isArray(teamRows)) refs.team = teamRows;
+                    db.all('SELECT author_name, author_image FROM testimonials', (e3, testRows) => {
+                        if (!e3 && Array.isArray(testRows)) refs.testimonials = testRows;
+                        resolve(refs);
+                    });
+                });
+            });
+        });
+
+        fs.readdir(uploadsDir, (err, files) => {
+            if (err) return res.status(500).json({ success: false, error: 'Unable to read uploads directory' });
+            const allowedExt = /\.(jpe?g|png|webp|svg|gif|ico|mp4|webm|mov)$/i;
+            const items = (files || [])
+                .filter(f => allowedExt.test(f))
+                .map(f => {
+                    const fullPath = path.join(uploadsDir, f);
+                    const stat = fs.statSync(fullPath);
+                    const needle1 = `/uploads/${f}`;
+                    const needle2 = `uploads/${f}`;
+                    const matches = (val) => typeof val === 'string' && (val.includes(needle1) || val.includes(needle2));
+
+                    const usedIn = [];
+                    if (matches(popup.desktop_image)) usedIn.push('Popup (Desktop)');
+                    if (matches(popup.mobile_image)) usedIn.push('Popup (Mobile)');
+                    if (matches(hc.videoUrl)) usedIn.push('Home Video');
+                    if (dbRefs.blog.some(b => matches(b.image_url) || matches(b.content))) usedIn.push('Blog');
+                    if (dbRefs.team.some(t => matches(t.image_url))) usedIn.push('Team');
+                    if (dbRefs.testimonials.some(t => matches(t.author_image))) usedIn.push('Reviews');
+
+                    return {
+                        filename: f,
+                        url: `/uploads/${f}`,
+                        size: stat.size,
+                        createdAt: stat.mtimeMs,
+                        used: usedIn.length > 0,
+                        usedIn
+                    };
+                })
+                .sort((a, b) => b.createdAt - a.createdAt);
+            res.json({ success: true, media: items });
+        });
+    } catch (e) {
+        res.status(500).json({ success: false, error: 'Unable to load media library' });
+    }
 });
 
 router.delete('/admin/media/:filename', requireAuth, (req, res) => {

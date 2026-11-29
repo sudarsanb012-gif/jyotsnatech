@@ -1587,17 +1587,23 @@ function initPromoBannerAndPopup() {
       if (!promo) return;
 
       const popup = promo.popup || {};
-      const isMobile = window.innerWidth < 768;
-      const rawPopupImg = isMobile
-        ? (popup.mobile_image || popup.desktop_image || '')
-        : (popup.desktop_image || popup.mobile_image || '');
-      const popupImgUrl = rawPopupImg && !rawPopupImg.startsWith('http') && !rawPopupImg.startsWith('/')
-        ? '/' + rawPopupImg
-        : rawPopupImg;
+      const normalizePopupUrl = (u) => {
+        if (!u) return '';
+        return !u.startsWith('http') && !u.startsWith('/') ? '/' + u : u;
+      };
+      const getResponsivePopupUrl = () => {
+        const isMobile = window.innerWidth < 768;
+        const raw = isMobile
+          ? (popup.mobile_image || popup.desktop_image || '')
+          : (popup.desktop_image || popup.mobile_image || '');
+        return normalizePopupUrl(raw);
+      };
+      const popupImgUrl = getResponsivePopupUrl();
       const hasActivePopup = Boolean(popup.enabled && popupImgUrl);
 
       const showPromoPopup = () => {
-        if (!popupImgUrl) return;
+        const activeUrl = getResponsivePopupUrl();
+        if (!activeUrl) return;
         const existing = document.getElementById('jt-promo-popup');
         if (existing) existing.remove();
 
@@ -1607,7 +1613,7 @@ function initPromoBannerAndPopup() {
           overlay.id = 'jt-promo-popup';
           overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
 
-          const imgTag = `<img src="${escapeHtmlText(popupImgUrl)}" alt="Promotional Offer" style="width:auto;max-width:100%;max-height:82vh;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.45);object-fit:contain;display:block;" />`;
+          const imgTag = `<img id="jt-promo-popup-img" src="${escapeHtmlText(activeUrl)}" alt="Promotional Offer" style="width:auto;max-width:100%;max-height:82vh;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.45);object-fit:contain;display:block;" />`;
           const innerContent = popup.link_url
             ? `<a href="${escapeHtmlText(popup.link_url)}" style="display:block;">${imgTag}</a>`
             : imgTag;
@@ -1620,7 +1626,19 @@ function initPromoBannerAndPopup() {
           `;
           document.body.appendChild(overlay);
 
-          const closeModal = () => overlay.remove();
+          const onResizePopup = () => {
+            const imgEl = document.getElementById('jt-promo-popup-img');
+            const nextUrl = getResponsivePopupUrl();
+            if (imgEl && nextUrl && imgEl.getAttribute('src') !== nextUrl) {
+              imgEl.setAttribute('src', nextUrl);
+            }
+          };
+          window.addEventListener('resize', onResizePopup);
+
+          const closeModal = () => {
+            window.removeEventListener('resize', onResizePopup);
+            overlay.remove();
+          };
           const closeBtn = document.getElementById('jt-popup-close');
           if (closeBtn) closeBtn.addEventListener('click', closeModal);
           overlay.addEventListener('click', (e) => {
@@ -1628,9 +1646,9 @@ function initPromoBannerAndPopup() {
           });
         };
         probe.onerror = () => {
-          console.warn('Promotional popup image failed to load:', popupImgUrl);
+          console.warn('Promotional popup image failed to load:', activeUrl);
         };
-        probe.src = popupImgUrl;
+        probe.src = activeUrl;
       };
 
       // 1. Promotional Announcement Bar

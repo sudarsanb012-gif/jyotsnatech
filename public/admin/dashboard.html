@@ -703,18 +703,54 @@
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:20px;">
                             <div class="admin-input-group">
                                 <label class="admin-label">Desktop Popup Image URL</label>
-                                <div style="display:flex; gap:8px;">
-                                    <input class="admin-input" type="text" id="set-popupDesktopImg" placeholder="/uploads/... or https://..." style="flex:1;" />
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <input class="admin-input" type="text" id="set-popupDesktopImg" placeholder="/uploads/... or https://..." oninput="updatePopupPreviews()" style="flex:1; min-width:160px;" />
                                     <input type="file" id="popup-desktop-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'set-popupDesktopImg')" />
                                     <button type="button" class="btn btn-secondary" onclick="document.getElementById('popup-desktop-upload').click()">Upload</button>
+                                    <button type="button" class="btn btn-secondary" onclick="clearPopupImage('set-popupDesktopImg')" style="color:#dc2626; border-color:#fecaca; background:#fef2f2;">Cancel</button>
                                 </div>
                             </div>
                             <div class="admin-input-group">
                                 <label class="admin-label">Mobile Popup Image URL</label>
-                                <div style="display:flex; gap:8px;">
-                                    <input class="admin-input" type="text" id="set-popupMobileImg" placeholder="/uploads/... or https://..." style="flex:1;" />
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <input class="admin-input" type="text" id="set-popupMobileImg" placeholder="/uploads/... or https://..." oninput="updatePopupPreviews()" style="flex:1; min-width:160px;" />
                                     <input type="file" id="popup-mobile-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'set-popupMobileImg')" />
                                     <button type="button" class="btn btn-secondary" onclick="document.getElementById('popup-mobile-upload').click()">Upload</button>
+                                    <button type="button" class="btn btn-secondary" onclick="clearPopupImage('set-popupMobileImg')" style="color:#dc2626; border-color:#fecaca; background:#fef2f2;">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Desktop & Mobile Popup Preview Section -->
+                        <div style="margin-top:20px; padding-top:18px; border-top:1px dashed #cbd5e1;">
+                            <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#475569; margin-bottom:12px;">Popup Live Preview (Desktop &amp; Mobile Responsive)</div>
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:18px; align-items:start;">
+                                <div style="border:1px solid #e2e8f0; border-radius:14px; padding:14px; background:#f8fafc;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                                        <span style="font-size:12px; font-weight:700; color:#0f172a; display:inline-flex; align-items:center; gap:6px;">
+                                            <span class="material-symbols-outlined" style="font-size:16px; color:#2563eb;">computer</span>
+                                            Desktop View (&ge; 768px)
+                                        </span>
+                                        <span id="preview-popup-desktop-badge" style="font-size:11px; font-weight:600; color:#64748b;"></span>
+                                    </div>
+                                    <div id="preview-popup-desktop-box" style="min-height:170px; border-radius:12px; background:#0f172a; display:flex; align-items:center; justify-content:center; padding:12px; overflow:hidden;">
+                                        <span style="font-size:12px; color:#94a3b8;">No desktop image set</span>
+                                    </div>
+                                </div>
+
+                                <div style="border:1px solid #e2e8f0; border-radius:14px; padding:14px; background:#f8fafc;">
+                                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                                        <span style="font-size:12px; font-weight:700; color:#0f172a; display:inline-flex; align-items:center; gap:6px;">
+                                            <span class="material-symbols-outlined" style="font-size:16px; color:#2563eb;">smartphone</span>
+                                            Mobile View (&lt; 768px)
+                                        </span>
+                                        <span id="preview-popup-mobile-badge" style="font-size:11px; font-weight:600; color:#64748b;"></span>
+                                    </div>
+                                    <div style="display:flex; justify-content:center;">
+                                        <div id="preview-popup-mobile-box" style="width:170px; min-height:220px; border-radius:20px; border:4px solid #1e293b; background:#0f172a; display:flex; align-items:center; justify-content:center; padding:8px; overflow:hidden;">
+                                            <span style="font-size:11px; color:#94a3b8; text-align:center;">No mobile image set</span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1147,14 +1183,16 @@
         </div>
     </div>
 
-    <!-- Smart Slow-Network & Upload Progress Popup -->
-    <div id="adminProgressPopup" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.45); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
-        <div style="background:#ffffff; border-radius:18px; padding:24px 28px; max-width:360px; width:100%; box-shadow:0 24px 48px -12px rgba(15,23,42,0.28); border:1px solid #E2E8F0; text-align:center;">
-            <div style="width:44px; height:44px; margin:0 auto 14px; border-radius:9999px; border:3px solid #DBEAFE; border-top-color:#2563EB; animation:spinAdminLoader 0.8s linear infinite;"></div>
-            <div id="adminProgressTitle" style="font-size:15px; font-weight:800; color:#0F172A;">Working on it...</div>
-            <div id="adminProgressSubtitle" style="font-size:12px; color:#64748B; margin-top:4px;">Please wait while we process your request.</div>
-            <div id="adminProgressBarWrap" style="display:none; width:100%; height:8px; background:#E2E8F0; border-radius:9999px; overflow:hidden; margin-top:14px;">
-                <div id="adminProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg,#2563EB,#4F46E5); border-radius:9999px; transition:width 0.25s ease;"></div>
+    <!-- Non-Blocking Upload & Network Status Notification (Bottom-Right) -->
+    <div id="adminProgressPopup" style="display:none; position:fixed; bottom:24px; right:24px; z-index:9999; max-width:340px; width:calc(100vw - 32px); pointer-events:none; transform:translate3d(0,0,0); transition:transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease; will-change:transform, opacity;">
+        <div style="background:#0f172a; color:#f8fafc; border-radius:14px; padding:14px 16px; box-shadow:0 16px 36px -8px rgba(15,23,42,0.45); border:1px solid rgba(96,165,250,0.28); display:flex; align-items:center; gap:12px;">
+            <div style="width:28px; height:28px; flex-shrink:0; border-radius:9999px; border:2.5px solid rgba(96,165,250,0.25); border-top-color:#60a5fa; animation:spinAdminLoader 0.75s linear infinite; will-change:transform;"></div>
+            <div style="min-width:0; flex:1;">
+                <div id="adminProgressTitle" style="font-size:13px; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Uploading...</div>
+                <div id="adminProgressSubtitle" style="font-size:11.5px; color:#cbd5e1; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Please wait...</div>
+                <div id="adminProgressBarWrap" style="display:none; width:100%; height:5px; background:rgba(255,255,255,0.14); border-radius:9999px; overflow:hidden; margin-top:8px;">
+                    <div id="adminProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg,#3b82f6,#60a5fa); border-radius:9999px; transition:width 0.2s ease;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1182,7 +1220,7 @@
                     bar.style.width = '0%';
                 }
             }
-            el.style.display = 'flex';
+            el.style.display = 'block';
         }
         function hideProgressPopup() {
             if (slowNetTimer) { clearTimeout(slowNetTimer); slowNetTimer = null; }
@@ -2192,6 +2230,7 @@
                 document.getElementById('set-popupLinkUrl').value = popup.link_url || '';
                 document.getElementById('set-popupDesktopImg').value = popup.desktop_image || '';
                 document.getElementById('set-popupMobileImg').value = popup.mobile_image || '';
+                updatePopupPreviews();
             } catch (e) {
                 console.error(e);
             }
@@ -2438,6 +2477,59 @@
             }
         }
 
+        function normalizeAdminMediaUrl(u) {
+            const val = String(u || '').trim();
+            if (!val) return '';
+            return !val.startsWith('http') && !val.startsWith('/') ? '/' + val : val;
+        }
+
+        function updatePopupPreviews() {
+            const desktopRaw = document.getElementById('set-popupDesktopImg') ? document.getElementById('set-popupDesktopImg').value : '';
+            const mobileRaw = document.getElementById('set-popupMobileImg') ? document.getElementById('set-popupMobileImg').value : '';
+            const desktopUrl = normalizeAdminMediaUrl(desktopRaw);
+            const mobileUrl = normalizeAdminMediaUrl(mobileRaw);
+
+            const dBox = document.getElementById('preview-popup-desktop-box');
+            const dBadge = document.getElementById('preview-popup-desktop-badge');
+            const mBox = document.getElementById('preview-popup-mobile-box');
+            const mBadge = document.getElementById('preview-popup-mobile-badge');
+
+            if (dBox && dBadge) {
+                const effectiveDesktop = desktopUrl || mobileUrl;
+                if (effectiveDesktop) {
+                    dBadge.textContent = desktopUrl ? 'Custom Desktop Image' : 'Using Mobile Fallback';
+                    dBadge.style.color = desktopUrl ? '#16a34a' : '#d97706';
+                    dBox.innerHTML = `<img src="${escapeHtml(effectiveDesktop)}" alt="Desktop Popup Preview" style="max-width:100%; max-height:190px; border-radius:8px; object-fit:contain; display:block;" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:12px;color:#f87171;&quot;>Image failed to load</span>'" />`;
+                } else {
+                    dBadge.textContent = 'Empty';
+                    dBadge.style.color = '#64748b';
+                    dBox.innerHTML = '<span style="font-size:12px; color:#94a3b8;">No desktop image set</span>';
+                }
+            }
+
+            if (mBox && mBadge) {
+                const effectiveMobile = mobileUrl || desktopUrl;
+                if (effectiveMobile) {
+                    mBadge.textContent = mobileUrl ? 'Custom Mobile Image' : 'Using Desktop Fallback';
+                    mBadge.style.color = mobileUrl ? '#16a34a' : '#d97706';
+                    mBox.innerHTML = `<img src="${escapeHtml(effectiveMobile)}" alt="Mobile Popup Preview" style="max-width:100%; max-height:200px; border-radius:10px; object-fit:contain; display:block;" onerror="this.parentElement.innerHTML='<span style=&quot;font-size:11px;color:#f87171;&quot;>Image failed to load</span>'" />`;
+                } else {
+                    mBadge.textContent = 'Empty';
+                    mBadge.style.color = '#64748b';
+                    mBox.innerHTML = '<span style="font-size:11px; color:#94a3b8; text-align:center;">No mobile image set</span>';
+                }
+            }
+        }
+
+        function clearPopupImage(targetInputId) {
+            const el = document.getElementById(targetInputId);
+            if (el) {
+                el.value = '';
+                updatePopupPreviews();
+                showToast('Popup image cleared — click Save Promotion to apply');
+            }
+        }
+
         async function uploadPromoPopupImage(input, targetInputId) {
             const file = input.files && input.files[0];
             if (!file) return;
@@ -2448,6 +2540,7 @@
                 const data = await res.json();
                 if (data && data.success && data.url) {
                     document.getElementById(targetInputId).value = data.url;
+                    updatePopupPreviews();
                     showToast('Popup image uploaded');
                 } else {
                     showToast(data.error || 'Upload failed', 'error');
@@ -2518,10 +2611,21 @@
                 }
                 grid.innerHTML = items.map(m => {
                     const kb = Math.max(1, Math.round((m.size || 0) / 1024));
+                    const isVideo = /\.(mp4|webm|mov)$/i.test(m.filename || '');
+                    const previewHtml = isVideo
+                        ? `<video src="${escapeHtml(m.url)}" muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>`
+                        : `<img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.filename)}" style="width:100%; height:100%; object-fit:cover;" />`;
+                    const usedLabel = m.used
+                        ? `Used${Array.isArray(m.usedIn) && m.usedIn.length ? ' • ' + escapeHtml(m.usedIn.join(', ')) : ''}`
+                        : 'Not Used';
+                    const badgeStyle = m.used
+                        ? 'background:#dcfce7; color:#166534; border:1px solid #bbf7d0;'
+                        : 'background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;';
                     return `
                         <div class="card" style="overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
-                            <div style="height:150px; background:#F8FAFC; display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:1px solid #E2E8F0;">
-                                <img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.filename)}" style="width:100%; height:100%; object-fit:cover;" />
+                            <div style="position:relative; height:150px; background:#F8FAFC; display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:1px solid #E2E8F0;">
+                                ${previewHtml}
+                                <span style="position:absolute; top:8px; left:8px; padding:3px 9px; border-radius:9999px; font-size:10.5px; font-weight:700; ${badgeStyle}">${usedLabel}</span>
                             </div>
                             <div style="padding:12px;">
                                 <div style="font-size:12px; font-weight:700; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(m.filename)}">${escapeHtml(m.filename)}</div>

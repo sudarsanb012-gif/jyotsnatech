@@ -1881,4 +1881,42 @@ table.data-table .td-actions {
     to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+/* Smooth, GPU-Composited Backend Animations (Eliminates Scroll & Transition Lag) */
+.admin-layout::before,
+.login-page::before {
+    animation: none !important;
+}
+
+.sidebar,
+.topbar,
+.card,
+.stat-card,
+.data-table-wrap,
+.login-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.nav-item,
+.btn,
+.icon-btn,
+.card,
+.stat-card {
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 0.18s ease,
+                border-color 0.18s ease,
+                color 0.18s ease,
+                opacity 0.18s ease !important;
+}
+
+.admin-section.active {
+    animation: sectionFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
+.toast {
+    animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform, opacity;
+}
+
 
