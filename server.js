@@ -45,7 +45,7 @@ function getCachedSiteConfig(callback) {
         } catch (_) {}
     }
 
-    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility')", (err, rows) => {
+    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent')", (err, rows) => {
         try {
             const merged = {
                 general: { ...(fileSettings.general || {}) },
@@ -55,7 +55,8 @@ function getCachedSiteConfig(callback) {
                     blog: true,
                     contact: true,
                     ...(fileSettings.pageVisibility || {})
-                }
+                },
+                homeContent: { ...(fileSettings.homeContent || {}) }
             };
 
             if (!err && Array.isArray(rows)) {
@@ -67,6 +68,8 @@ function getCachedSiteConfig(callback) {
                             merged.general = { ...merged.general, ...parsed };
                         } else if (row.key === 'pageVisibility') {
                             merged.pageVisibility = { ...merged.pageVisibility, ...parsed };
+                        } else if (row.key === 'homeContent') {
+                            merged.homeContent = { ...merged.homeContent, ...parsed };
                         }
                     } catch (_) {}
                 });
@@ -76,7 +79,7 @@ function getCachedSiteConfig(callback) {
             lastConfigCacheTime = Date.now();
             callback(null, merged);
         } catch (e) {
-            callback(e, { general: {}, pageVisibility: { services: true, about: true, blog: true, contact: true } });
+            callback(e, { general: {}, pageVisibility: { services: true, about: true, blog: true, contact: true }, homeContent: {} });
         }
     });
 }
@@ -185,6 +188,95 @@ function applySiteConfigToHtml(html, pageName, config) {
 
     if (pageName === 'index.html' && vis.blog === false) {
         html = html.replace(/<section\b[^>]*\bid=["']blog["'][^>]*>(?:(?!<\/section>)[\s\S])*?<\/section>\s*/gi, '');
+    }
+
+    // 3. Render Dynamic Home Content (Brand Integration, Core Capabilities, About Us Video)
+    if (pageName === 'index.html' && config && config.homeContent) {
+        const hc = config.homeContent;
+
+        // 3a. Brand Integration Rows (Auto-scroll Left-to-Right when > 6)
+        const partnerItems = hc.partners && Array.isArray(hc.partners.items) ? hc.partners.items.filter(p => p && p.name) : [];
+        if (partnerItems.length > 0) {
+            const palette = [
+                { text: 'text-blue-700', hover: 'hover:border-blue-400 hover:bg-blue-50/20' },
+                { text: 'text-sky-600', hover: 'hover:border-sky-400 hover:bg-sky-50/20' },
+                { text: 'text-amber-600', hover: 'hover:border-amber-400 hover:bg-amber-50/20' },
+                { text: 'text-emerald-600', hover: 'hover:border-emerald-400 hover:bg-emerald-50/20' },
+                { text: 'text-indigo-600', hover: 'hover:border-indigo-400 hover:bg-indigo-50/20' },
+                { text: 'text-purple-600', hover: 'hover:border-purple-400 hover:bg-purple-50/20' }
+            ];
+            const renderCard = (item, idx, extraClass) => {
+                const c = palette[idx % palette.length];
+                return `<div class="holo-card card-3d p-5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-center gap-1 ${c.hover} transition-all text-center ${extraClass}">
+                    <span class="font-extrabold text-lg tracking-wider ${c.text}">${escapeHtmlAttr(item.name)}</span>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase">${escapeHtmlAttr(item.subtitle || '')}</span>
+                </div>`;
+            };
+
+            let partnersHtml = '';
+            if (partnerItems.length > 6) {
+                const cards = partnerItems.map((item, i) => renderCard(item, i, 'brand-marquee-item')).join('');
+                partnersHtml = `<div class="brand-marquee-container"><div class="brand-marquee-track">${cards}${cards}</div></div>`;
+            } else {
+                const cards = partnerItems.map((item, i) => renderCard(item, i, '')).join('');
+                partnersHtml = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">${cards}</div>`;
+            }
+            html = html.replace(/<!-- HOME_PARTNERS_START -->[\s\S]*?<!-- HOME_PARTNERS_END -->/, `<!-- HOME_PARTNERS_START -->\n${partnersHtml}\n<!-- HOME_PARTNERS_END -->`);
+        }
+
+        // 3b. Core Technical Capabilities (Centered wrap when > 4, with Emoji/SVG icon & link)
+        const pillarItems = hc.pillars && Array.isArray(hc.pillars.items) ? hc.pillars.items.filter(p => p && p.title) : [];
+        if (pillarItems.length > 0) {
+            const themes = [
+                { bg: 'bg-[#F8FAFC]', border: 'border-blue-500/30 hover:border-blue-600', iconBg: 'bg-blue-100 text-blue-600', badge: 'text-blue-600 bg-blue-50 border-blue-200', divider: 'border-slate-200/80', foot: 'text-blue-600', arrow: 'text-blue-500' },
+                { bg: 'bg-[#FFFDF7]', border: 'border-amber-400/40 hover:border-amber-500', iconBg: 'bg-amber-100 text-amber-700', badge: 'text-amber-700 bg-amber-50 border-amber-200', divider: 'border-amber-200/80', foot: 'text-amber-600', arrow: 'text-amber-500' },
+                { bg: 'bg-[#F8FBFF]', border: 'border-sky-400/40 hover:border-sky-500', iconBg: 'bg-sky-100 text-sky-700', badge: 'text-sky-700 bg-sky-50 border-sky-200', divider: 'border-sky-200/80', foot: 'text-sky-600', arrow: 'text-sky-500' },
+                { bg: 'bg-[#F8FCFA]', border: 'border-emerald-400/40 hover:border-emerald-500', iconBg: 'bg-emerald-100 text-emerald-700', badge: 'text-emerald-700 bg-emerald-50 border-emerald-200', divider: 'border-emerald-200/80', foot: 'text-emerald-600', arrow: 'text-emerald-500' }
+            ];
+            const useCenteredWrap = pillarItems.length > 4;
+            const containerClass = useCenteredWrap
+                ? 'flex flex-wrap justify-center gap-6'
+                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6';
+            const cardWidthClass = useCenteredWrap
+                ? 'w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]'
+                : '';
+
+            const cardsHtml = pillarItems.map((item, idx) => {
+                const t = themes[idx % themes.length];
+                const rawIcon = String(item.icon || '⚡').trim();
+                const iconHtml = /^<svg[\s>]/i.test(rawIcon)
+                    ? rawIcon
+                    : escapeHtmlAttr(rawIcon);
+                const href = (item.link || '').trim();
+                const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(item.footer || 'Learn More')}</span><span class="${t.arrow} font-bold">→</span>`;
+                const footerBlock = href
+                    ? `<a href="${escapeHtmlAttr(href)}" class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between hover:opacity-80 transition">${footerInner}</a>`
+                    : `<div class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between">${footerInner}</div>`;
+
+                return `<div class="${cardWidthClass} holo-card card-3d ${t.bg} rounded-3xl p-7 border-2 ${t.border} shadow-sm flex flex-col justify-between hover-lift">
+                    <div>
+                        <div class="w-14 h-14 rounded-2xl ${t.iconBg} flex items-center justify-center text-2xl font-bold mb-5 shadow-xs overflow-hidden">${iconHtml}</div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider ${t.badge} px-2.5 py-1 rounded-full border">${escapeHtmlAttr(item.badge || `Key Pillar 0${idx + 1}`)}</span>
+                        <h3 class="text-xl font-bold text-slate-900 mt-3 mb-2">${escapeHtmlAttr(item.title)}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtmlAttr(item.description || '')}</p>
+                    </div>
+                    ${footerBlock}
+                </div>`;
+            }).join('');
+
+            html = html.replace(/<!-- HOME_PILLARS_START -->[\s\S]*?<!-- HOME_PILLARS_END -->/, `<!-- HOME_PILLARS_START -->\n<div class="${containerClass}">${cardsHtml}</div>\n<!-- HOME_PILLARS_END -->`);
+        }
+
+        // 3c. About Us Home Video
+        const videoUrl = String(hc.videoUrl || '').trim();
+        if (videoUrl) {
+            const safeVideoUrl = escapeHtmlAttr(videoUrl);
+            const aboutMediaHtml = `<video src="${safeVideoUrl}" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition duration-700 ease-out"></video>`;
+            html = html.replace(/<!-- HOME_ABOUT_MEDIA_START -->[\s\S]*?<!-- HOME_ABOUT_MEDIA_END -->/, `<!-- HOME_ABOUT_MEDIA_START -->\n${aboutMediaHtml}\n<!-- HOME_ABOUT_MEDIA_END -->`);
+
+            const reelBodyHtml = `<div class="bg-slate-950 flex items-center justify-center"><video src="${safeVideoUrl}" controls playsinline class="w-full max-h-[75vh] object-contain"></video></div>`;
+            html = html.replace(/<!-- HOME_REEL_BODY_START -->[\s\S]*?<!-- HOME_REEL_BODY_END -->/, `<!-- HOME_REEL_BODY_START -->\n${reelBodyHtml}\n<!-- HOME_REEL_BODY_END -->`);
+        }
     }
 
     return html;

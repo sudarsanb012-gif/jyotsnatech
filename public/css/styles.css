@@ -1480,6 +1480,34 @@ section.bg-transparent .map-container {
   animation-play-state: paused;
 }
 
+/* Brand Integration Auto-Scroll (Left to Right when > 6 brands) */
+@keyframes brandScrollLTR {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.brand-marquee-container {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+}
+
+.brand-marquee-track {
+  display: flex;
+  gap: 0.875rem;
+  width: max-content;
+  animation: brandScrollLTR 28s linear infinite;
+}
+
+.brand-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.brand-marquee-item {
+  width: 185px;
+  flex-shrink: 0;
+}
+
 /* =========================================================================
    MOBILE-ONLY RESPONSIVE POLISH (max-width: 768px) — Desktop Unchanged
    ========================================================================= */

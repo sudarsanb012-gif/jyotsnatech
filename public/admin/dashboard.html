@@ -56,10 +56,27 @@
                 <span>Promotion Bar</span>
             </button>
 
-            <button class="nav-item" data-section="home-content">
-                <span class="material-symbols-outlined">home</span>
-                <span>Home Content</span>
+            <button class="nav-item" data-section="home-content" onclick="toggleHomeSubMenu(event)" style="justify-content:space-between;">
+                <span style="display:inline-flex; align-items:center; gap:12px;">
+                    <span class="material-symbols-outlined">home</span>
+                    <span>Home Content</span>
+                </span>
+                <span class="material-symbols-outlined" id="homeSubMenuIcon" title="Show More / Show Less" style="font-size:18px; transition:transform 0.2s;">expand_more</span>
             </button>
+            <div id="homeSubMenu" style="display:none; flex-direction:column; gap:2px; padding-left:28px; margin-bottom:4px;">
+                <button type="button" class="nav-item" onclick="navigateHomeContent('hc-brand-integration')" style="font-size:12.5px; padding:7px 12px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">handshake</span>
+                    <span>Brand Integration</span>
+                </button>
+                <button type="button" class="nav-item" onclick="navigateHomeContent('hc-core-capabilities')" style="font-size:12.5px; padding:7px 12px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">dns</span>
+                    <span>Capabilities</span>
+                </button>
+                <button type="button" class="nav-item" onclick="navigateHomeContent('hc-home-videos')" style="font-size:12.5px; padding:7px 12px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">play_circle</span>
+                    <span>About Us Video</span>
+                </button>
+            </div>
 
             <button class="nav-item" data-section="services">
                 <span class="material-symbols-outlined">dns</span>
@@ -553,7 +570,7 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Home Content</h2>
-                        <p class="section-subtitle">Manage all Home page sections in one place — Brand Integration Rows, Core Technical Capabilities, About Us, and Home Videos.</p>
+                        <p class="section-subtitle">Manage Brand Integration slots, Core Technical Capabilities cards, and the About Us Home Video.</p>
                     </div>
                     <button class="btn btn-primary" onclick="saveHomeContentSection(this)">
                         <span class="material-symbols-outlined">save</span>
@@ -561,167 +578,54 @@
                     </button>
                 </div>
 
-                <!-- Blue Bar Design Row with Clickable "See More / View All" Icon & Quick-Scroll Buttons -->
-                <div style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%); color: #ffffff; border-radius: 18px; padding: 18px 22px; margin-bottom: 24px; box-shadow: 0 14px 34px -10px rgba(37, 99, 235, 0.45); border: 1px solid rgba(255,255,255,0.18);">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-                        <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
-                            <div style="width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                <span class="material-symbols-outlined" style="font-size:22px; color:#fef08a;">home</span>
-                            </div>
-                            <div style="min-width:0;">
-                                <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#dbeafe;">Home Page Sections</div>
-                                <div style="font-size:14px; font-weight:600; color:#ffffff; margin-top:2px;">Quick jump to Brand Integration Rows, Core Technical Capabilities, About Us, and Home Videos.</div>
-                            </div>
-                        </div>
-
-                        <button type="button" id="hc-seemore-btn" onclick="toggleBlueBarMenu()" style="display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:10px; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); color:#ffffff; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s;">
-                            <span>See More &amp; View All</span>
-                            <span class="material-symbols-outlined" id="hc-seemore-icon" style="font-size:18px; transition:transform 0.25s;">expand_more</span>
-                        </button>
-                    </div>
-
-                    <!-- Quick-Scroll Section Buttons (Scroll down to desired section) -->
-                    <div id="hc-quick-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.18);">
-                        <button type="button" onclick="scrollToHomeBlock('hc-brand-integration')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:#ffffff; color:#1e3a8a; border:none; font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-symbols-outlined" style="font-size:16px;">handshake</span>
-                            Brand Integration Rows
-                        </button>
-                        <button type="button" onclick="scrollToHomeBlock('hc-core-capabilities')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-symbols-outlined" style="font-size:16px;">dns</span>
-                            Core Technical Capabilities
-                        </button>
-                        <button type="button" onclick="scrollToHomeBlock('hc-about-us')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-symbols-outlined" style="font-size:16px;">info</span>
-                            About Us
-                        </button>
-                        <button type="button" onclick="scrollToHomeBlock('hc-home-videos')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-symbols-outlined" style="font-size:16px;">play_circle</span>
-                            Home Videos
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 1. Brand Integration Rows -->
+                <!-- 1. Brand Integration Rows (Brand Slots Only) -->
                 <div class="card" id="hc-brand-integration" style="margin-bottom:20px; scroll-margin-top:88px;">
-                    <div class="card-header">
-                        <h3 class="card-title">1. Brand Integration Rows</h3>
-                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Partner &amp; enterprise sender cards displayed in the Trusted by Growing Brands strip on the Home page.</p>
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h3 class="card-title">Brand Integration Slots</h3>
+                            <p id="hc-partners-mode-note" style="font-size:12px; color:#64748B; margin-top:2px;">Up to 6 brands show in a static grid. Adding more than 6 automatically scrolls left-to-right.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="addHomePartnerSlot()" style="padding:7px 14px; font-size:12px; display:inline-flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">add</span>
+                            Add Brand Slot
+                        </button>
                     </div>
                     <div class="card-body">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:16px;">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Section Pre-Heading</label>
-                                <input class="admin-input" type="text" id="hc-partnersPre" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Section Heading</label>
-                                <input class="admin-input" type="text" id="hc-partnersTitle" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Right Highlight Badge</label>
-                                <input class="admin-input" type="text" id="hc-partnersBadge" />
-                            </div>
-                        </div>
                         <div id="hc-partnersGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;"></div>
                     </div>
                 </div>
 
-                <!-- 2. Home Services of the Core Technical Capabilities -->
+                <!-- 2. Core Technical Capabilities (Capability Cards Only) -->
                 <div class="card" id="hc-core-capabilities" style="margin-bottom:20px; scroll-margin-top:88px;">
-                    <div class="card-header">
-                        <h3 class="card-title">2. Home Services (Core Technical Capabilities)</h3>
-                        <p style="font-size:12px; color:#64748B; margin-top:2px;">The 4 core technical capability cards displayed on the Home page.</p>
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h3 class="card-title">Core Technical Capabilities</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Capability cards with Emoji/SVG icon and link. More than 4 cards automatically center-align on the next row.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="addHomePillarCard()" style="padding:7px 14px; font-size:12px; display:inline-flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">add</span>
+                            Add Capability
+                        </button>
                     </div>
                     <div class="card-body">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:12px;">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Section Pre-Heading</label>
-                                <input class="admin-input" type="text" id="hc-pillarsPre" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Section Title</label>
-                                <input class="admin-input" type="text" id="hc-pillarsTitle" />
-                            </div>
-                        </div>
-                        <div class="admin-input-group">
-                            <label class="admin-label">Section Description</label>
-                            <textarea class="admin-textarea" id="hc-pillarsDesc" style="min-height:60px;"></textarea>
-                        </div>
-                        <div id="hc-pillarsGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px;"></div>
+                        <div id="hc-pillarsGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:14px;"></div>
                     </div>
                 </div>
 
-                <!-- 3. About Us (Home Section) -->
-                <div class="card" id="hc-about-us" style="margin-bottom:20px; scroll-margin-top:88px;">
-                    <div class="card-header">
-                        <h3 class="card-title">3. About Us (Home Section)</h3>
-                        <p style="font-size:12px; color:#64748B; margin-top:2px;">The Who We Are / About Us introduction displayed on the Home page.</p>
-                    </div>
-                    <div class="card-body">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Pre-Heading</label>
-                                <input class="admin-input" type="text" id="hc-aboutPre" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Section Heading</label>
-                                <input class="admin-input" type="text" id="hc-aboutTitle" />
-                            </div>
-                        </div>
-                        <div class="admin-input-group">
-                            <label class="admin-label">About Us Description</label>
-                            <textarea class="admin-textarea" id="hc-aboutDesc" style="min-height:80px;"></textarea>
-                        </div>
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
-                            <div class="admin-input-group" style="margin-bottom:0;">
-                                <label class="admin-label">Button Label</label>
-                                <input class="admin-input" type="text" id="hc-aboutBtnText" />
-                            </div>
-                            <div class="admin-input-group" style="margin-bottom:0;">
-                                <label class="admin-label">Button Destination URL</label>
-                                <input class="admin-input" type="text" id="hc-aboutBtnUrl" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Home Videos -->
+                <!-- 3. About Us (Home Video Only) -->
                 <div class="card" id="hc-home-videos" style="scroll-margin-top:88px;">
                     <div class="card-header">
-                        <h3 class="card-title">4. Home Videos</h3>
-                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Configure the 16:9 Home video player preview and Showreel modal.</p>
+                        <h3 class="card-title">About Us — Home Video</h3>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Upload or link the video displayed in the About Us section on the Home page.</p>
                     </div>
                     <div class="card-body">
-                        <div class="admin-input-group">
-                            <label class="admin-label">Video Player Poster / Preview Image URL</label>
-                            <div style="display:flex; gap:8px;">
-                                <input class="admin-input" type="text" id="hc-videoPoster" style="flex:1;" />
-                                <input type="file" id="hc-video-poster-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'hc-videoPoster')" />
-                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-video-poster-upload').click()">Upload</button>
-                            </div>
-                        </div>
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px;">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Stream Label</label>
-                                <input class="admin-input" type="text" id="hc-videoStreamLabel" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Quality / Live Badge</label>
-                                <input class="admin-input" type="text" id="hc-videoBadge" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Player Caption Title</label>
-                                <input class="admin-input" type="text" id="hc-videoTitle" />
-                            </div>
-                        </div>
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
-                            <div class="admin-input-group" style="margin-bottom:0;">
-                                <label class="admin-label">Showreel Modal Title</label>
-                                <input class="admin-input" type="text" id="hc-reelTitle" />
-                            </div>
-                            <div class="admin-input-group" style="margin-bottom:0;">
-                                <label class="admin-label">Showreel Modal Description</label>
-                                <input class="admin-input" type="text" id="hc-reelDesc" />
+                        <div class="admin-input-group" style="margin-bottom:0;">
+                            <label class="admin-label" for="hc-videoUrl">Home Video URL (MP4 / WebM)</label>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <input class="admin-input" type="text" id="hc-videoUrl" placeholder="/uploads/... or https://res.cloudinary.com/.../video.mp4" style="flex:1; min-width:220px;" />
+                                <input type="file" id="hc-video-upload" accept="video/mp4,video/webm,video/quicktime" style="display:none;" onchange="uploadHomeVideo(this)" />
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-video-upload').click()">Upload Video</button>
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-videoUrl').value=''">Clear</button>
                             </div>
                         </div>
                     </div>
@@ -2293,13 +2197,25 @@
             }
         }
 
-        function toggleBlueBarMenu() {
-            const box = document.getElementById('hc-quick-buttons');
-            const icon = document.getElementById('hc-seemore-icon');
-            if (!box) return;
-            const isHidden = box.style.display === 'none';
-            box.style.display = isHidden ? 'flex' : 'none';
-            if (icon) icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+        let hcPartnersState = [];
+        let hcPillarsState = [];
+
+        function toggleHomeSubMenu(e) {
+            const menu = document.getElementById('homeSubMenu');
+            const icon = document.getElementById('homeSubMenuIcon');
+            if (!menu) return;
+            const isOpen = menu.style.display === 'flex';
+            menu.style.display = isOpen ? 'none' : 'flex';
+            if (icon) icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function navigateHomeContent(blockId) {
+            if (currentSection !== 'home-content') {
+                switchSection('home-content');
+                setTimeout(() => scrollToHomeBlock(blockId), 120);
+            } else {
+                scrollToHomeBlock(blockId);
+            }
         }
 
         function scrollToHomeBlock(blockId) {
@@ -2309,19 +2225,136 @@
             }
         }
 
+        function collectHomePartnersFromDOM() {
+            const names = document.querySelectorAll('.hc-partner-name');
+            const subs = document.querySelectorAll('.hc-partner-sub');
+            hcPartnersState = Array.from(names).map((el, i) => ({
+                name: el.value,
+                subtitle: subs[i] ? subs[i].value : ''
+            }));
+        }
+
+        function renderHomePartners() {
+            const grid = document.getElementById('hc-partnersGrid');
+            const note = document.getElementById('hc-partners-mode-note');
+            if (!grid) return;
+            if (note) {
+                note.textContent = hcPartnersState.length > 6
+                    ? `${hcPartnersState.length} brand slots active — Auto-scrolling Left → Right enabled on Home page.`
+                    : `${hcPartnersState.length} brand slots active (up to 6 show in static grid; >6 triggers auto-scroll Left → Right).`;
+                note.style.color = hcPartnersState.length > 6 ? '#2563eb' : '#64748B';
+            }
+            grid.innerHTML = hcPartnersState.map((item, idx) => `
+                <div style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                        <span style="font-size:11px; font-weight:700; color:#64748b;">Brand Slot ${idx + 1}</span>
+                        <button type="button" onclick="removeHomePartnerSlot(${idx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
+                    </div>
+                    <input class="admin-input hc-partner-name" type="text" value="${escapeHtml(item.name || '')}" placeholder="Brand Name" style="margin-bottom:8px;" />
+                    <input class="admin-input hc-partner-sub" type="text" value="${escapeHtml(item.subtitle || '')}" placeholder="Subtitle" />
+                </div>
+            `).join('');
+        }
+
+        function addHomePartnerSlot() {
+            collectHomePartnersFromDOM();
+            hcPartnersState.push({ name: '', subtitle: '' });
+            renderHomePartners();
+        }
+
+        function removeHomePartnerSlot(idx) {
+            collectHomePartnersFromDOM();
+            hcPartnersState.splice(idx, 1);
+            renderHomePartners();
+        }
+
+        function collectHomePillarsFromDOM() {
+            const icons = document.querySelectorAll('.hc-pillar-icon');
+            const badges = document.querySelectorAll('.hc-pillar-badge');
+            const titles = document.querySelectorAll('.hc-pillar-title');
+            const descs = document.querySelectorAll('.hc-pillar-desc');
+            const footers = document.querySelectorAll('.hc-pillar-footer');
+            const links = document.querySelectorAll('.hc-pillar-link');
+            hcPillarsState = Array.from(titles).map((el, i) => ({
+                icon: icons[i] ? icons[i].value : '⚡',
+                badge: badges[i] ? badges[i].value : '',
+                title: el.value,
+                description: descs[i] ? descs[i].value : '',
+                footer: footers[i] ? footers[i].value : '',
+                link: links[i] ? links[i].value : ''
+            }));
+        }
+
+        function renderHomePillars() {
+            const grid = document.getElementById('hc-pillarsGrid');
+            if (!grid) return;
+            grid.innerHTML = hcPillarsState.map((item, idx) => `
+                <div style="padding:14px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                        <span style="font-size:11px; font-weight:700; color:#2563eb;">Capability ${idx + 1}</span>
+                        <button type="button" onclick="removeHomePillarCard(${idx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
+                    </div>
+                    <input class="admin-input hc-pillar-icon" type="text" value="${escapeHtml(item.icon || '⚡')}" placeholder="Emoji or <svg>...</svg>" style="margin-bottom:8px;" />
+                    <input class="admin-input hc-pillar-badge" type="text" value="${escapeHtml(item.badge || '')}" placeholder="Badge (e.g. Key Pillar 01)" style="margin-bottom:8px;" />
+                    <input class="admin-input hc-pillar-title" type="text" value="${escapeHtml(item.title || '')}" placeholder="Capability Title" style="margin-bottom:8px;" />
+                    <textarea class="admin-textarea hc-pillar-desc" style="min-height:64px; margin-bottom:8px;" placeholder="Description">${escapeHtml(item.description || '')}</textarea>
+                    <input class="admin-input hc-pillar-footer" type="text" value="${escapeHtml(item.footer || '')}" placeholder="Footer Label" style="margin-bottom:8px;" />
+                    <input class="admin-input hc-pillar-link" type="text" value="${escapeHtml(item.link || '')}" placeholder="Link URL (e.g. services.html)" />
+                </div>
+            `).join('');
+        }
+
+        function addHomePillarCard() {
+            collectHomePillarsFromDOM();
+            hcPillarsState.push({
+                icon: '⚡',
+                badge: `Key Pillar 0${hcPillarsState.length + 1}`,
+                title: '',
+                description: '',
+                footer: 'Learn More',
+                link: 'services.html'
+            });
+            renderHomePillars();
+        }
+
+        function removeHomePillarCard(idx) {
+            collectHomePillarsFromDOM();
+            hcPillarsState.splice(idx, 1);
+            renderHomePillars();
+        }
+
+        async function uploadHomeVideo(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                showToast('Uploading video...');
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data && data.success && data.url) {
+                    document.getElementById('hc-videoUrl').value = data.url;
+                    showToast('Video uploaded successfully');
+                } else {
+                    showToast(data.error || 'Video upload failed', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Video upload failed', 'error');
+            } finally {
+                input.value = '';
+            }
+        }
+
         async function loadHomeContentSection() {
             try {
                 const res = await fetch('/api/admin/settings');
                 const data = await res.json();
                 rawSettings = data.settings || {};
-
                 const hc = rawSettings.homeContent || {};
 
                 const partners = hc.partners || {};
-                document.getElementById('hc-partnersPre').value = partners.preheading || 'Verified Enterprise Senders';
-                document.getElementById('hc-partnersTitle').value = partners.title || 'Trusted by Growing Brands';
-                document.getElementById('hc-partnersBadge').value = partners.badge || '+500M+ Emails Delivered Across Major Webmails';
-                const partnerItems = Array.isArray(partners.items) && partners.items.length ? partners.items : [
+                hcPartnersState = Array.isArray(partners.items) && partners.items.length ? partners.items : [
                     { name: 'PAYTIME', subtitle: 'Fintech OTP & Mail' },
                     { name: 'OCEANIC', subtitle: 'SaaS Lifecycle' },
                     { name: 'PAPERPLANE', subtitle: 'Growth CRM Drips' },
@@ -2329,48 +2362,19 @@
                     { name: 'NORTHERN', subtitle: 'B2B Outbound' },
                     { name: 'HIVE DIGITAL', subtitle: 'Web3 Platform' }
                 ];
-                document.getElementById('hc-partnersGrid').innerHTML = partnerItems.map((item, idx) => `
-                    <div style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
-                        <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:8px;">Brand Slot ${idx + 1}</div>
-                        <input class="admin-input hc-partner-name" type="text" value="${escapeHtml(item.name || '')}" placeholder="Brand Name" style="margin-bottom:8px;" />
-                        <input class="admin-input hc-partner-sub" type="text" value="${escapeHtml(item.subtitle || '')}" placeholder="Subtitle" />
-                    </div>
-                `).join('');
+                renderHomePartners();
 
                 const pillars = hc.pillars || {};
-                document.getElementById('hc-pillarsPre').value = pillars.preheading || 'Core Capabilities & Tech Stack';
-                document.getElementById('hc-pillarsTitle').value = pillars.title || 'Core Technical Capabilities';
-                document.getElementById('hc-pillarsDesc').value = pillars.description || '';
-                const pillarItems = Array.isArray(pillars.items) && pillars.items.length ? pillars.items : [
-                    { badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale' },
-                    { badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused' },
-                    { badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering' },
-                    { badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust' }
+                hcPillarsState = Array.isArray(pillars.items) && pillars.items.length ? pillars.items : [
+                    { icon: '📧', badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale', link: 'services.html' },
+                    { icon: '🎨', badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused', link: 'services.html' },
+                    { icon: '💾', badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering', link: 'services.html' },
+                    { icon: '🌐', badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust', link: 'services.html' }
                 ];
-                document.getElementById('hc-pillarsGrid').innerHTML = pillarItems.map((item, idx) => `
-                    <div style="padding:14px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
-                        <div style="font-size:11px; font-weight:700; color:#2563eb; margin-bottom:8px;">Capability ${idx + 1}</div>
-                        <input class="admin-input hc-pillar-badge" type="text" value="${escapeHtml(item.badge || '')}" placeholder="Badge" style="margin-bottom:8px;" />
-                        <input class="admin-input hc-pillar-title" type="text" value="${escapeHtml(item.title || '')}" placeholder="Title" style="margin-bottom:8px;" />
-                        <textarea class="admin-textarea hc-pillar-desc" style="min-height:64px; margin-bottom:8px;" placeholder="Description">${escapeHtml(item.description || '')}</textarea>
-                        <input class="admin-input hc-pillar-footer" type="text" value="${escapeHtml(item.footer || '')}" placeholder="Footer Label" />
-                    </div>
-                `).join('');
+                renderHomePillars();
 
-                const about = hc.about || {};
-                document.getElementById('hc-aboutPre').value = about.preheading || 'Who We Are';
-                document.getElementById('hc-aboutTitle').value = about.title || 'Focused Engineering. Reliable Delivery.';
-                document.getElementById('hc-aboutDesc').value = about.description || '';
-                document.getElementById('hc-aboutBtnText').value = about.btnText || 'Learn More About Us';
-                document.getElementById('hc-aboutBtnUrl').value = about.btnUrl || 'about.html';
-
-                const videos = hc.videos || {};
-                document.getElementById('hc-videoPoster').value = videos.posterUrl || '/images/screen.png';
-                document.getElementById('hc-videoStreamLabel').value = videos.streamLabel || 'NOC-STREAM-01';
-                document.getElementById('hc-videoBadge').value = videos.badgeText || '1080P • LIVE NOC';
-                document.getElementById('hc-videoTitle').value = videos.videoTitle || 'System Architecture & IP Telemetry';
-                document.getElementById('hc-reelTitle').value = videos.reelTitle || 'High-Velocity Email Infrastructure Reel';
-                document.getElementById('hc-reelDesc').value = videos.reelDescription || '';
+                const videoInput = document.getElementById('hc-videoUrl');
+                if (videoInput) videoInput.value = hc.videoUrl || '';
             } catch (e) {
                 console.error(e);
                 showToast('Failed to load Home Content', 'error');
@@ -2384,54 +2388,30 @@
                 btn.innerHTML = 'Saving...';
             }
             try {
-                const partnerNames = document.querySelectorAll('.hc-partner-name');
-                const partnerSubs = document.querySelectorAll('.hc-partner-sub');
-                const partnerItems = Array.from(partnerNames).map((el, i) => ({
-                    name: el.value.trim(),
-                    subtitle: (partnerSubs[i] && partnerSubs[i].value.trim()) || ''
-                }));
+                collectHomePartnersFromDOM();
+                collectHomePillarsFromDOM();
 
-                const pBadges = document.querySelectorAll('.hc-pillar-badge');
-                const pTitles = document.querySelectorAll('.hc-pillar-title');
-                const pDescs = document.querySelectorAll('.hc-pillar-desc');
-                const pFooters = document.querySelectorAll('.hc-pillar-footer');
-                const pillarItems = Array.from(pTitles).map((el, i) => ({
-                    badge: (pBadges[i] && pBadges[i].value.trim()) || '',
-                    title: el.value.trim(),
-                    description: (pDescs[i] && pDescs[i].value.trim()) || '',
-                    footer: (pFooters[i] && pFooters[i].value.trim()) || ''
-                }));
+                const cleanPartners = hcPartnersState
+                    .map(p => ({ name: String(p.name || '').trim(), subtitle: String(p.subtitle || '').trim() }))
+                    .filter(p => p.name);
+
+                const cleanPillars = hcPillarsState
+                    .map(p => ({
+                        icon: String(p.icon || '⚡').trim(),
+                        badge: String(p.badge || '').trim(),
+                        title: String(p.title || '').trim(),
+                        description: String(p.description || '').trim(),
+                        footer: String(p.footer || '').trim(),
+                        link: String(p.link || '').trim()
+                    }))
+                    .filter(p => p.title);
 
                 const updated = {
                     ...rawSettings,
                     homeContent: {
-                        partners: {
-                            preheading: document.getElementById('hc-partnersPre').value.trim(),
-                            title: document.getElementById('hc-partnersTitle').value.trim(),
-                            badge: document.getElementById('hc-partnersBadge').value.trim(),
-                            items: partnerItems
-                        },
-                        pillars: {
-                            preheading: document.getElementById('hc-pillarsPre').value.trim(),
-                            title: document.getElementById('hc-pillarsTitle').value.trim(),
-                            description: document.getElementById('hc-pillarsDesc').value.trim(),
-                            items: pillarItems
-                        },
-                        about: {
-                            preheading: document.getElementById('hc-aboutPre').value.trim(),
-                            title: document.getElementById('hc-aboutTitle').value.trim(),
-                            description: document.getElementById('hc-aboutDesc').value.trim(),
-                            btnText: document.getElementById('hc-aboutBtnText').value.trim(),
-                            btnUrl: document.getElementById('hc-aboutBtnUrl').value.trim()
-                        },
-                        videos: {
-                            posterUrl: document.getElementById('hc-videoPoster').value.trim(),
-                            streamLabel: document.getElementById('hc-videoStreamLabel').value.trim(),
-                            badgeText: document.getElementById('hc-videoBadge').value.trim(),
-                            videoTitle: document.getElementById('hc-videoTitle').value.trim(),
-                            reelTitle: document.getElementById('hc-reelTitle').value.trim(),
-                            reelDescription: document.getElementById('hc-reelDesc').value.trim()
-                        }
+                        partners: { items: cleanPartners },
+                        pillars: { items: cleanPillars },
+                        videoUrl: (document.getElementById('hc-videoUrl') ? document.getElementById('hc-videoUrl').value.trim() : '')
                     }
                 };
 
@@ -2442,6 +2422,10 @@
                 });
                 if (res.ok) {
                     rawSettings = updated;
+                    hcPartnersState = cleanPartners;
+                    hcPillarsState = cleanPillars;
+                    renderHomePartners();
+                    renderHomePillars();
                     showToast('Home Content saved successfully');
                 } else {
                     showToast('Failed to save Home Content', 'error');
