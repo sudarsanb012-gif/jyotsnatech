@@ -1601,29 +1601,36 @@ function initPromoBannerAndPopup() {
         const existing = document.getElementById('jt-promo-popup');
         if (existing) existing.remove();
 
-        const overlay = document.createElement('div');
-        overlay.id = 'jt-promo-popup';
-        overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
+        const probe = new Image();
+        probe.onload = () => {
+          const overlay = document.createElement('div');
+          overlay.id = 'jt-promo-popup';
+          overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;';
 
-        const imgTag = `<img src="${escapeHtmlText(popupImgUrl)}" alt="Promotional Offer" style="max-width:100%;max-height:82vh;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.45);object-fit:contain;display:block;" />`;
-        const innerContent = popup.link_url
-          ? `<a href="${escapeHtmlText(popup.link_url)}" style="display:block;">${imgTag}</a>`
-          : imgTag;
+          const imgTag = `<img src="${escapeHtmlText(popupImgUrl)}" alt="Promotional Offer" style="width:auto;max-width:100%;max-height:82vh;border-radius:16px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.45);object-fit:contain;display:block;" />`;
+          const innerContent = popup.link_url
+            ? `<a href="${escapeHtmlText(popup.link_url)}" style="display:block;">${imgTag}</a>`
+            : imgTag;
 
-        overlay.innerHTML = `
-          <div style="position:relative;max-width:680px;width:auto;">
-            <button type="button" id="jt-popup-close" aria-label="Close promotion" style="position:absolute;top:-12px;right:-12px;width:32px;height:32px;border-radius:9999px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;box-shadow:0 8px 20px rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;cursor:pointer;line-height:1;">&times;</button>
-            ${innerContent}
-          </div>
-        `;
-        document.body.appendChild(overlay);
+          overlay.innerHTML = `
+            <div style="position:relative;max-width:min(680px,92vw);width:auto;">
+              <button type="button" id="jt-popup-close" aria-label="Close promotion" style="position:absolute;top:-12px;right:-12px;width:32px;height:32px;border-radius:9999px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;box-shadow:0 8px 20px rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;cursor:pointer;line-height:1;">&times;</button>
+              ${innerContent}
+            </div>
+          `;
+          document.body.appendChild(overlay);
 
-        const closeModal = () => overlay.remove();
-        const closeBtn = document.getElementById('jt-popup-close');
-        if (closeBtn) closeBtn.addEventListener('click', closeModal);
-        overlay.addEventListener('click', (e) => {
-          if (e.target === overlay) closeModal();
-        });
+          const closeModal = () => overlay.remove();
+          const closeBtn = document.getElementById('jt-popup-close');
+          if (closeBtn) closeBtn.addEventListener('click', closeModal);
+          overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModal();
+          });
+        };
+        probe.onerror = () => {
+          console.warn('Promotional popup image failed to load:', popupImgUrl);
+        };
+        probe.src = popupImgUrl;
       };
 
       // 1. Promotional Announcement Bar
