@@ -553,7 +553,7 @@
                 <div class="section-header">
                     <div>
                         <h2 class="section-title">Home Content</h2>
-                        <p class="section-subtitle">Manage all Home page sections in one place — Promotional Bar, Image Popup, Brand Integration Rows, Core Capabilities, About Us, and Home Videos.</p>
+                        <p class="section-subtitle">Manage all Home page sections in one place — Brand Integration Rows, Core Technical Capabilities, About Us, and Home Videos.</p>
                     </div>
                     <button class="btn btn-primary" onclick="saveHomeContentSection(this)">
                         <span class="material-symbols-outlined">save</span>
@@ -566,14 +566,11 @@
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
                         <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
                             <div style="width:40px; height:40px; border-radius:12px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                <span class="material-symbols-outlined" style="font-size:22px; color:#fef08a;">campaign</span>
+                                <span class="material-symbols-outlined" style="font-size:22px; color:#fef08a;">home</span>
                             </div>
                             <div style="min-width:0;">
-                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                    <span style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; background:rgba(255,255,255,0.18); padding:2px 9px; border-radius:9999px;">Promotional Bar</span>
-                                    <span id="hc-bluebar-status" style="font-size:11px; font-weight:700; color:#bbf7d0;">● Active</span>
-                                </div>
-                                <div id="hc-bluebar-preview" style="font-size:14px; font-weight:600; color:#ffffff; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Loading promotional bar preview...</div>
+                                <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#dbeafe;">Home Page Sections</div>
+                                <div style="font-size:14px; font-weight:600; color:#ffffff; margin-top:2px;">Quick jump to Brand Integration Rows, Core Technical Capabilities, About Us, and Home Videos.</div>
                             </div>
                         </div>
 
@@ -585,15 +582,7 @@
 
                     <!-- Quick-Scroll Section Buttons (Scroll down to desired section) -->
                     <div id="hc-quick-buttons" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.18);">
-                        <button type="button" onclick="scrollToHomeBlock('hc-promo-bar')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:#ffffff; color:#1e3a8a; border:none; font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-symbols-outlined" style="font-size:16px;">campaign</span>
-                            Promotional Bar
-                        </button>
-                        <button type="button" onclick="scrollToHomeBlock('hc-image-popup')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
-                            <span class="material-symbols-outlined" style="font-size:16px;">web_asset</span>
-                            Image Popup
-                        </button>
-                        <button type="button" onclick="scrollToHomeBlock('hc-brand-integration')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:rgba(255,255,255,0.16); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                        <button type="button" onclick="scrollToHomeBlock('hc-brand-integration')" style="display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:10px; background:#ffffff; color:#1e3a8a; border:none; font-size:12px; font-weight:700; cursor:pointer;">
                             <span class="material-symbols-outlined" style="font-size:16px;">handshake</span>
                             Brand Integration Rows
                         </button>
@@ -612,88 +601,10 @@
                     </div>
                 </div>
 
-                <!-- 1. Promotional Bar -->
-                <div class="card" id="hc-promo-bar" style="margin-bottom:20px; scroll-margin-top:88px;">
-                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                        <div>
-                            <h3 class="card-title">1. Promotional Bar</h3>
-                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Scrolling blue announcement banner displayed across the top of the website.</p>
-                        </div>
-                        <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:700; color:#1E293B;">
-                            <span>Enabled</span>
-                            <span class="toggle-switch">
-                                <input type="checkbox" id="hc-promoEnabled" />
-                                <span class="toggle-slider"></span>
-                            </span>
-                        </label>
-                    </div>
-                    <div class="card-body">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Announcement Message</label>
-                                <input class="admin-input" type="text" id="hc-promoText" oninput="syncBlueBarPreview()" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Button Label</label>
-                                <input class="admin-input" type="text" id="hc-promoBtnText" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Button Destination URL</label>
-                                <input class="admin-input" type="text" id="hc-promoBtnUrl" />
-                            </div>
-                            <div class="admin-input-group">
-                                <label class="admin-label">Scroll Speed (Seconds)</label>
-                                <input class="admin-input" type="number" id="hc-promoSpeed" min="5" max="120" value="60" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Image Popup -->
-                <div class="card" id="hc-image-popup" style="margin-bottom:20px; scroll-margin-top:88px;">
-                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                        <div>
-                            <h3 class="card-title">2. Image Popup</h3>
-                            <p style="font-size:12px; color:#64748B; margin-top:2px;">First-visit promotional banner popup for desktop and mobile visitors.</p>
-                        </div>
-                        <label style="display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; font-weight:700; color:#1E293B;">
-                            <span>Enabled</span>
-                            <span class="toggle-switch">
-                                <input type="checkbox" id="hc-popupEnabled" />
-                                <span class="toggle-slider"></span>
-                            </span>
-                        </label>
-                    </div>
-                    <div class="card-body">
-                        <div class="admin-input-group">
-                            <label class="admin-label">Popup Click Destination URL (Optional)</label>
-                            <input class="admin-input" type="text" id="hc-popupLinkUrl" placeholder="/contact#proposal-form or https://..." />
-                        </div>
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px;">
-                            <div class="admin-input-group" style="margin-bottom:0;">
-                                <label class="admin-label">Desktop Popup Image URL</label>
-                                <div style="display:flex; gap:8px;">
-                                    <input class="admin-input" type="text" id="hc-popupDesktopImg" style="flex:1;" />
-                                    <input type="file" id="hc-popup-desktop-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'hc-popupDesktopImg')" />
-                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-popup-desktop-upload').click()">Upload</button>
-                                </div>
-                            </div>
-                            <div class="admin-input-group" style="margin-bottom:0;">
-                                <label class="admin-label">Mobile Popup Image URL</label>
-                                <div style="display:flex; gap:8px;">
-                                    <input class="admin-input" type="text" id="hc-popupMobileImg" style="flex:1;" />
-                                    <input type="file" id="hc-popup-mobile-upload" accept="image/*" style="display:none;" onchange="uploadPromoPopupImage(this, 'hc-popupMobileImg')" />
-                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-popup-mobile-upload').click()">Upload</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Brand Integration Rows -->
+                <!-- 1. Brand Integration Rows -->
                 <div class="card" id="hc-brand-integration" style="margin-bottom:20px; scroll-margin-top:88px;">
                     <div class="card-header">
-                        <h3 class="card-title">3. Brand Integration Rows</h3>
+                        <h3 class="card-title">1. Brand Integration Rows</h3>
                         <p style="font-size:12px; color:#64748B; margin-top:2px;">Partner &amp; enterprise sender cards displayed in the Trusted by Growing Brands strip on the Home page.</p>
                     </div>
                     <div class="card-body">
@@ -715,10 +626,10 @@
                     </div>
                 </div>
 
-                <!-- 4. Home Services of the Core Technical Capabilities -->
+                <!-- 2. Home Services of the Core Technical Capabilities -->
                 <div class="card" id="hc-core-capabilities" style="margin-bottom:20px; scroll-margin-top:88px;">
                     <div class="card-header">
-                        <h3 class="card-title">4. Home Services (Core Technical Capabilities)</h3>
+                        <h3 class="card-title">2. Home Services (Core Technical Capabilities)</h3>
                         <p style="font-size:12px; color:#64748B; margin-top:2px;">The 4 core technical capability cards displayed on the Home page.</p>
                     </div>
                     <div class="card-body">
@@ -740,10 +651,10 @@
                     </div>
                 </div>
 
-                <!-- 5. About Us (Home Section) -->
+                <!-- 3. About Us (Home Section) -->
                 <div class="card" id="hc-about-us" style="margin-bottom:20px; scroll-margin-top:88px;">
                     <div class="card-header">
-                        <h3 class="card-title">5. About Us (Home Section)</h3>
+                        <h3 class="card-title">3. About Us (Home Section)</h3>
                         <p style="font-size:12px; color:#64748B; margin-top:2px;">The Who We Are / About Us introduction displayed on the Home page.</p>
                     </div>
                     <div class="card-body">
@@ -774,10 +685,10 @@
                     </div>
                 </div>
 
-                <!-- 6. Home Videos -->
+                <!-- 4. Home Videos -->
                 <div class="card" id="hc-home-videos" style="scroll-margin-top:88px;">
                     <div class="card-header">
-                        <h3 class="card-title">6. Home Videos</h3>
+                        <h3 class="card-title">4. Home Videos</h3>
                         <p style="font-size:12px; color:#64748B; margin-top:2px;">Configure the 16:9 Home video player preview and Showreel modal.</p>
                     </div>
                     <div class="card-body">
@@ -1455,6 +1366,7 @@
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
                 'home-content': 'Home Content',
+                promo: 'Promotion Bar & Popup',
                 settings: 'System Telemetry',
                 account: 'Account Security'
             };
@@ -2397,41 +2309,13 @@
             }
         }
 
-        function syncBlueBarPreview() {
-            const preview = document.getElementById('hc-bluebar-preview');
-            const status = document.getElementById('hc-bluebar-status');
-            const textEl = document.getElementById('hc-promoText');
-            const enabledEl = document.getElementById('hc-promoEnabled');
-            if (preview && textEl) {
-                preview.textContent = textEl.value.trim() || 'No announcement message configured';
-            }
-            if (status && enabledEl) {
-                status.textContent = enabledEl.checked ? '● Active' : '○ Paused';
-                status.style.color = enabledEl.checked ? '#bbf7d0' : '#fde68a';
-            }
-        }
-
         async function loadHomeContentSection() {
             try {
                 const res = await fetch('/api/admin/settings');
                 const data = await res.json();
                 rawSettings = data.settings || {};
 
-                const promo = rawSettings.promo || {};
-                const popup = promo.popup || {};
                 const hc = rawSettings.homeContent || {};
-
-                document.getElementById('hc-promoEnabled').checked = promo.enabled === true;
-                document.getElementById('hc-promoText').value = promo.text || '';
-                document.getElementById('hc-promoBtnText').value = promo.btnText || '';
-                document.getElementById('hc-promoBtnUrl').value = promo.btnUrl || '';
-                document.getElementById('hc-promoSpeed').value = promo.speed || 60;
-                syncBlueBarPreview();
-
-                document.getElementById('hc-popupEnabled').checked = popup.enabled === true;
-                document.getElementById('hc-popupLinkUrl').value = popup.link_url || '';
-                document.getElementById('hc-popupDesktopImg').value = popup.desktop_image || '';
-                document.getElementById('hc-popupMobileImg').value = popup.mobile_image || '';
 
                 const partners = hc.partners || {};
                 document.getElementById('hc-partnersPre').value = partners.preheading || 'Verified Enterprise Senders';
@@ -2520,20 +2404,6 @@
 
                 const updated = {
                     ...rawSettings,
-                    promo: {
-                        ...(rawSettings.promo || {}),
-                        enabled: document.getElementById('hc-promoEnabled').checked,
-                        text: document.getElementById('hc-promoText').value.trim(),
-                        btnText: document.getElementById('hc-promoBtnText').value.trim(),
-                        btnUrl: document.getElementById('hc-promoBtnUrl').value.trim(),
-                        speed: parseInt(document.getElementById('hc-promoSpeed').value, 10) || 60,
-                        popup: {
-                            enabled: document.getElementById('hc-popupEnabled').checked,
-                            link_url: document.getElementById('hc-popupLinkUrl').value.trim(),
-                            desktop_image: document.getElementById('hc-popupDesktopImg').value.trim(),
-                            mobile_image: document.getElementById('hc-popupMobileImg').value.trim()
-                        }
-                    },
                     homeContent: {
                         partners: {
                             preheading: document.getElementById('hc-partnersPre').value.trim(),
@@ -2572,7 +2442,6 @@
                 });
                 if (res.ok) {
                     rawSettings = updated;
-                    syncBlueBarPreview();
                     showToast('Home Content saved successfully');
                 } else {
                     showToast('Failed to save Home Content', 'error');

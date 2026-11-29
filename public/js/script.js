@@ -1588,9 +1588,12 @@ function initPromoBannerAndPopup() {
 
       const popup = promo.popup || {};
       const isMobile = window.innerWidth < 768;
-      const popupImgUrl = isMobile
+      const rawPopupImg = isMobile
         ? (popup.mobile_image || popup.desktop_image || '')
         : (popup.desktop_image || popup.mobile_image || '');
+      const popupImgUrl = rawPopupImg && !rawPopupImg.startsWith('http') && !rawPopupImg.startsWith('/')
+        ? '/' + rawPopupImg
+        : rawPopupImg;
       const hasActivePopup = Boolean(popup.enabled && popupImgUrl);
 
       const showPromoPopup = () => {
