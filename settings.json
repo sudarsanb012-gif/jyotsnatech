@@ -1,12 +1,19 @@
 {
   "general": {
     "siteName": "Jyotsna Tech",
-    "tagline": "aa",
+    "tagline": "Strategic Email Marketing, Intelligent Automation & Digital Solutions",
     "description": "High-throughput bare-metal cloud nodes, automated IP warming, and 99.99% inbox placement engineering for enterprise senders.",
+    "metaKeywords": "email marketing, smtp infrastructure, dmarc, automation, digital solutions",
     "googleAnalyticsId": "",
     "maintenance": false,
     "contactForm": true,
     "isDeployed": true
+  },
+  "pageVisibility": {
+    "services": true,
+    "about": true,
+    "blog": true,
+    "contact": true
   },
   "promo": {
     "enabled": true,

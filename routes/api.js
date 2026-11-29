@@ -714,6 +714,10 @@ router.post('/admin/settings', requireAuth, async (req, res) => {
         const mergedFileSettings = deepMerge(currentFileSettings, newSettings);
         fs.writeFileSync(settingsPath, JSON.stringify(mergedFileSettings, null, 2), 'utf8');
 
+        if (req.app && req.app.locals && typeof req.app.locals.invalidateSiteConfigCache === 'function') {
+            req.app.locals.invalidateSiteConfigCache();
+        }
+
         res.json({ success: true, message: 'Settings saved successfully', settings: mergedFileSettings });
     } catch (e) {
         console.error('Settings save error:', e);
@@ -743,6 +747,10 @@ router.post('/admin/settings/general', requireAuth, async (req, res) => {
         }
         currentFileSettings.general = deepMerge(currentFileSettings.general || {}, generalData);
         fs.writeFileSync(settingsPath, JSON.stringify(currentFileSettings, null, 2), 'utf8');
+
+        if (req.app && req.app.locals && typeof req.app.locals.invalidateSiteConfigCache === 'function') {
+            req.app.locals.invalidateSiteConfigCache();
+        }
 
         res.json({ success: true, message: 'General settings saved successfully', settings: currentFileSettings });
     } catch (e) {

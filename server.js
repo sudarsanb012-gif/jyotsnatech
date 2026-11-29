@@ -22,31 +22,71 @@ app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(cookieParser());
 
-// Maintenance & Coming Soon Mode Middleware with In-Memory Caching and Fast-Path
-let cachedGeneralSettings = null;
-let lastSettingsCacheTime = 0;
+// Maintenance, Coming Soon & Page Visibility Middleware with In-Memory Caching
+let cachedSiteConfig = null;
+let lastConfigCacheTime = 0;
 
-function getCachedGeneralSettings(callback) {
+app.locals.invalidateSiteConfigCache = () => {
+    cachedSiteConfig = null;
+    lastConfigCacheTime = 0;
+};
+
+function getCachedSiteConfig(callback) {
     const now = Date.now();
-    if (cachedGeneralSettings && (now - lastSettingsCacheTime < 3000)) {
-        return callback(null, cachedGeneralSettings);
+    if (cachedSiteConfig && (now - lastConfigCacheTime < 1500)) {
+        return callback(null, cachedSiteConfig);
     }
-    db.get("SELECT value FROM settings WHERE key = 'general'", (err, row) => {
+
+    let fileSettings = {};
+    const settingsPath = path.join(__dirname, 'settings.json');
+    if (fs.existsSync(settingsPath)) {
         try {
-            let settings = {};
-            if (row && row.value) {
-                settings = JSON.parse(row.value);
-            } else if (fs.existsSync(path.join(__dirname, 'settings.json'))) {
-                const localSettings = JSON.parse(fs.readFileSync(path.join(__dirname, 'settings.json'), 'utf8'));
-                settings = localSettings.general || {};
+            fileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+        } catch (_) {}
+    }
+
+    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility')", (err, rows) => {
+        try {
+            const merged = {
+                general: { ...(fileSettings.general || {}) },
+                pageVisibility: {
+                    services: true,
+                    about: true,
+                    blog: true,
+                    contact: true,
+                    ...(fileSettings.pageVisibility || {})
+                }
+            };
+
+            if (!err && Array.isArray(rows)) {
+                rows.forEach(row => {
+                    if (!row || !row.value) return;
+                    try {
+                        const parsed = JSON.parse(row.value);
+                        if (row.key === 'general') {
+                            merged.general = { ...merged.general, ...parsed };
+                        } else if (row.key === 'pageVisibility') {
+                            merged.pageVisibility = { ...merged.pageVisibility, ...parsed };
+                        }
+                    } catch (_) {}
+                });
             }
-            cachedGeneralSettings = settings;
-            lastSettingsCacheTime = Date.now();
-            callback(null, settings);
+
+            cachedSiteConfig = merged;
+            lastConfigCacheTime = Date.now();
+            callback(null, merged);
         } catch (e) {
-            callback(e, {});
+            callback(e, { general: {}, pageVisibility: { services: true, about: true, blog: true, contact: true } });
         }
     });
+}
+
+function isPageVisible(config, pageKey) {
+    return !(config && config.pageVisibility && config.pageVisibility[pageKey] === false);
+}
+
+function sendPageUnavailable(res) {
+    return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Page Unavailable | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;padding:20px;"><div style="max-width:460px;width:100%;background:#fff;padding:36px 32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;box-shadow:0 20px 40px -15px rgba(15,23,42,0.08);"><h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:#0f172a;">Page Unavailable</h1><p style="margin:0 0 22px;color:#475569;font-size:14px;line-height:1.6;">This page is currently unavailable or hidden by the site administrator.</p><a href="/" style="display:inline-block;padding:11px 24px;background:#2563eb;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:700;">Return to Home</a></div></body></html>`);
 }
 
 app.use((req, res, next) => {
@@ -60,9 +100,10 @@ app.use((req, res, next) => {
         return next();
     }
 
-    // 2. Cached general settings evaluation for public GET requests
-    getCachedGeneralSettings((err, settings) => {
+    // 2. Cached site config evaluation for public GET requests
+    getCachedSiteConfig((err, config) => {
         try {
+            const settings = (config && config.general) || {};
             const maintenance = settings && settings.maintenance === true;
             const isDeployed = settings ? settings.isDeployed !== false : true;
 
@@ -86,27 +127,100 @@ app.use((req, res, next) => {
     });
 });
 
+function applySiteConfigToHtml(html, pageName, config) {
+    const gen = (config && config.general) || {};
+    const vis = (config && config.pageVisibility) || {};
+
+    // 1. Apply General Configuration (Site Name, Tagline, Meta Description, Meta Keywords, Analytics)
+    const siteName = (gen.siteName || '').trim();
+    const tagline = (gen.tagline || '').trim();
+    const description = (gen.description || '').trim();
+    const metaKeywords = (gen.metaKeywords || '').trim();
+    const gaId = (gen.googleAnalyticsId || '').trim();
+
+    if (siteName) {
+        if (pageName === 'index.html') {
+            const fullTitle = tagline ? `${siteName} — ${tagline}` : siteName;
+            html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(fullTitle)}</title>`);
+        } else {
+            html = html.replace(/<title>([\s\S]*?)<\/title>/i, (m, inner) => {
+                const updatedInner = inner.replace(/Jyotsna Tech/gi, siteName);
+                return `<title>${updatedInner}</title>`;
+            });
+        }
+    }
+
+    if (description) {
+        if (/<meta\s+name=["']description["'][^>]*>/i.test(html)) {
+            html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeHtmlAttr(description)}"/>`);
+        } else {
+            html = html.replace(/<\/head>/i, `  <meta name="description" content="${escapeHtmlAttr(description)}"/>\n</head>`);
+        }
+    }
+
+    if (metaKeywords) {
+        if (/<meta\s+name=["']keywords["'][^>]*>/i.test(html)) {
+            html = html.replace(/<meta\s+name=["']keywords["'][^>]*>/i, `<meta name="keywords" content="${escapeHtmlAttr(metaKeywords)}"/>`);
+        } else {
+            html = html.replace(/<\/head>/i, `  <meta name="keywords" content="${escapeHtmlAttr(metaKeywords)}"/>\n</head>`);
+        }
+    }
+
+    if (gaId && /^[A-Za-z0-9-]+$/.test(gaId) && !html.includes(gaId)) {
+        const gaSnippet = `  <script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>\n  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');</script>\n</head>`;
+        html = html.replace(/<\/head>/i, gaSnippet);
+    }
+
+    // 2. Apply Zero-Blink Page Visibility (Strip disabled page links & sections before sending HTML)
+    const disabledPages = ['services', 'about', 'blog', 'contact'].filter(p => vis[p] === false);
+    disabledPages.forEach(page => {
+        // Remove footer <li> wrappers containing a link to this page
+        const liPattern = new RegExp(`<li\\b[^>]*>(?:(?!<\\/li>)[\\s\\S])*?href=["']\\/?${page}(?:\\.html)?(?:#[^"']*)?["'](?:(?!<\\/li>)[\\s\\S])*?<\\/li>\\s*`, 'gi');
+        html = html.replace(liPattern, '');
+
+        // Remove standalone <a> links/buttons (navbar, mobile drawer, hero, CTAs) pointing to this page
+        const linkPattern = new RegExp(`<a\\b[^>]*\\bhref=["']\\/?${page}(?:\\.html)?(?:#[^"']*)?["'][^>]*>(?:(?!<\\/a>)[\\s\\S])*?<\\/a>\\s*`, 'gi');
+        html = html.replace(linkPattern, '');
+    });
+
+    if (pageName === 'index.html' && vis.blog === false) {
+        html = html.replace(/<section\b[^>]*\bid=["']blog["'][^>]*>(?:(?!<\/section>)[\s\S])*?<\/section>\s*/gi, '');
+    }
+
+    return html;
+}
+
 // Helper to serve HTML with dynamic canonical tags matching current host
-function sendHtmlWithDynamicCanonical(req, res, pageName) {
-    let filePath = path.join(__dirname, 'public', pageName);
-    if (!fs.existsSync(filePath)) {
-        filePath = path.join(__dirname, pageName);
-    }
-    if (!fs.existsSync(filePath)) {
-        return res.status(404).send('Page Not Found');
-    }
+function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
+    getCachedSiteConfig((err, config) => {
+        if (pageKey && !isPageVisible(config, pageKey)) {
+            return sendPageUnavailable(res);
+        }
 
-    let html = fs.readFileSync(filePath, 'utf8');
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-    const host = req.get('host');
-    const baseUrl = `${protocol}://${host}`;
+        let filePath = path.join(__dirname, 'public', pageName);
+        if (!fs.existsSync(filePath)) {
+            filePath = path.join(__dirname, pageName);
+        }
+        if (!fs.existsSync(filePath)) {
+            return res.status(404).send('Page Not Found');
+        }
 
-    // Update canonical URLs to current host
-    html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|$))/g, baseUrl);
+        let html = fs.readFileSync(filePath, 'utf8');
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+        const host = req.get('host');
+        const baseUrl = `${protocol}://${host}`;
 
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('X-Robots-Tag', 'index, follow');
-    res.send(html);
+        // Update canonical URLs to current host
+        html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|$))/g, baseUrl);
+
+        if (pageName !== 'coming-soon.html' && pageName !== 'maintenance.html') {
+            html = applySiteConfigToHtml(html, pageName, config);
+        }
+
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('X-Robots-Tag', 'index, follow');
+        res.send(html);
+    });
 }
 
 function escapeHtmlAttr(str) {
@@ -119,75 +233,87 @@ function escapeHtmlAttr(str) {
 
 // Clean Public HTML Routes
 app.get(['/', '/index.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'index.html'));
-app.get(['/about', '/about.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html'));
-app.get(['/services', '/services.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html'));
-app.get(['/contact', '/contact.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html'));
+app.get(['/about', '/about.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html', 'about'));
+app.get(['/services', '/services.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html', 'services'));
+app.get(['/contact', '/contact.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
 app.get(['/blog', '/blog.html'], (req, res) => {
-    if (req.query.article) {
-        return res.redirect(301, `/blog/${encodeURIComponent(req.query.article)}`);
-    }
-    sendHtmlWithDynamicCanonical(req, res, 'blog.html');
+    getCachedSiteConfig((err, config) => {
+        if (!isPageVisible(config, 'blog')) {
+            return sendPageUnavailable(res);
+        }
+        if (req.query.article) {
+            return res.redirect(301, `/blog/${encodeURIComponent(req.query.article)}`);
+        }
+        sendHtmlWithDynamicCanonical(req, res, 'blog.html', 'blog');
+    });
 });
 
 // SEO-Friendly Individual Blog Article Route (/blog/:slug) with Server-Rendered SEO, OpenGraph & Article Schema
 app.get('/blog/:slug', (req, res) => {
-    const slug = req.params.slug;
-    db.get('SELECT * FROM blog_posts WHERE slug = ? AND published = 1', [slug], (err, post) => {
-        if (err) {
-            return res.status(500).send('Unable to load article');
+    getCachedSiteConfig((cfgErr, config) => {
+        if (!isPageVisible(config, 'blog')) {
+            return sendPageUnavailable(res);
         }
-        let templatePath = path.join(__dirname, 'public', 'article.html');
-        if (!fs.existsSync(templatePath)) {
-            templatePath = path.join(__dirname, 'article.html');
-        }
-        if (!post || !fs.existsSync(templatePath)) {
-            return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Article Not Found | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:24px;">Article Not Found</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;">The requested article could not be found or has not been published yet.</p><a href="/blog" style="display:inline-block;padding:10px 22px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:600;">Browse Insights</a></div></body></html>`);
-        }
+        const slug = req.params.slug;
+        db.get('SELECT * FROM blog_posts WHERE slug = ? AND published = 1', [slug], (err, post) => {
+            if (err) {
+                return res.status(500).send('Unable to load article');
+            }
+            let templatePath = path.join(__dirname, 'public', 'article.html');
+            if (!fs.existsSync(templatePath)) {
+                templatePath = path.join(__dirname, 'article.html');
+            }
+            if (!post || !fs.existsSync(templatePath)) {
+                return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Article Not Found | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:24px;">Article Not Found</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;">The requested article could not be found or has not been published yet.</p><a href="/blog" style="display:inline-block;padding:10px 22px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:600;">Browse Insights</a></div></body></html>`);
+            }
 
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-        const host = req.get('host');
-        const baseUrl = `${protocol}://${host}`;
-        const articleUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
-        const rawImage = post.image_url ? (post.image_url.startsWith('http') ? post.image_url : `${baseUrl}${post.image_url.startsWith('/') ? '' : '/'}${post.image_url}`) : `${baseUrl}/logo-mark.png`;
-        const publishedIso = post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toISOString() : '';
+            const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+            const host = req.get('host');
+            const baseUrl = `${protocol}://${host}`;
+            const articleUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
+            const rawImage = post.image_url ? (post.image_url.startsWith('http') ? post.image_url : `${baseUrl}${post.image_url.startsWith('/') ? '' : '/'}${post.image_url}`) : `${baseUrl}/logo-mark.png`;
+            const publishedIso = post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toISOString() : '';
 
-        const articleSchema = {
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: post.title,
-            description: post.excerpt || '',
-            image: [rawImage],
-            datePublished: publishedIso || undefined,
-            author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures' },
-            publisher: { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo-mark.png` } },
-            mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl }
-        };
-        const breadcrumbSchema = {
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
-                { '@type': 'ListItem', position: 2, name: 'Blog', item: `${baseUrl}/blog` },
-                { '@type': 'ListItem', position: 3, name: post.title, item: articleUrl }
-            ]
-        };
+            const articleSchema = {
+                '@context': 'https://schema.org',
+                '@type': 'Article',
+                headline: post.title,
+                description: post.excerpt || '',
+                image: [rawImage],
+                datePublished: publishedIso || undefined,
+                author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures' },
+                publisher: { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo-mark.png` } },
+                mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl }
+            };
+            const breadcrumbSchema = {
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+                    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${baseUrl}/blog` },
+                    { '@type': 'ListItem', position: 3, name: post.title, item: articleUrl }
+                ]
+            };
 
-        let html = fs.readFileSync(templatePath, 'utf8');
-        html = html
-            .replace(/__ARTICLE_TITLE__/g, escapeHtmlAttr(post.title))
-            .replace(/__ARTICLE_DESC__/g, escapeHtmlAttr(post.excerpt || post.title))
-            .replace(/__ARTICLE_URL__/g, escapeHtmlAttr(articleUrl))
-            .replace(/__ARTICLE_IMAGE__/g, escapeHtmlAttr(rawImage))
-            .replace(/__ARTICLE_TAG__/g, escapeHtmlAttr(post.tag || 'Insights'))
-            .replace(/__ARTICLE_AUTHOR__/g, escapeHtmlAttr(post.author || 'Jyotsna Tech'))
-            .replace(/__ARTICLE_READTIME__/g, escapeHtmlAttr(post.read_time || ''))
-            .replace(/__ARTICLE_DATE__/g, escapeHtmlAttr(post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : ''))
-            .replace('__ARTICLE_BODY__', post.content || '')
-            .replace('__ARTICLE_JSON_LD__', JSON.stringify([articleSchema, breadcrumbSchema]).replace(/<\/script/gi, '<\\/script'));
+            let html = fs.readFileSync(templatePath, 'utf8');
+            html = html
+                .replace(/__ARTICLE_TITLE__/g, escapeHtmlAttr(post.title))
+                .replace(/__ARTICLE_DESC__/g, escapeHtmlAttr(post.excerpt || post.title))
+                .replace(/__ARTICLE_URL__/g, escapeHtmlAttr(articleUrl))
+                .replace(/__ARTICLE_IMAGE__/g, escapeHtmlAttr(rawImage))
+                .replace(/__ARTICLE_TAG__/g, escapeHtmlAttr(post.tag || 'Insights'))
+                .replace(/__ARTICLE_AUTHOR__/g, escapeHtmlAttr(post.author || 'Jyotsna Tech'))
+                .replace(/__ARTICLE_READTIME__/g, escapeHtmlAttr(post.read_time || ''))
+                .replace(/__ARTICLE_DATE__/g, escapeHtmlAttr(post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : ''))
+                .replace('__ARTICLE_BODY__', post.content || '')
+                .replace('__ARTICLE_JSON_LD__', JSON.stringify([articleSchema, breadcrumbSchema]).replace(/<\/script/gi, '<\\/script'));
 
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('X-Robots-Tag', 'index, follow');
-        res.send(html);
+            html = applySiteConfigToHtml(html, 'article.html', config);
+
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('X-Robots-Tag', 'index, follow');
+            res.send(html);
+        });
     });
 });
 app.get(['/coming-soon', '/coming-soon.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'coming-soon.html'));
@@ -195,29 +321,44 @@ app.get(['/maintenance', '/maintenance.html'], (req, res) => sendHtmlWithDynamic
 
 // Sitemap.xml endpoint
 app.get('/sitemap.xml', (req, res) => {
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-    const host = req.get('host');
-    const baseUrl = `${protocol}://${host}`;
+    getCachedSiteConfig((cfgErr, config) => {
+        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+        const host = req.get('host');
+        const baseUrl = `${protocol}://${host}`;
 
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-    const staticPages = ['', 'about', 'services', 'contact', 'blog'];
-    staticPages.forEach(p => {
-        const loc = p ? `${baseUrl}/${p}` : `${baseUrl}/`;
-        xml += `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${p ? '0.8' : '1.0'}</priority>\n  </url>\n`;
-    });
+        let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+        xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+        const staticPages = [''];
+        if (isPageVisible(config, 'about')) staticPages.push('about');
+        if (isPageVisible(config, 'services')) staticPages.push('services');
+        if (isPageVisible(config, 'contact')) staticPages.push('contact');
+        if (isPageVisible(config, 'blog')) staticPages.push('blog');
 
-    db.all('SELECT slug FROM blog_posts WHERE published = 1', (err, rows) => {
-        if (!err && rows) {
-            rows.forEach(item => {
-                xml += `  <url>\n    <loc>${baseUrl}/blog/${item.slug}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
-            });
+        staticPages.forEach(p => {
+            const loc = p ? `${baseUrl}/${p}` : `${baseUrl}/`;
+            xml += `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${p ? '0.8' : '1.0'}</priority>\n  </url>\n`;
+        });
+
+        if (!isPageVisible(config, 'blog')) {
+            xml += `</urlset>`;
+            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            res.setHeader('X-Robots-Tag', 'index, follow');
+            return res.send(xml);
         }
-        xml += `</urlset>`;
-        res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-        res.setHeader('X-Robots-Tag', 'index, follow');
-        res.send(xml);
+
+        db.all('SELECT slug FROM blog_posts WHERE published = 1', (err, rows) => {
+            if (!err && rows) {
+                rows.forEach(item => {
+                    xml += `  <url>\n    <loc>${baseUrl}/blog/${item.slug}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+                });
+            }
+            xml += `</urlset>`;
+            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            res.setHeader('X-Robots-Tag', 'index, follow');
+            res.send(xml);
+        });
     });
 });
 
