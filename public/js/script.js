@@ -1670,10 +1670,9 @@ function initPromoBannerAndPopup() {
 
         const itemHtml = `<span style="display:inline-flex;align-items:center;gap:12px;">${escapeHtmlText(promo.text)} ${ctaHtml}</span>`;
         bar.innerHTML = `
-          <div style="flex:1;overflow:hidden;padding-right:36px;">
+          <div style="flex:1;overflow:hidden;">
             <div class="promo-marquee-track" style="padding:0 16px;">${itemHtml}${itemHtml}${itemHtml}${itemHtml}</div>
           </div>
-          <button type="button" id="jt-promo-close" aria-label="Dismiss announcement" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:9999px;background:transparent;border:none;color:rgba(255,255,255,0.92);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;">&times;</button>
         `;
         document.body.prepend(bar);
 
@@ -1686,14 +1685,6 @@ function initPromoBannerAndPopup() {
               e.preventDefault();
               showPromoPopup();
             });
-          });
-        }
-
-        const closeBarBtn = document.getElementById('jt-promo-close');
-        if (closeBarBtn) {
-          closeBarBtn.addEventListener('click', () => {
-            bar.remove();
-            if (header) header.style.top = '0px';
           });
         }
       }
@@ -1934,10 +1925,10 @@ function initReelModal() {
   const modal = document.getElementById('reel-modal');
   const closeBtn = document.getElementById('close-reel-modal');
 
-  if (!watchBtn || !modal) return;
+  if (!modal) return;
 
   const openModal = (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
@@ -1947,9 +1938,14 @@ function initReelModal() {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     document.body.style.overflow = '';
+    modal.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (_) {} });
+    modal.querySelectorAll('iframe').forEach(f => {
+      const src = f.getAttribute('src');
+      if (src) { f.setAttribute('src', src); }
+    });
   };
 
-  watchBtn.addEventListener('click', openModal);
+  if (watchBtn) watchBtn.addEventListener('click', openModal);
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
