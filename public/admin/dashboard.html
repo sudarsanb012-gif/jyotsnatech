@@ -2473,20 +2473,24 @@
                         <span style="font-size:12px; font-weight:700; color:#475569;">Section Cards (${cards.length} — &gt;4 cards center-align automatically)</span>
                         <button type="button" class="btn btn-secondary" onclick="addServiceCard('${secKey}', ${isCustom}, ${customIdx})" style="padding:5px 11px; font-size:11.5px;">+ Add Card</button>
                     </div>
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
-                        ${cards.map((c, idx) => `
-                            <div class="sc-card-item" style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
-                                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                                    <span style="font-size:11px; font-weight:700; color:#2563eb;">Card ${idx + 1}</span>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:12px;">
+                        ${cards.map((c, idx) => {
+                            const accents = ['#2563eb', '#d97706', '#0284c7', '#059669', '#4f46e5', '#9333ea'];
+                            const accent = accents[idx % accents.length];
+                            return `
+                            <div class="sc-card-item" style="padding:12px; border:1px solid #e2e8f0; border-top:3px solid ${accent}; border-radius:12px; background:#f8fafc;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                    <span style="font-size:11px; font-weight:700; color:${accent};">Card ${idx + 1} (Auto Color)</span>
                                     <button type="button" onclick="removeServiceCard('${secKey}', ${idx}, ${isCustom}, ${customIdx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
                                 </div>
-                                <input class="admin-input sc-card-icon" type="text" value="${escapeHtml(c.icon || '⚡')}" placeholder="Emoji or <svg>..." style="margin-bottom:6px;" />
+                                <input class="admin-input sc-card-icon" type="text" value="${escapeHtml(c.icon || '⚡')}" placeholder="Emoji or <svg>...</svg>" style="margin-bottom:6px;" />
                                 <input class="admin-input sc-card-badge" type="text" value="${escapeHtml(c.badge || '')}" placeholder="Badge" style="margin-bottom:6px;" />
                                 <input class="admin-input sc-card-title" type="text" value="${escapeHtml(c.title || '')}" placeholder="Card Title" style="margin-bottom:6px;" />
                                 <textarea class="admin-textarea sc-card-desc" style="min-height:54px; margin-bottom:6px;" placeholder="Description">${escapeHtml(c.description || '')}</textarea>
                                 <input class="admin-input sc-card-link" type="text" value="${escapeHtml(c.link || '')}" placeholder="Link URL (optional)" />
                             </div>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
                 </div>`;
 

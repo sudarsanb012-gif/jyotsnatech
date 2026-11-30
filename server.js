@@ -242,7 +242,7 @@ function applySiteConfigToHtml(html, pageName, config) {
                 const t = themes[idx % themes.length];
                 const rawIcon = String(item.icon || '⚡').trim();
                 const iconHtml = /^<svg[\s>]/i.test(rawIcon)
-                    ? rawIcon
+                    ? rawIcon.replace(/<svg\b/i, '<svg class="w-7 h-7 shrink-0"')
                     : escapeHtmlAttr(rawIcon);
                 const href = (item.link || '').trim();
                 const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(item.footer || 'Learn More')}</span><span class="${t.arrow} font-bold">→</span>`;
@@ -296,12 +296,16 @@ function applySiteConfigToHtml(html, pageName, config) {
                 { bg: 'bg-[#F8FAFC]', border: 'border-blue-500/30 hover:border-blue-600', iconBg: 'bg-blue-100 text-blue-600', badge: 'text-blue-600 bg-blue-50 border-blue-200', link: 'text-blue-600' },
                 { bg: 'bg-[#FFFDF7]', border: 'border-amber-400/40 hover:border-amber-500', iconBg: 'bg-amber-100 text-amber-700', badge: 'text-amber-700 bg-amber-50 border-amber-200', link: 'text-amber-600' },
                 { bg: 'bg-[#F8FBFF]', border: 'border-sky-400/40 hover:border-sky-500', iconBg: 'bg-sky-100 text-sky-700', badge: 'text-sky-700 bg-sky-50 border-sky-200', link: 'text-sky-600' },
-                { bg: 'bg-[#F8FCFA]', border: 'border-emerald-400/40 hover:border-emerald-500', iconBg: 'bg-emerald-100 text-emerald-700', badge: 'text-emerald-700 bg-emerald-50 border-emerald-200', link: 'text-emerald-600' }
+                { bg: 'bg-[#F8FCFA]', border: 'border-emerald-400/40 hover:border-emerald-500', iconBg: 'bg-emerald-100 text-emerald-700', badge: 'text-emerald-700 bg-emerald-50 border-emerald-200', link: 'text-emerald-600' },
+                { bg: 'bg-[#F9F8FF]', border: 'border-indigo-400/40 hover:border-indigo-500', iconBg: 'bg-indigo-100 text-indigo-600', badge: 'text-indigo-600 bg-indigo-50 border-indigo-200', link: 'text-indigo-600' },
+                { bg: 'bg-[#FDF8FF]', border: 'border-purple-400/40 hover:border-purple-500', iconBg: 'bg-purple-100 text-purple-600', badge: 'text-purple-600 bg-purple-50 border-purple-200', link: 'text-purple-600' }
             ];
             const cardsHtml = list.map((c, idx) => {
                 const t = cardThemes[idx % cardThemes.length];
                 const rawIcon = String(c.icon || '⚡').trim();
-                const iconHtml = /^<svg[\s>]/i.test(rawIcon) ? rawIcon : escapeHtmlAttr(rawIcon);
+                const iconHtml = /^<svg[\s>]/i.test(rawIcon)
+                    ? rawIcon.replace(/<svg\b/i, '<svg class="w-6 h-6 shrink-0"')
+                    : escapeHtmlAttr(rawIcon);
                 const linkHref = (c.link || '').trim();
                 const footer = linkHref
                     ? `<a href="${escapeHtmlAttr(linkHref)}" class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold ${t.link} hover:opacity-80 transition"><span>Explore</span><span>→</span></a>`
