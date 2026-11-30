@@ -286,6 +286,28 @@ function applySiteConfigToHtml(html, pageName, config) {
         }
     }
 
+    // 4. Render Dynamic Service FAQs (services.html)
+    if (pageName === 'services.html' && config && config.serviceContent && config.serviceContent.faq) {
+        const faq = config.serviceContent.faq;
+        if (Array.isArray(faq.items) && faq.items.length > 0) {
+            const faqCards = faq.items.map(f => `
+                <div class="holo-card bg-white/95 rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                    <h3 class="text-base font-bold text-slate-900 mb-2">${escapeHtmlAttr(f.q || '')}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtmlAttr(f.a || '')}</p>
+                </div>`).join('');
+            const faqHtml = `<section id="faq" class="relative z-10 py-16 sm:py-24 bg-transparent">
+                <div class="max-w-4xl mx-auto px-4 sm:px-8 relative z-10">
+                    <div class="text-center mb-12">
+                        ${faq.preheading ? `<div class="site-preheading mb-2"><span class="site-preheading-dot"></span><span class="site-preheading-text">${escapeHtmlAttr(faq.preheading)}</span></div>` : ''}
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtmlAttr(faq.heading || 'Frequently Asked Questions')}</h2>
+                    </div>
+                    <div class="space-y-4">${faqCards}</div>
+                </div>
+            </section>`;
+            html = html.replace(/<!-- SVC_FAQ_START -->[\s\S]*?<!-- SVC_FAQ_END -->/, `<!-- SVC_FAQ_START -->\n${faqHtml}\n<!-- SVC_FAQ_END -->`);
+        }
+    }
+
     return html;
 }
 

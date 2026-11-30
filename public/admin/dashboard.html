@@ -78,6 +78,11 @@
                 </button>
             </div>
 
+            <button class="nav-item" data-section="service-faqs">
+                <span class="material-symbols-outlined">quiz</span>
+                <span>Services</span>
+            </button>
+
             <button class="nav-item" data-section="team">
                 <span class="material-symbols-outlined">engineering</span>
                 <span>Team</span>
@@ -590,6 +595,42 @@
                                 <button type="button" class="btn btn-secondary" onclick="document.getElementById('hc-videoUrl').value=''">Clear</button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: SERVICES (FAQs) -->
+            <section class="admin-section" id="sec-service-faqs">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Services — FAQs</h2>
+                        <p class="section-subtitle">Add, edit, or remove FAQs on the Services page. Newly added FAQs appear at the top.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary" onclick="addServiceFaqItem()" style="display:inline-flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
+                            Add FAQ
+                        </button>
+                        <button class="btn btn-primary" onclick="saveServiceFaqs(this)">
+                            <span class="material-symbols-outlined">save</span>
+                            Save FAQs
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label" for="sc-faq-pre">Pre-Heading</label>
+                                <input class="admin-input" type="text" id="sc-faq-pre" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label" for="sc-faq-head">Heading</label>
+                                <input class="admin-input" type="text" id="sc-faq-head" />
+                            </div>
+                        </div>
+                        <div id="sc-faq-list" style="display:flex; flex-direction:column; gap:10px;"></div>
                     </div>
                 </div>
             </section>
@@ -1269,6 +1310,7 @@
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
                 'home-content': 'Home Content',
+                'service-faqs': 'Services FAQs',
                 promo: 'Promotion Bar & Popup',
                 settings: 'System Telemetry',
                 account: 'Account Security'
@@ -1320,6 +1362,7 @@
             else if (sec === 'blog') loadBlog();
             else if (sec === 'promo') loadSettings();
             else if (sec === 'home-content') loadHomeContentSection();
+            else if (sec === 'service-faqs') loadServiceFaqs();
             else if (sec === 'service-content') loadServiceContentSection();
             else if (sec === 'media') loadMedia();
             else if (sec === 'settings') loadSettings();
@@ -2590,6 +2633,118 @@
                     showToast('Service Content saved successfully');
                 } else {
                     showToast('Failed to save Service Content', 'error');
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            }
+        }
+
+        // Services FAQs Editor (Newest added appears at top)
+        const DEFAULT_SERVICE_FAQ = {
+            preheading: 'Got Questions?',
+            heading: 'Frequently Asked Questions',
+            items: [
+                { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3–5 business days including DNS, DKIM, and IP warming setup.' },
+                { q: 'Do you support custom website and PHP/database development?', a: 'Yes, we build end-to-end websites, admin dashboards, and custom PHP/SQL backends.' }
+            ]
+        };
+
+        let scFaqState = JSON.parse(JSON.stringify(DEFAULT_SERVICE_FAQ));
+
+        function collectServiceFaqFromDOM() {
+            const preEl = document.getElementById('sc-faq-pre');
+            const headEl = document.getElementById('sc-faq-head');
+            const listEl = document.getElementById('sc-faq-list');
+            if (!listEl) return;
+            scFaqState = {
+                preheading: preEl ? preEl.value : '',
+                heading: headEl ? headEl.value : '',
+                items: Array.from(listEl.querySelectorAll('.sc-faq-item')).map(f => ({
+                    q: f.querySelector('.sc-faq-q').value,
+                    a: f.querySelector('.sc-faq-a').value
+                }))
+            };
+        }
+
+        function renderServiceFaqs() {
+            const preEl = document.getElementById('sc-faq-pre');
+            const headEl = document.getElementById('sc-faq-head');
+            const listEl = document.getElementById('sc-faq-list');
+            if (!listEl) return;
+            if (preEl) preEl.value = scFaqState.preheading || '';
+            if (headEl) headEl.value = scFaqState.heading || '';
+            const items = scFaqState.items || [];
+            if (items.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:18px; border:1px dashed #cbd5e1; border-radius:12px; font-size:13px;">No FAQs yet. Click <strong>Add FAQ</strong> to add one.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map((f, idx) => `
+                <div class="sc-faq-item" style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:11px; font-weight:700; color:#2563eb;">FAQ #${idx + 1}${idx === 0 ? ' (Top)' : ''}</span>
+                        <button type="button" onclick="removeServiceFaqItem(${idx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
+                    </div>
+                    <input class="admin-input sc-faq-q" type="text" value="${escapeHtml(f.q || '')}" placeholder="Question" style="margin-bottom:6px;" />
+                    <textarea class="admin-textarea sc-faq-a" style="min-height:58px;" placeholder="Answer">${escapeHtml(f.a || '')}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function addServiceFaqItem() {
+            collectServiceFaqFromDOM();
+            scFaqState.items = scFaqState.items || [];
+            scFaqState.items.unshift({ q: '', a: '' });
+            renderServiceFaqs();
+        }
+
+        function removeServiceFaqItem(idx) {
+            collectServiceFaqFromDOM();
+            scFaqState.items.splice(idx, 1);
+            renderServiceFaqs();
+        }
+
+        async function loadServiceFaqs() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                rawSettings = data.settings || {};
+                const faq = rawSettings.serviceContent && rawSettings.serviceContent.faq;
+                scFaqState = faq
+                    ? JSON.parse(JSON.stringify(faq))
+                    : JSON.parse(JSON.stringify(DEFAULT_SERVICE_FAQ));
+                renderServiceFaqs();
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load Service FAQs', 'error');
+            }
+        }
+
+        async function saveServiceFaqs(btn) {
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = 'Saving...'; }
+            try {
+                collectServiceFaqFromDOM();
+                const cleanItems = (scFaqState.items || [])
+                    .map(f => ({ q: String(f.q || '').trim(), a: String(f.a || '').trim() }))
+                    .filter(f => f.q || f.a);
+                scFaqState.items = cleanItems;
+                const updated = {
+                    ...rawSettings,
+                    serviceContent: {
+                        faq: scFaqState
+                    }
+                };
+                const res = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updated)
+                });
+                if (res.ok) {
+                    rawSettings = updated;
+                    renderServiceFaqs();
+                    showToast('Service FAQs saved successfully');
+                } else {
+                    showToast('Failed to save Service FAQs', 'error');
                 }
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
