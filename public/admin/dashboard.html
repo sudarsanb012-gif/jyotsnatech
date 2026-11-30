@@ -273,39 +273,6 @@
                 </div>
             </section>
 
-            <!-- SECTION: SERVICES -->
-            <section class="admin-section" id="sec-services">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Email Infrastructure Services</h2>
-                        <p class="section-subtitle">Manage service offerings shown across homepage and services page.</p>
-                    </div>
-                    <button class="btn btn-primary" onclick="openServiceModal()">
-                        <span class="material-symbols-outlined">add</span>
-                        Add Capability
-                    </button>
-                </div>
-
-                <div class="card">
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Order</th>
-                                    <th>Service Title</th>
-                                    <th>Description</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="servicesTableBody">
-                                <tr><td colspan="5" style="text-align:center; color:#94A3B8;">Loading services...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
             <!-- SECTION: TEAM -->
             <section class="admin-section" id="sec-team">
                 <div class="section-header">
@@ -625,28 +592,6 @@
                         </div>
                     </div>
                 </div>
-            </section>
-
-            <!-- SECTION: SERVICE FAQS -->
-            <section class="admin-section" id="sec-service-content">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Services — Frequently Asked Questions</h2>
-                        <p class="section-subtitle">Add, edit, or remove FAQs displayed on the Services page.</p>
-                    </div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary" onclick="addServiceFaqItem()" style="display:inline-flex; align-items:center; gap:6px;">
-                            <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
-                            Add FAQ
-                        </button>
-                        <button class="btn btn-primary" onclick="saveServiceContentSection(this)">
-                            <span class="material-symbols-outlined">save</span>
-                            Save FAQs
-                        </button>
-                    </div>
-                </div>
-
-                <div id="sc-sections-container" style="display:flex; flex-direction:column; gap:20px;"></div>
             </section>
 
             <!-- SECTION: PROMOTION BAR & POPUP -->
@@ -1320,12 +1265,10 @@
                 leads: 'Inbound Leads Inbox',
                 audits: 'Deliverability Audits',
                 newsletter: 'Dispatch Subscribers',
-                services: 'MTA Capabilities',
                 team: 'Engineering Leadership',
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
                 'home-content': 'Home Content',
-                'service-content': 'Service Content',
                 promo: 'Promotion Bar & Popup',
                 settings: 'System Telemetry',
                 account: 'Account Security'
@@ -1372,7 +1315,6 @@
             else if (sec === 'leads') loadLeads();
             else if (sec === 'audits') loadAudits();
             else if (sec === 'newsletter') loadNewsletter();
-            else if (sec === 'services') loadServices();
             else if (sec === 'team') loadTeam();
             else if (sec === 'testimonials') loadTestimonials();
             else if (sec === 'blog') loadBlog();
