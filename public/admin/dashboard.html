@@ -78,6 +78,15 @@
                 </button>
             </div>
 
+            <button class="nav-item" data-section="service-content" onclick="toggleServiceSubMenu(event)" style="justify-content:space-between;">
+                <span style="display:inline-flex; align-items:center; gap:12px;">
+                    <span class="material-symbols-outlined">design_services</span>
+                    <span>Service Content</span>
+                </span>
+                <span class="material-symbols-outlined" id="serviceSubMenuIcon" title="Show More / Show Less" style="font-size:18px; transition:transform 0.2s;">expand_more</span>
+            </button>
+            <div id="serviceSubMenu" style="display:none; flex-direction:column; gap:2px; padding-left:28px; margin-bottom:4px;"></div>
+
             <button class="nav-item" data-section="services">
                 <span class="material-symbols-outlined">dns</span>
                 <span>Services</span>
@@ -630,6 +639,35 @@
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <!-- SECTION: SERVICE CONTENT -->
+            <section class="admin-section" id="sec-service-content">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Service Content</h2>
+                        <p class="section-subtitle">Edit every section of the Services page, add custom sections (with or without background), and manage FAQs.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary" onclick="addCustomServiceSection()" style="display:inline-flex; align-items:center; gap:6px;">
+                            <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
+                            Add New Section
+                        </button>
+                        <button class="btn btn-primary" onclick="saveServiceContentSection(this)">
+                            <span class="material-symbols-outlined">save</span>
+                            Save Service Content
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Blue Bar Quick-Jump Strip (Updates automatically when custom sections are added) -->
+                <div style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%); color: #ffffff; border-radius: 16px; padding: 14px 18px; margin-bottom: 22px; box-shadow: 0 12px 28px -10px rgba(37, 99, 235, 0.4);">
+                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#dbeafe; margin-bottom:10px;">Service Page Sections — Quick Jump</div>
+                    <div id="sc-bluebar-links" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                </div>
+
+                <!-- Stacked Service Sections -->
+                <div id="sc-sections-container" style="display:flex; flex-direction:column; gap:20px;"></div>
             </section>
 
             <!-- SECTION: PROMOTION BAR & POPUP -->
@@ -1308,6 +1346,7 @@
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
                 'home-content': 'Home Content',
+                'service-content': 'Service Content',
                 promo: 'Promotion Bar & Popup',
                 settings: 'System Telemetry',
                 account: 'Account Security'
@@ -1360,6 +1399,7 @@
             else if (sec === 'blog') loadBlog();
             else if (sec === 'promo') loadSettings();
             else if (sec === 'home-content') loadHomeContentSection();
+            else if (sec === 'service-content') loadServiceContentSection();
             else if (sec === 'media') loadMedia();
             else if (sec === 'settings') loadSettings();
             else if (sec === 'account') loadAccountActivity();
@@ -2236,7 +2276,379 @@
             }
         }
 
-        let hcPartnersState = [];
+        // Service Content Editor
+        const DEFAULT_SERVICE_CONTENT = {
+            core: {
+                preheading: 'What We Deliver',
+                heading: 'Our Core Services',
+                description: 'End-to-end digital marketing, web engineering, and infrastructure solutions.',
+                ctaText: '',
+                ctaUrl: '',
+                cards: [
+                    { icon: '📧', badge: 'Core 01', title: 'Email Marketing & Delivery', description: 'High-volume campaigns, dedicated SMTP/MTA, and inbox placement.', link: '#email-solutions' },
+                    { icon: '🎨', badge: 'Core 02', title: 'Website Design & Development', description: 'Conversion-focused responsive websites and landing pages.', link: '#web-development' },
+                    { icon: '💾', badge: 'Core 03', title: 'PHP & Database Systems', description: 'Custom PHP backends, MySQL/PostgreSQL, and API integrations.', link: '#php-database' },
+                    { icon: '🌐', badge: 'Core 04', title: 'Domain & Hosting Management', description: 'DNS, SPF/DKIM/DMARC, SSL, and managed cloud hosting.', link: '#infrastructure' }
+                ]
+            },
+            email: {
+                preheading: 'Email Infrastructure',
+                heading: 'Email Marketing & Delivery Solutions',
+                description: 'Enterprise broadcast pipelines, IP warming, and reputation management.',
+                ctaText: 'Get Email Proposal',
+                ctaUrl: 'contact.html#proposal-form',
+                cards: []
+            },
+            web: {
+                preheading: 'Web Engineering',
+                heading: 'Website Design & Development',
+                description: 'Fast, responsive, conversion-engineered websites tailored to your brand.',
+                ctaText: 'Start Web Project',
+                ctaUrl: 'contact.html#proposal-form',
+                cards: []
+            },
+            php: {
+                preheading: 'Backend & Data',
+                heading: 'PHP & Database Solutions',
+                description: 'Scalable server-side architecture, database optimization, and webhooks.',
+                ctaText: 'Discuss Architecture',
+                ctaUrl: 'contact.html#proposal-form',
+                cards: []
+            },
+            domain: {
+                preheading: 'DNS & Cloud',
+                heading: 'Domain & Hosting Management',
+                description: 'Authoritative DNS, DMARC/BIMI, and high-availability hosting.',
+                ctaText: 'Configure Infrastructure',
+                ctaUrl: 'contact.html#proposal-form',
+                cards: []
+            },
+            customSections: [],
+            faq: {
+                preheading: 'Got Questions?',
+                heading: 'Frequently Asked Questions',
+                items: [
+                    { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3–5 business days including DNS, DKIM, and IP warming setup.' }
+                ]
+            }
+        };
+
+        let scState = JSON.parse(JSON.stringify(DEFAULT_SERVICE_CONTENT));
+
+        function toggleServiceSubMenu() {
+            const menu = document.getElementById('serviceSubMenu');
+            const icon = document.getElementById('serviceSubMenuIcon');
+            if (!menu) return;
+            const isOpen = menu.style.display === 'flex';
+            menu.style.display = isOpen ? 'none' : 'flex';
+            if (icon) icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+            renderServiceNavLinks();
+        }
+
+        function navigateServiceContent(blockId) {
+            if (currentSection !== 'service-content') {
+                switchSection('service-content');
+                setTimeout(() => scrollToHomeBlock(blockId), 140);
+            } else {
+                scrollToHomeBlock(blockId);
+            }
+        }
+
+        function getServiceSectionList() {
+            const list = [
+                { id: 'sc-block-core', label: 'Our Core Services' },
+                { id: 'sc-block-email', label: 'Email Marketing' },
+                { id: 'sc-block-web', label: 'Web Development' },
+                { id: 'sc-block-php', label: 'PHP & Database' },
+                { id: 'sc-block-domain', label: 'Domain & Hosting' }
+            ];
+            (scState.customSections || []).forEach((cs, i) => {
+                list.push({ id: `sc-block-custom-${i}`, label: cs.heading || `Custom Section ${i + 1}` });
+            });
+            list.push({ id: 'sc-block-faq', label: 'FAQ' });
+            return list;
+        }
+
+        function renderServiceNavLinks() {
+            const list = getServiceSectionList();
+            const subMenu = document.getElementById('serviceSubMenu');
+            if (subMenu) {
+                subMenu.innerHTML = list.map(item => `
+                    <button type="button" class="nav-item" onclick="navigateServiceContent('${item.id}')" style="font-size:12.5px; padding:7px 12px;">
+                        <span class="material-symbols-outlined" style="font-size:15px;">arrow_right</span>
+                        <span>${escapeHtml(item.label)}</span>
+                    </button>
+                `).join('');
+            }
+            const blueBar = document.getElementById('sc-bluebar-links');
+            if (blueBar) {
+                blueBar.innerHTML = list.map((item, idx) => `
+                    <button type="button" onclick="scrollToHomeBlock('${item.id}')" style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:9px; background:${idx === 0 ? '#ffffff' : 'rgba(255,255,255,0.16)'}; color:${idx === 0 ? '#1e3a8a' : '#ffffff'}; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
+                        ${escapeHtml(item.label)}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function collectServiceContentFromDOM() {
+            const keys = ['core', 'email', 'web', 'php', 'domain'];
+            keys.forEach(k => {
+                const block = document.getElementById(`sc-block-${k}`);
+                if (!block) return;
+                const cards = Array.from(block.querySelectorAll('.sc-card-item')).map(c => ({
+                    icon: c.querySelector('.sc-card-icon').value,
+                    badge: c.querySelector('.sc-card-badge').value,
+                    title: c.querySelector('.sc-card-title').value,
+                    description: c.querySelector('.sc-card-desc').value,
+                    link: c.querySelector('.sc-card-link').value
+                }));
+                scState[k] = {
+                    preheading: block.querySelector('.sc-sec-pre').value,
+                    heading: block.querySelector('.sc-sec-head').value,
+                    description: block.querySelector('.sc-sec-desc').value,
+                    ctaText: block.querySelector('.sc-sec-ctatext').value,
+                    ctaUrl: block.querySelector('.sc-sec-ctaurl').value,
+                    cards
+                };
+            });
+
+            scState.customSections = (scState.customSections || []).map((_, i) => {
+                const block = document.getElementById(`sc-block-custom-${i}`);
+                if (!block) return scState.customSections[i];
+                const cards = Array.from(block.querySelectorAll('.sc-card-item')).map(c => ({
+                    icon: c.querySelector('.sc-card-icon').value,
+                    badge: c.querySelector('.sc-card-badge').value,
+                    title: c.querySelector('.sc-card-title').value,
+                    description: c.querySelector('.sc-card-desc').value,
+                    link: c.querySelector('.sc-card-link').value
+                }));
+                return {
+                    background: block.querySelector('.sc-sec-bg').value,
+                    preheading: block.querySelector('.sc-sec-pre').value,
+                    heading: block.querySelector('.sc-sec-head').value,
+                    description: block.querySelector('.sc-sec-desc').value,
+                    ctaText: block.querySelector('.sc-sec-ctatext').value,
+                    ctaUrl: block.querySelector('.sc-sec-ctaurl').value,
+                    cards
+                };
+            });
+
+            const faqBlock = document.getElementById('sc-block-faq');
+            if (faqBlock) {
+                scState.faq = {
+                    preheading: faqBlock.querySelector('.sc-faq-pre').value,
+                    heading: faqBlock.querySelector('.sc-faq-head').value,
+                    items: Array.from(faqBlock.querySelectorAll('.sc-faq-item')).map(f => ({
+                        q: f.querySelector('.sc-faq-q').value,
+                        a: f.querySelector('.sc-faq-a').value
+                    }))
+                };
+            }
+        }
+
+        function renderServiceEditor() {
+            const container = document.getElementById('sc-sections-container');
+            if (!container) return;
+
+            const renderCardsEditor = (secKey, cards, isCustom = false, customIdx = -1) => `
+                <div style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                        <span style="font-size:12px; font-weight:700; color:#475569;">Section Cards (${cards.length} — &gt;4 cards center-align automatically)</span>
+                        <button type="button" class="btn btn-secondary" onclick="addServiceCard('${secKey}', ${isCustom}, ${customIdx})" style="padding:5px 11px; font-size:11.5px;">+ Add Card</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
+                        ${cards.map((c, idx) => `
+                            <div class="sc-card-item" style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                    <span style="font-size:11px; font-weight:700; color:#2563eb;">Card ${idx + 1}</span>
+                                    <button type="button" onclick="removeServiceCard('${secKey}', ${idx}, ${isCustom}, ${customIdx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
+                                </div>
+                                <input class="admin-input sc-card-icon" type="text" value="${escapeHtml(c.icon || '⚡')}" placeholder="Emoji or <svg>..." style="margin-bottom:6px;" />
+                                <input class="admin-input sc-card-badge" type="text" value="${escapeHtml(c.badge || '')}" placeholder="Badge" style="margin-bottom:6px;" />
+                                <input class="admin-input sc-card-title" type="text" value="${escapeHtml(c.title || '')}" placeholder="Card Title" style="margin-bottom:6px;" />
+                                <textarea class="admin-textarea sc-card-desc" style="min-height:54px; margin-bottom:6px;" placeholder="Description">${escapeHtml(c.description || '')}</textarea>
+                                <input class="admin-input sc-card-link" type="text" value="${escapeHtml(c.link || '')}" placeholder="Link URL (optional)" />
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+
+            const stdSections = [
+                { key: 'core', title: '1. Our Core Services' },
+                { key: 'email', title: '2. Email Marketing' },
+                { key: 'web', title: '3. Website Design & Development' },
+                { key: 'php', title: '4. PHP & Database' },
+                { key: 'domain', title: '5. Domain & Hosting' }
+            ];
+
+            let html = stdSections.map(s => {
+                const sec = scState[s.key] || {};
+                return `
+                    <div class="card" id="sc-block-${s.key}" style="scroll-margin-top:88px;">
+                        <div class="card-header"><h3 class="card-title">${s.title}</h3></div>
+                        <div class="card-body">
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                                <div class="admin-input-group"><label class="admin-label">Pre-Heading</label><input class="admin-input sc-sec-pre" type="text" value="${escapeHtml(sec.preheading || '')}" /></div>
+                                <div class="admin-input-group"><label class="admin-label">Heading</label><input class="admin-input sc-sec-head" type="text" value="${escapeHtml(sec.heading || '')}" /></div>
+                            </div>
+                            <div class="admin-input-group"><label class="admin-label">Content / Description</label><textarea class="admin-textarea sc-sec-desc" style="min-height:60px;">${escapeHtml(sec.description || '')}</textarea></div>
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                                <div class="admin-input-group"><label class="admin-label">CTA Button Label (Optional)</label><input class="admin-input sc-sec-ctatext" type="text" value="${escapeHtml(sec.ctaText || '')}" /></div>
+                                <div class="admin-input-group"><label class="admin-label">CTA Button URL</label><input class="admin-input sc-sec-ctaurl" type="text" value="${escapeHtml(sec.ctaUrl || '')}" /></div>
+                            </div>
+                            ${renderCardsEditor(s.key, sec.cards || [], false, -1)}
+                        </div>
+                    </div>`;
+            }).join('');
+
+            html += (scState.customSections || []).map((cs, i) => `
+                <div class="card" id="sc-block-custom-${i}" style="scroll-margin-top:88px; border:1px solid #bfdbfe;">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 class="card-title">Custom Section ${i + 1}</h3>
+                        <button type="button" onclick="removeCustomServiceSection(${i})" class="btn btn-secondary" style="padding:5px 12px; font-size:12px; color:#dc2626; border-color:#fecaca; background:#fef2f2;">Remove Section</button>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+                            <div class="admin-input-group">
+                                <label class="admin-label">Section Background</label>
+                                <select class="admin-input sc-sec-bg">
+                                    <option value="with" ${cs.background === 'with' ? 'selected' : ''}>With Background</option>
+                                    <option value="none" ${cs.background !== 'with' ? 'selected' : ''}>No Background</option>
+                                </select>
+                            </div>
+                            <div class="admin-input-group"><label class="admin-label">Pre-Heading</label><input class="admin-input sc-sec-pre" type="text" value="${escapeHtml(cs.preheading || '')}" /></div>
+                            <div class="admin-input-group"><label class="admin-label">Heading</label><input class="admin-input sc-sec-head" type="text" value="${escapeHtml(cs.heading || '')}" oninput="renderServiceNavLinks()" /></div>
+                        </div>
+                        <div class="admin-input-group"><label class="admin-label">Content / Description</label><textarea class="admin-textarea sc-sec-desc" style="min-height:60px;">${escapeHtml(cs.description || '')}</textarea></div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+                            <div class="admin-input-group"><label class="admin-label">CTA Button Label</label><input class="admin-input sc-sec-ctatext" type="text" value="${escapeHtml(cs.ctaText || '')}" /></div>
+                            <div class="admin-input-group"><label class="admin-label">CTA Button URL</label><input class="admin-input sc-sec-ctaurl" type="text" value="${escapeHtml(cs.ctaUrl || '')}" /></div>
+                        </div>
+                        ${renderCardsEditor('custom', cs.cards || [], true, i)}
+                    </div>
+                </div>`).join('');
+
+            const faq = scState.faq || { preheading: 'Got Questions?', heading: 'Frequently Asked Questions', items: [] };
+            html += `
+                <div class="card" id="sc-block-faq" style="scroll-margin-top:88px;">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 class="card-title">Frequently Asked Questions (FAQ)</h3>
+                        <button type="button" class="btn btn-secondary" onclick="addServiceFaqItem()" style="padding:5px 12px; font-size:12px;">+ Add FAQ</button>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+                            <div class="admin-input-group"><label class="admin-label">Pre-Heading</label><input class="admin-input sc-faq-pre" type="text" value="${escapeHtml(faq.preheading || '')}" /></div>
+                            <div class="admin-input-group"><label class="admin-label">Heading</label><input class="admin-input sc-faq-head" type="text" value="${escapeHtml(faq.heading || '')}" /></div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                            ${(faq.items || []).map((f, idx) => `
+                                <div class="sc-faq-item" style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                        <span style="font-size:11px; font-weight:700; color:#2563eb;">FAQ ${idx + 1}</span>
+                                        <button type="button" onclick="removeServiceFaqItem(${idx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
+                                    </div>
+                                    <input class="admin-input sc-faq-q" type="text" value="${escapeHtml(f.q || '')}" placeholder="Question" style="margin-bottom:6px;" />
+                                    <textarea class="admin-textarea sc-faq-a" style="min-height:54px;" placeholder="Answer">${escapeHtml(f.a || '')}</textarea>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>`;
+
+            container.innerHTML = html;
+            renderServiceNavLinks();
+        }
+
+        function addCustomServiceSection() {
+            collectServiceContentFromDOM();
+            scState.customSections = scState.customSections || [];
+            scState.customSections.push({
+                background: 'with',
+                preheading: 'Custom Section',
+                heading: `New Service Section ${scState.customSections.length + 1}`,
+                description: '',
+                ctaText: 'Get Proposal',
+                ctaUrl: 'contact.html#proposal-form',
+                cards: [{ icon: '⚡', badge: 'Feature 01', title: 'New Capability', description: '', link: '' }]
+            });
+            renderServiceEditor();
+            setTimeout(() => scrollToHomeBlock(`sc-block-custom-${scState.customSections.length - 1}`), 80);
+        }
+
+        function removeCustomServiceSection(idx) {
+            collectServiceContentFromDOM();
+            scState.customSections.splice(idx, 1);
+            renderServiceEditor();
+        }
+
+        function addServiceCard(secKey, isCustom, customIdx) {
+            collectServiceContentFromDOM();
+            const target = isCustom ? scState.customSections[customIdx] : scState[secKey];
+            if (!target) return;
+            target.cards = target.cards || [];
+            target.cards.push({ icon: '⚡', badge: `Item 0${target.cards.length + 1}`, title: '', description: '', link: '' });
+            renderServiceEditor();
+        }
+
+        function removeServiceCard(secKey, idx, isCustom, customIdx) {
+            collectServiceContentFromDOM();
+            const target = isCustom ? scState.customSections[customIdx] : scState[secKey];
+            if (!target || !target.cards) return;
+            target.cards.splice(idx, 1);
+            renderServiceEditor();
+        }
+
+        function addServiceFaqItem() {
+            collectServiceContentFromDOM();
+            scState.faq.items = scState.faq.items || [];
+            scState.faq.items.push({ q: '', a: '' });
+            renderServiceEditor();
+        }
+
+        function removeServiceFaqItem(idx) {
+            collectServiceContentFromDOM();
+            scState.faq.items.splice(idx, 1);
+            renderServiceEditor();
+        }
+
+        async function loadServiceContentSection() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                rawSettings = data.settings || {};
+                scState = rawSettings.serviceContent
+                    ? JSON.parse(JSON.stringify(rawSettings.serviceContent))
+                    : JSON.parse(JSON.stringify(DEFAULT_SERVICE_CONTENT));
+                renderServiceEditor();
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load Service Content', 'error');
+            }
+        }
+
+        async function saveServiceContentSection(btn) {
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = 'Saving...'; }
+            try {
+                collectServiceContentFromDOM();
+                const updated = { ...rawSettings, serviceContent: scState };
+                const res = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updated)
+                });
+                if (res.ok) {
+                    rawSettings = updated;
+                    showToast('Service Content saved successfully');
+                } else {
+                    showToast('Failed to save Service Content', 'error');
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            }
+        }
+
+        // Home Content Editor
         let hcPillarsState = [];
 
         function toggleHomeSubMenu(e) {

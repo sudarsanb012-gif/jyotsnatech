@@ -45,7 +45,7 @@ function getCachedSiteConfig(callback) {
         } catch (_) {}
     }
 
-    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent')", (err, rows) => {
+    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent', 'serviceContent')", (err, rows) => {
         try {
             const merged = {
                 general: { ...(fileSettings.general || {}) },
@@ -56,7 +56,8 @@ function getCachedSiteConfig(callback) {
                     contact: true,
                     ...(fileSettings.pageVisibility || {})
                 },
-                homeContent: { ...(fileSettings.homeContent || {}) }
+                homeContent: { ...(fileSettings.homeContent || {}) },
+                serviceContent: fileSettings.serviceContent || null
             };
 
             if (!err && Array.isArray(rows)) {
@@ -70,6 +71,8 @@ function getCachedSiteConfig(callback) {
                             merged.pageVisibility = { ...merged.pageVisibility, ...parsed };
                         } else if (row.key === 'homeContent') {
                             merged.homeContent = { ...merged.homeContent, ...parsed };
+                        } else if (row.key === 'serviceContent') {
+                            merged.serviceContent = parsed;
                         }
                     } catch (_) {}
                 });
@@ -280,6 +283,98 @@ function applySiteConfigToHtml(html, pageName, config) {
                 const reelBodyHtml = `<div class="bg-slate-950 flex items-center justify-center"><video src="${safeVideoUrl}" controls playsinline class="w-full max-h-[75vh] object-contain"></video></div>`;
                 html = html.replace(/<!-- HOME_REEL_BODY_START -->[\s\S]*?<!-- HOME_REEL_BODY_END -->/, `<!-- HOME_REEL_BODY_START -->\n${reelBodyHtml}\n<!-- HOME_REEL_BODY_END -->`);
             }
+        }
+    }
+
+    // 4. Render Dynamic Service Content (services.html)
+    if (pageName === 'services.html' && config && config.serviceContent) {
+        const sc = config.serviceContent;
+        const renderSvcCards = (items) => {
+            const list = Array.isArray(items) ? items.filter(c => c && c.title) : [];
+            if (!list.length) return '';
+            const cardThemes = [
+                { bg: 'bg-[#F8FAFC]', border: 'border-blue-500/30 hover:border-blue-600', iconBg: 'bg-blue-100 text-blue-600', badge: 'text-blue-600 bg-blue-50 border-blue-200', link: 'text-blue-600' },
+                { bg: 'bg-[#FFFDF7]', border: 'border-amber-400/40 hover:border-amber-500', iconBg: 'bg-amber-100 text-amber-700', badge: 'text-amber-700 bg-amber-50 border-amber-200', link: 'text-amber-600' },
+                { bg: 'bg-[#F8FBFF]', border: 'border-sky-400/40 hover:border-sky-500', iconBg: 'bg-sky-100 text-sky-700', badge: 'text-sky-700 bg-sky-50 border-sky-200', link: 'text-sky-600' },
+                { bg: 'bg-[#F8FCFA]', border: 'border-emerald-400/40 hover:border-emerald-500', iconBg: 'bg-emerald-100 text-emerald-700', badge: 'text-emerald-700 bg-emerald-50 border-emerald-200', link: 'text-emerald-600' }
+            ];
+            const cardsHtml = list.map((c, idx) => {
+                const t = cardThemes[idx % cardThemes.length];
+                const rawIcon = String(c.icon || '⚡').trim();
+                const iconHtml = /^<svg[\s>]/i.test(rawIcon) ? rawIcon : escapeHtmlAttr(rawIcon);
+                const linkHref = (c.link || '').trim();
+                const footer = linkHref
+                    ? `<a href="${escapeHtmlAttr(linkHref)}" class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-bold ${t.link} hover:opacity-80 transition"><span>Explore</span><span>→</span></a>`
+                    : '';
+                return `<div class="w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)] holo-card card-3d ${t.bg} rounded-3xl p-7 border-2 ${t.border} shadow-sm flex flex-col justify-between hover-lift">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl ${t.iconBg} flex items-center justify-center text-xl font-bold mb-4 overflow-hidden">${iconHtml}</div>
+                        ${c.badge ? `<span class="text-[10px] font-bold uppercase tracking-wider ${t.badge} px-2.5 py-1 rounded-full border">${escapeHtmlAttr(c.badge)}</span>` : ''}
+                        <h3 class="text-lg font-bold text-slate-900 mt-3 mb-2">${escapeHtmlAttr(c.title)}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtmlAttr(c.description || '')}</p>
+                    </div>
+                    ${footer}
+                </div>`;
+            }).join('');
+            return `<div class="flex flex-wrap justify-center gap-6">${cardsHtml}</div>`;
+        };
+
+        const renderSvcSection = (sec, id, surfaceClass) => {
+            if (!sec || (!sec.heading && (!sec.cards || !sec.cards.length))) return '';
+            const ctaHtml = sec.ctaText
+                ? `<div class="mt-10 text-center"><a href="${escapeHtmlAttr(sec.ctaUrl || 'contact.html#proposal-form')}" class="holo-btn-primary inline-flex items-center gap-2 px-8 py-3.5 text-xs font-black uppercase tracking-wider rounded-xl">${escapeHtmlAttr(sec.ctaText)} <span>→</span></a></div>`
+                : '';
+            return `<section id="${escapeHtmlAttr(id)}" class="relative z-10 py-16 sm:py-24 ${surfaceClass}">
+                <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
+                    <div class="text-center max-w-3xl mx-auto mb-12">
+                        ${sec.preheading ? `<div class="site-preheading mb-2"><span class="site-preheading-dot"></span><span class="site-preheading-text">${escapeHtmlAttr(sec.preheading)}</span></div>` : ''}
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtmlAttr(sec.heading || '')}</h2>
+                        ${sec.description ? `<p class="text-sm sm:text-base text-slate-500 mt-3 leading-relaxed">${escapeHtmlAttr(sec.description)}</p>` : ''}
+                    </div>
+                    ${renderSvcCards(sec.cards)}
+                    ${ctaHtml}
+                </div>
+            </section>`;
+        };
+
+        if (sc.core && sc.core.heading) {
+            html = html.replace(/<!-- SVC_CORE_START -->[\s\S]*?<!-- SVC_CORE_END -->/, `<!-- SVC_CORE_START -->\n${renderSvcSection(sc.core, 'core-services', 'section-framed section-surface-glass')}\n<!-- SVC_CORE_END -->`);
+        }
+        if (sc.email && sc.email.heading) {
+            html = html.replace(/<!-- SVC_EMAIL_START -->[\s\S]*?<!-- SVC_EMAIL_END -->/, `<!-- SVC_EMAIL_START -->\n${renderSvcSection(sc.email, 'email-solutions', 'bg-transparent')}\n<!-- SVC_EMAIL_END -->`);
+        }
+        if (sc.web && sc.web.heading) {
+            html = html.replace(/<!-- SVC_WEB_START -->[\s\S]*?<!-- SVC_WEB_END -->/, `<!-- SVC_WEB_START -->\n${renderSvcSection(sc.web, 'web-development', 'section-framed section-surface-lavender')}\n<!-- SVC_WEB_END -->`);
+        }
+        if (sc.php && sc.php.heading) {
+            html = html.replace(/<!-- SVC_PHP_START -->[\s\S]*?<!-- SVC_PHP_END -->/, `<!-- SVC_PHP_START -->\n${renderSvcSection(sc.php, 'php-database', 'bg-transparent')}\n<!-- SVC_PHP_END -->`);
+        }
+        if (sc.domain && sc.domain.heading) {
+            html = html.replace(/<!-- SVC_DOMAIN_START -->[\s\S]*?<!-- SVC_DOMAIN_END -->/, `<!-- SVC_DOMAIN_START -->\n${renderSvcSection(sc.domain, 'infrastructure', 'section-framed section-surface-slate-mesh')}\n<!-- SVC_DOMAIN_END -->`);
+        }
+        if (Array.isArray(sc.customSections) && sc.customSections.length > 0) {
+            const customHtml = sc.customSections.map((cs, i) => {
+                const bgClass = cs.background === 'with' ? 'section-framed section-surface-glass' : 'bg-transparent';
+                return renderSvcSection(cs, `custom-service-${i + 1}`, bgClass);
+            }).join('\n');
+            html = html.replace(/<!-- SVC_CUSTOM_START -->[\s\S]*?<!-- SVC_CUSTOM_END -->/, `<!-- SVC_CUSTOM_START -->\n${customHtml}\n<!-- SVC_CUSTOM_END -->`);
+        }
+        if (sc.faq && Array.isArray(sc.faq.items) && sc.faq.items.length > 0) {
+            const faqCards = sc.faq.items.map(f => `
+                <div class="holo-card bg-white/95 rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+                    <h3 class="text-base font-bold text-slate-900 mb-2">${escapeHtmlAttr(f.q || '')}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtmlAttr(f.a || '')}</p>
+                </div>`).join('');
+            const faqHtml = `<section id="faq" class="relative z-10 py-16 sm:py-24 bg-transparent">
+                <div class="max-w-4xl mx-auto px-4 sm:px-8 relative z-10">
+                    <div class="text-center mb-12">
+                        ${sc.faq.preheading ? `<div class="site-preheading mb-2"><span class="site-preheading-dot"></span><span class="site-preheading-text">${escapeHtmlAttr(sc.faq.preheading)}</span></div>` : ''}
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtmlAttr(sc.faq.heading || 'Frequently Asked Questions')}</h2>
+                    </div>
+                    <div class="space-y-4">${faqCards}</div>
+                </div>
+            </section>`;
+            html = html.replace(/<!-- SVC_FAQ_START -->[\s\S]*?<!-- SVC_FAQ_END -->/, `<!-- SVC_FAQ_START -->\n${faqHtml}\n<!-- SVC_FAQ_END -->`);
         }
     }
 
