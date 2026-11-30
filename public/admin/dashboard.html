@@ -2279,16 +2279,16 @@
         // Service Content Editor
         const DEFAULT_SERVICE_CONTENT = {
             core: {
-                preheading: 'What We Deliver',
+                preheading: 'What We Offer',
                 heading: 'Our Core Services',
-                description: 'End-to-end digital marketing, web engineering, and infrastructure solutions.',
+                description: 'Four specialized pillars engineered to power high-volume email delivery, conversion-focused web platforms, custom PHP/database systems, and reliable domain infrastructure.',
                 ctaText: '',
                 ctaUrl: '',
                 cards: [
-                    { icon: '📧', badge: 'Core 01', title: 'Email Marketing & Delivery', description: 'High-volume campaigns, dedicated SMTP/MTA, and inbox placement.', link: '#email-solutions' },
-                    { icon: '🎨', badge: 'Core 02', title: 'Website Design & Development', description: 'Conversion-focused responsive websites and landing pages.', link: '#web-development' },
-                    { icon: '💾', badge: 'Core 03', title: 'PHP & Database Systems', description: 'Custom PHP backends, MySQL/PostgreSQL, and API integrations.', link: '#php-database' },
-                    { icon: '🌐', badge: 'Core 04', title: 'Domain & Hosting Management', description: 'DNS, SPF/DKIM/DMARC, SSL, and managed cloud hosting.', link: '#infrastructure' }
+                    { icon: '📧', badge: 'Service 01', title: 'Email Marketing & Delivery', description: 'High-volume campaign pipelines, dedicated SMTP/MTA clusters, automated drip sequences, and inbox placement engineering.', link: '#email-solutions' },
+                    { icon: '🎨', badge: 'Service 02', title: 'Website Design & Development', description: 'Responsive brand portals, high-converting landing pages, and fast mobile-first user experiences.', link: '#web-development' },
+                    { icon: '💾', badge: 'Service 03', title: 'PHP & Database Systems', description: 'Custom PHP backend engineering, MySQL/PostgreSQL optimization, mail spooling queues, and API webhooks.', link: '#php-database' },
+                    { icon: '🌐', badge: 'Service 04', title: 'Domain & Hosting Management', description: 'Authoritative DNS, SPF/DKIM/DMARC alignment, SSL certificates, and managed cloud hosting.', link: '#infrastructure' }
                 ]
             },
             email: {
@@ -2297,7 +2297,12 @@
                 description: 'Enterprise broadcast pipelines, IP warming, and reputation management.',
                 ctaText: 'Get Email Proposal',
                 ctaUrl: 'contact.html#proposal-form',
-                cards: []
+                cards: [
+                    { icon: '🚀', badge: 'Delivery 01', title: 'Dedicated SMTP & Private MTA', description: 'Isolated bare-metal mail servers with dedicated IPs for maximum inbox placement.', link: 'contact.html#proposal-form' },
+                    { icon: '🛡️', badge: 'Delivery 02', title: 'DMARC, SPF & DKIM Alignment', description: 'Full RFC-compliant authentication and BIMI brand logo certification.', link: 'contact.html#proposal-form' },
+                    { icon: '📈', badge: 'Delivery 03', title: 'Automated IP Warming', description: 'Gradual volume ramping and ISP feedback loop monitoring to build sender trust.', link: 'contact.html#proposal-form' },
+                    { icon: '⚡', badge: 'Delivery 04', title: 'Drip & Lifecycle Automation', description: 'Segmented behavioural campaigns and transactional OTP/notification pipelines.', link: 'contact.html#proposal-form' }
+                ]
             },
             web: {
                 preheading: 'Web Engineering',
@@ -2305,7 +2310,12 @@
                 description: 'Fast, responsive, conversion-engineered websites tailored to your brand.',
                 ctaText: 'Start Web Project',
                 ctaUrl: 'contact.html#proposal-form',
-                cards: []
+                cards: [
+                    { icon: '💻', badge: 'Web 01', title: 'Custom Brand Websites', description: 'Modern, responsive corporate websites built for speed, SEO, and visual clarity.', link: 'contact.html#proposal-form' },
+                    { icon: '🎯', badge: 'Web 02', title: 'High-Converting Landing Pages', description: 'Campaign-specific landing pages with A/B-ready lead capture forms.', link: 'contact.html#proposal-form' },
+                    { icon: '📱', badge: 'Web 03', title: 'Mobile-First UI/UX', description: 'Clean interfaces tested across mobile, tablet, and desktop viewports.', link: 'contact.html#proposal-form' },
+                    { icon: '⚙️', badge: 'Web 04', title: 'CMS & Admin Portals', description: 'Easy-to-manage content dashboards so your team can update pages anytime.', link: 'contact.html#proposal-form' }
+                ]
             },
             php: {
                 preheading: 'Backend & Data',
@@ -2313,7 +2323,12 @@
                 description: 'Scalable server-side architecture, database optimization, and webhooks.',
                 ctaText: 'Discuss Architecture',
                 ctaUrl: 'contact.html#proposal-form',
-                cards: []
+                cards: [
+                    { icon: '🐘', badge: 'Backend 01', title: 'Custom PHP Applications', description: 'Secure, modular PHP backends tailored to your business workflows.', link: 'contact.html#proposal-form' },
+                    { icon: '🗄️', badge: 'Backend 02', title: 'MySQL & PostgreSQL Tuning', description: 'Schema design, query indexing, and high-throughput data pipelines.', link: 'contact.html#proposal-form' },
+                    { icon: '🔗', badge: 'Backend 03', title: 'REST APIs & Webhooks', description: 'Reliable integrations connecting your CRM, billing, and email systems.', link: 'contact.html#proposal-form' },
+                    { icon: '🔒', badge: 'Backend 04', title: 'Security & Automated Backups', description: 'Role-based access, input validation, and scheduled database backups.', link: 'contact.html#proposal-form' }
+                ]
             },
             domain: {
                 preheading: 'DNS & Cloud',
@@ -2321,14 +2336,20 @@
                 description: 'Authoritative DNS, DMARC/BIMI, and high-availability hosting.',
                 ctaText: 'Configure Infrastructure',
                 ctaUrl: 'contact.html#proposal-form',
-                cards: []
+                cards: [
+                    { icon: '🌐', badge: 'Infra 01', title: 'Domain & DNS Management', description: 'Zero-downtime DNS routing, MX records, and subdomain isolation.', link: 'contact.html#proposal-form' },
+                    { icon: '☁️', badge: 'Infra 02', title: 'Managed Cloud Hosting', description: 'High-availability VPS and bare-metal nodes with 99.9% uptime.', link: 'contact.html#proposal-form' },
+                    { icon: '🔐', badge: 'Infra 03', title: 'SSL & Edge Security', description: 'Automated TLS certificates, firewall rules, and DDoS mitigation.', link: 'contact.html#proposal-form' },
+                    { icon: '📊', badge: 'Infra 04', title: '24/7 Monitoring & Support', description: 'Proactive uptime alerts, log telemetry, and rapid incident response.', link: 'contact.html#proposal-form' }
+                ]
             },
             customSections: [],
             faq: {
                 preheading: 'Got Questions?',
                 heading: 'Frequently Asked Questions',
                 items: [
-                    { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3–5 business days including DNS, DKIM, and IP warming setup.' }
+                    { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3–5 business days including DNS, DKIM, and IP warming setup.' },
+                    { q: 'Do you support custom website and PHP/database development?', a: 'Yes, we build end-to-end websites, admin dashboards, and custom PHP/SQL backends.' }
                 ]
             }
         };
