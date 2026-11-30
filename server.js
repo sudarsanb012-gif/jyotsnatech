@@ -205,22 +205,16 @@ function applySiteConfigToHtml(html, pageName, config) {
                 { text: 'text-indigo-600', hover: 'hover:border-indigo-400 hover:bg-indigo-50/20' },
                 { text: 'text-purple-600', hover: 'hover:border-purple-400 hover:bg-purple-50/20' }
             ];
-            const renderCard = (item, idx, extraClass) => {
+            const renderCard = (item, idx) => {
                 const c = palette[idx % palette.length];
-                return `<div class="holo-card card-3d p-5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-center gap-1 ${c.hover} transition-all text-center ${extraClass}">
+                return `<div class="w-[calc(50%-0.4375rem)] sm:w-[calc(33.333%-0.6rem)] lg:w-[calc(16.666%-0.73rem)] holo-card card-3d p-5 rounded-2xl bg-slate-50/70 border border-slate-100 flex flex-col items-center justify-center gap-1 ${c.hover} transition-all text-center">
                     <span class="font-extrabold text-lg tracking-wider ${c.text}">${escapeHtmlAttr(item.name)}</span>
                     <span class="text-[10px] text-slate-400 font-bold uppercase">${escapeHtmlAttr(item.subtitle || '')}</span>
                 </div>`;
             };
 
-            let partnersHtml = '';
-            if (partnerItems.length > 6) {
-                const cards = partnerItems.map((item, i) => renderCard(item, i, 'brand-marquee-item')).join('');
-                partnersHtml = `<div class="brand-marquee-container"><div class="brand-marquee-track">${cards}${cards}</div></div>`;
-            } else {
-                const cards = partnerItems.map((item, i) => renderCard(item, i, '')).join('');
-                partnersHtml = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">${cards}</div>`;
-            }
+            const cards = partnerItems.map((item, i) => renderCard(item, i)).join('');
+            const partnersHtml = `<div class="flex flex-wrap justify-center gap-3.5">${cards}</div>`;
             html = html.replace(/<!-- HOME_PARTNERS_START -->[\s\S]*?<!-- HOME_PARTNERS_END -->/, `<!-- HOME_PARTNERS_START -->\n${partnersHtml}\n<!-- HOME_PARTNERS_END -->`);
         }
 

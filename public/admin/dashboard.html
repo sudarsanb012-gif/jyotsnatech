@@ -2279,8 +2279,8 @@
             if (!grid) return;
             if (note) {
                 note.textContent = hcPartnersState.length > 6
-                    ? `${hcPartnersState.length} brand slots active — Auto-scrolling Right → Left enabled on Home page.`
-                    : `${hcPartnersState.length} brand slots active (up to 6 show in static grid; >6 triggers auto-scroll Right → Left).`;
+                    ? `${hcPartnersState.length} brand slots active — Extra brands wrap centered on the row below.`
+                    : `${hcPartnersState.length} brand slots active (up to 6 per row; extra brands center-align below).`;
                 note.style.color = hcPartnersState.length > 6 ? '#2563eb' : '#64748B';
             }
             grid.innerHTML = hcPartnersState.map((item, idx) => `
