@@ -660,12 +660,6 @@
                     </div>
                 </div>
 
-                <!-- Blue Bar Quick-Jump Strip (Updates automatically when custom sections are added) -->
-                <div style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%); color: #ffffff; border-radius: 16px; padding: 14px 18px; margin-bottom: 22px; box-shadow: 0 12px 28px -10px rgba(37, 99, 235, 0.4);">
-                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#dbeafe; margin-bottom:10px;">Service Page Sections — Quick Jump</div>
-                    <div id="sc-bluebar-links" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
-                </div>
-
                 <!-- Stacked Service Sections -->
                 <div id="sc-sections-container" style="display:flex; flex-direction:column; gap:20px;"></div>
             </section>
@@ -2298,10 +2292,15 @@
                 ctaText: 'Get Email Proposal',
                 ctaUrl: 'contact.html#proposal-form',
                 cards: [
-                    { icon: '🚀', badge: 'Delivery 01', title: 'Dedicated SMTP & Private MTA', description: 'Isolated bare-metal mail servers with dedicated IPs for maximum inbox placement.', link: 'contact.html#proposal-form' },
-                    { icon: '🛡️', badge: 'Delivery 02', title: 'DMARC, SPF & DKIM Alignment', description: 'Full RFC-compliant authentication and BIMI brand logo certification.', link: 'contact.html#proposal-form' },
-                    { icon: '📈', badge: 'Delivery 03', title: 'Automated IP Warming', description: 'Gradual volume ramping and ISP feedback loop monitoring to build sender trust.', link: 'contact.html#proposal-form' },
-                    { icon: '⚡', badge: 'Delivery 04', title: 'Drip & Lifecycle Automation', description: 'Segmented behavioural campaigns and transactional OTP/notification pipelines.', link: 'contact.html#proposal-form' }
+                    { icon: '🚀', badge: 'Email 01', title: 'Bulk Email Marketing', description: 'High-volume broadcast campaigns with smart throttling and bounce handling.', link: 'contact.html#proposal-form' },
+                    { icon: '📡', badge: 'Email 02', title: 'SMTP & Email Delivery Services', description: 'Dedicated SMTP relays and private MTA clusters engineered for inbox placement.', link: 'contact.html#proposal-form' },
+                    { icon: '⚙️', badge: 'Email 03', title: 'Email Marketing Automation', description: 'Behavioural drip sequences, onboarding flows, and lifecycle triggers.', link: 'contact.html#proposal-form' },
+                    { icon: '✍️', badge: 'Email 04', title: 'Email Campaign Design & Content', description: 'Responsive HTML email templates built for high click-through rates.', link: 'contact.html#proposal-form' },
+                    { icon: '🗂️', badge: 'Email 05', title: 'Email List Management & Segmentation', description: 'Clean list hygiene, suppression management, and audience segmentation.', link: 'contact.html#proposal-form' },
+                    { icon: '📬', badge: 'Email 06', title: 'Email Deliverability Management', description: 'Proactive spam-trap avoidance, seed testing, and inbox placement audits.', link: 'contact.html#proposal-form' },
+                    { icon: '🛡️', badge: 'Email 07', title: 'SPF, DKIM & DMARC Configuration', description: 'Full RFC-compliant authentication and BIMI brand logo certification.', link: 'contact.html#proposal-form' },
+                    { icon: '🔄', badge: 'Email 08', title: 'Dedicated IP & SMTP IP Rotation', description: 'Automated IP warming and smart rotation across clean IP pools.', link: 'contact.html#proposal-form' },
+                    { icon: '📊', badge: 'Email 09', title: 'Email Analytics & Reporting', description: 'Real-time open, click, bounce, and ISP feedback telemetry.', link: 'contact.html#proposal-form' }
                 ]
             },
             web: {
@@ -2311,10 +2310,9 @@
                 ctaText: 'Start Web Project',
                 ctaUrl: 'contact.html#proposal-form',
                 cards: [
-                    { icon: '💻', badge: 'Web 01', title: 'Custom Brand Websites', description: 'Modern, responsive corporate websites built for speed, SEO, and visual clarity.', link: 'contact.html#proposal-form' },
-                    { icon: '🎯', badge: 'Web 02', title: 'High-Converting Landing Pages', description: 'Campaign-specific landing pages with A/B-ready lead capture forms.', link: 'contact.html#proposal-form' },
-                    { icon: '📱', badge: 'Web 03', title: 'Mobile-First UI/UX', description: 'Clean interfaces tested across mobile, tablet, and desktop viewports.', link: 'contact.html#proposal-form' },
-                    { icon: '⚙️', badge: 'Web 04', title: 'CMS & Admin Portals', description: 'Easy-to-manage content dashboards so your team can update pages anytime.', link: 'contact.html#proposal-form' }
+                    { icon: '💻', badge: 'Web 01', title: 'Custom Business Website Design', description: 'Modern, responsive corporate websites built for speed, SEO, and visual clarity.', link: 'contact.html#proposal-form' },
+                    { icon: '📱', badge: 'Web 02', title: 'Responsive Multi-Device Development', description: 'Clean interfaces tested across mobile, tablet, and desktop viewports.', link: 'contact.html#proposal-form' },
+                    { icon: '⚡', badge: 'Web 03', title: 'SEO-Friendly Structure & Speed', description: 'Semantic markup, fast page loads, and conversion-focused architecture.', link: 'contact.html#proposal-form' }
                 ]
             },
             php: {
@@ -2324,10 +2322,9 @@
                 ctaText: 'Discuss Architecture',
                 ctaUrl: 'contact.html#proposal-form',
                 cards: [
-                    { icon: '🐘', badge: 'Backend 01', title: 'Custom PHP Applications', description: 'Secure, modular PHP backends tailored to your business workflows.', link: 'contact.html#proposal-form' },
-                    { icon: '🗄️', badge: 'Backend 02', title: 'MySQL & PostgreSQL Tuning', description: 'Schema design, query indexing, and high-throughput data pipelines.', link: 'contact.html#proposal-form' },
-                    { icon: '🔗', badge: 'Backend 03', title: 'REST APIs & Webhooks', description: 'Reliable integrations connecting your CRM, billing, and email systems.', link: 'contact.html#proposal-form' },
-                    { icon: '🔒', badge: 'Backend 04', title: 'Security & Automated Backups', description: 'Role-based access, input validation, and scheduled database backups.', link: 'contact.html#proposal-form' }
+                    { icon: '🐘', badge: 'Backend 01', title: 'Custom PHP Development', description: 'Secure, modular PHP backends tailored to your business workflows.', link: 'contact.html#proposal-form' },
+                    { icon: '🗄️', badge: 'Backend 02', title: 'Database Integration & Architecture', description: 'Schema design, query indexing, and high-throughput data pipelines.', link: 'contact.html#proposal-form' },
+                    { icon: '🔗', badge: 'Backend 03', title: 'Backend Systems & Custom Web Apps', description: 'Reliable integrations connecting your CRM, billing, and email systems.', link: 'contact.html#proposal-form' }
                 ]
             },
             domain: {
@@ -2337,10 +2334,9 @@
                 ctaText: 'Configure Infrastructure',
                 ctaUrl: 'contact.html#proposal-form',
                 cards: [
-                    { icon: '🌐', badge: 'Infra 01', title: 'Domain & DNS Management', description: 'Zero-downtime DNS routing, MX records, and subdomain isolation.', link: 'contact.html#proposal-form' },
+                    { icon: '🌐', badge: 'Infra 01', title: 'Domain Registration & DNS Setup', description: 'Zero-downtime DNS routing, MX records, and subdomain isolation.', link: 'contact.html#proposal-form' },
                     { icon: '☁️', badge: 'Infra 02', title: 'Managed Cloud Hosting', description: 'High-availability VPS and bare-metal nodes with 99.9% uptime.', link: 'contact.html#proposal-form' },
-                    { icon: '🔐', badge: 'Infra 03', title: 'SSL & Edge Security', description: 'Automated TLS certificates, firewall rules, and DDoS mitigation.', link: 'contact.html#proposal-form' },
-                    { icon: '📊', badge: 'Infra 04', title: '24/7 Monitoring & Support', description: 'Proactive uptime alerts, log telemetry, and rapid incident response.', link: 'contact.html#proposal-form' }
+                    { icon: '🔐', badge: 'Infra 03', title: 'SSL & Server Security', description: 'Automated TLS certificates, firewall rules, and 24/7 monitoring.', link: 'contact.html#proposal-form' }
                 ]
             },
             customSections: [],
