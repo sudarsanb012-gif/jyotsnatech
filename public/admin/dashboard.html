@@ -78,14 +78,10 @@
                 </button>
             </div>
 
-            <button class="nav-item" data-section="service-content" onclick="toggleServiceSubMenu(event)" style="justify-content:space-between;">
-                <span style="display:inline-flex; align-items:center; gap:12px;">
-                    <span class="material-symbols-outlined">design_services</span>
-                    <span>Service Content</span>
-                </span>
-                <span class="material-symbols-outlined" id="serviceSubMenuIcon" title="Show More / Show Less" style="font-size:18px; transition:transform 0.2s;">expand_more</span>
+            <button class="nav-item" data-section="service-content">
+                <span class="material-symbols-outlined">quiz</span>
+                <span>Service FAQs</span>
             </button>
-            <div id="serviceSubMenu" style="display:none; flex-direction:column; gap:2px; padding-left:28px; margin-bottom:4px;"></div>
 
             <button class="nav-item" data-section="services">
                 <span class="material-symbols-outlined">dns</span>
@@ -641,26 +637,25 @@
                 </div>
             </section>
 
-            <!-- SECTION: SERVICE CONTENT -->
+            <!-- SECTION: SERVICE FAQS -->
             <section class="admin-section" id="sec-service-content">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Service Content</h2>
-                        <p class="section-subtitle">Edit every section of the Services page, add custom sections (with or without background), and manage FAQs.</p>
+                        <h2 class="section-title">Services — Frequently Asked Questions</h2>
+                        <p class="section-subtitle">Add, edit, or remove FAQs displayed on the Services page.</p>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary" onclick="addCustomServiceSection()" style="display:inline-flex; align-items:center; gap:6px;">
+                        <button type="button" class="btn btn-secondary" onclick="addServiceFaqItem()" style="display:inline-flex; align-items:center; gap:6px;">
                             <span class="material-symbols-outlined" style="font-size:18px;">add_circle</span>
-                            Add New Section
+                            Add FAQ
                         </button>
                         <button class="btn btn-primary" onclick="saveServiceContentSection(this)">
                             <span class="material-symbols-outlined">save</span>
-                            Save Service Content
+                            Save FAQs
                         </button>
                     </div>
                 </div>
 
-                <!-- Stacked Service Sections -->
                 <div id="sc-sections-container" style="display:flex; flex-direction:column; gap:20px;"></div>
             </section>
 
