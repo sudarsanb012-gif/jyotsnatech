@@ -290,20 +290,27 @@ function applySiteConfigToHtml(html, pageName, config) {
     if (pageName === 'services.html' && config && config.serviceContent && config.serviceContent.faq) {
         const faq = config.serviceContent.faq;
         if (Array.isArray(faq.items) && faq.items.length > 0) {
-            const faqCards = faq.items.map(f => `
-                <div class="holo-card bg-white/95 rounded-2xl border border-slate-200/80 p-6 shadow-xs">
-                    <h3 class="text-base font-bold text-slate-900 mb-2">${escapeHtmlAttr(f.q || '')}</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtmlAttr(f.a || '')}</p>
-                </div>`).join('');
+            const faqCards = faq.items.map((f, idx) => `
+          <div class="faq-item bg-white/90 border border-slate-200/90 rounded-2xl overflow-hidden">
+            <button type="button" aria-expanded="false" aria-controls="faq-ans-${idx + 1}" class="faq-trigger w-full px-6 py-5 flex items-center justify-between text-left gap-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+              <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtmlAttr(f.q || '')}</span>
+              <div class="faq-icon w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 transition-transform duration-300" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+              </div>
+            </button>
+            <div id="faq-ans-${idx + 1}" class="faq-content px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100 hidden">
+              <p>${escapeHtmlAttr(f.a || '')}</p>
+            </div>
+          </div>`).join('');
             const faqHtml = `<section id="faq" class="relative z-10 py-16 sm:py-24 bg-transparent">
-                <div class="max-w-4xl mx-auto px-4 sm:px-8 relative z-10">
-                    <div class="text-center mb-12">
-                        ${faq.preheading ? `<div class="site-preheading mb-2"><span class="site-preheading-dot"></span><span class="site-preheading-text">${escapeHtmlAttr(faq.preheading)}</span></div>` : ''}
-                        <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtmlAttr(faq.heading || 'Frequently Asked Questions')}</h2>
-                    </div>
-                    <div class="space-y-4">${faqCards}</div>
-                </div>
-            </section>`;
+      <div class="max-w-4xl mx-auto px-4 sm:px-8 relative z-10">
+        <div class="text-center mb-12">
+          ${faq.preheading ? `<div class="site-preheading mb-2"><span class="site-preheading-dot"></span><span class="site-preheading-text">${escapeHtmlAttr(faq.preheading)}</span></div>` : ''}
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtmlAttr(faq.heading || 'Frequently Asked Questions')}</h2>
+        </div>
+        <div class="space-y-4">${faqCards}</div>
+      </div>
+    </section>`;
             html = html.replace(/<!-- SVC_FAQ_START -->[\s\S]*?<!-- SVC_FAQ_END -->/, `<!-- SVC_FAQ_START -->\n${faqHtml}\n<!-- SVC_FAQ_END -->`);
         }
     }
