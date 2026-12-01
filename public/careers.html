@@ -273,10 +273,69 @@
     </section>
 
     <!-- =========================================================================
-         SECTION 5: APPLICATION FORM
+         SECTION 5: APPLICATION FORM (12-Col Balanced Grid)
          ========================================================================= -->
     <section id="application-form" class="relative z-10 py-14 sm:py-20 px-4 sm:px-8 scroll-mt-24">
-      <div class="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-10 shadow-xl">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+        <!-- Left Column: Recruitment Guide & Direct Contact (5 cols) -->
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <div class="site-preheading mb-2">
+              <span class="site-preheading-dot"></span>
+              <span class="site-preheading-text">Recruitment Desk</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              What Happens Next
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+              Every application is reviewed directly by our engineering and operations leads—no automated black holes.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs space-y-4">
+            <div class="flex items-start gap-3.5">
+              <span class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 font-extrabold text-xs flex items-center justify-center shrink-0">01</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Profile &amp; Resume Review</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Our team reviews your experience, portfolio links, and domain strengths.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-extrabold text-xs flex items-center justify-center shrink-0">02</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Role &amp; Technical Discussion</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Shortlisted candidates are invited for a practical conversation on real workflows.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+              <span class="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">03</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Team Alignment &amp; Offer</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Clear expectations, growth roadmap, and onboarding with Jyotsna Tech Digital Ventures Pvt. Ltd.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-blue-200/80 p-6 shadow-xs space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Direct Hiring Contact</div>
+            <a href="mailto:ops@jyotsnatech.com" class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 transition text-xs font-bold text-slate-800">
+              <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </span>
+              <span>ops@jyotsnatech.com</span>
+            </a>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+              </span>
+              <span><strong>Work Modes:</strong> Bhubaneswar HQ &amp; Remote Flexibility</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Application Form (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 p-7 sm:p-10 shadow-xl">
         <div class="pb-6 border-b border-slate-200/80 mb-7">
           <div class="site-preheading mb-2">
             <span class="site-preheading-dot"></span>
@@ -367,6 +426,7 @@
             Submit Application →
           </button>
         </form>
+        </div>
       </div>
     </section>
 
@@ -573,6 +633,33 @@
     </div>
   </footer>
 
+  <!-- Floating Job Requirements Modal -->
+  <div id="job-detail-modal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl overflow-hidden max-w-xl w-full shadow-2xl relative border border-slate-200">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-4 bg-blue-50/60">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2" id="job-modal-badges"></div>
+          <h3 id="job-modal-title" class="font-extrabold text-slate-900 text-xl leading-snug">Role Details</h3>
+        </div>
+        <button type="button" id="close-job-modal" aria-label="Close Role Modal" class="text-slate-400 hover:text-slate-900 text-2xl leading-none px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="p-6 max-h-[65vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <p id="job-modal-desc" class="text-slate-700"></p>
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">Key Requirements</h4>
+          <ul id="job-modal-reqs" class="space-y-2 list-disc pl-5 text-slate-600"></ul>
+        </div>
+      </div>
+      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+        <button type="button" id="cancel-job-modal" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer transition">Close</button>
+        <a id="job-modal-apply-btn" href="#application-form" class="holo-btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider">
+          <span>Apply for This Role</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Privacy Policy Modal -->
   <div id="privacy-modal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl overflow-hidden max-w-xl w-full shadow-2xl relative border border-gray-100">
@@ -620,6 +707,121 @@
       }
     }
 
+    const TALENT_POOL_PROFILES = [
+      {
+        title: 'Email Deliverability & SMTP Engineer',
+        department: 'Infrastructure',
+        employment_type: 'Full-Time',
+        location: 'Bhubaneswar / Remote',
+        statusLabel: 'Talent Pool • Not Currently Open',
+        isConfirmed: false,
+        description: 'Architect and monitor dedicated SMTP/MTA servers, IP warming schedules, DNS authentication, and ISP feedback loops for high-volume senders.',
+        requirements: [
+          'Hands-on knowledge of SMTP, Postfix/PowerMTA, and mail queue management',
+          'Strong command of SPF, DKIM, DMARC, and BIMI DNS configuration',
+          'Experience analysing bounce logs, headers, and sender reputation telemetry',
+          'Comfort working with Linux servers and automated monitoring scripts'
+        ]
+      },
+      {
+        title: 'Full-Stack Web & PHP Developer',
+        department: 'Engineering',
+        employment_type: 'Full-Time',
+        location: 'Bhubaneswar / Remote',
+        statusLabel: 'Talent Pool • Not Currently Open',
+        isConfirmed: false,
+        description: 'Build responsive corporate web platforms, custom PHP/Node backends, REST APIs, and structured SQL database applications.',
+        requirements: [
+          'Proficiency in PHP, JavaScript (ES6+), HTML5, and Tailwind CSS / modern CSS',
+          'Experience with MySQL / PostgreSQL / SQLite schema design and query tuning',
+          'Ability to integrate third-party webhooks, forms, and authentication flows',
+          'Focus on clean, maintainable code and cross-device responsiveness'
+        ]
+      },
+      {
+        title: 'Digital Marketing & Automation Specialist',
+        department: 'Growth & Campaigns',
+        employment_type: 'Full-Time',
+        location: 'Bhubaneswar / Remote',
+        statusLabel: 'Talent Pool • Not Currently Open',
+        isConfirmed: false,
+        description: 'Plan structured email campaigns, segmentation strategies, drip workflows, and conversion-focused campaign reporting for B2B & SaaS clients.',
+        requirements: [
+          'Practical experience with bulk email marketing and lifecycle drip automation',
+          'Strong copywriting, list hygiene, and A/B testing discipline',
+          'Familiarity with analytics, UTM tracking, and deliverability best practices',
+          'Clear client communication and campaign scheduling skills'
+        ]
+      },
+      {
+        title: 'UI/UX & Conversion Designer',
+        department: 'Design',
+        employment_type: 'Full-Time',
+        location: 'Bhubaneswar / Remote',
+        statusLabel: 'Talent Pool • Not Currently Open',
+        isConfirmed: false,
+        description: 'Design clean, modern landing pages, responsive email templates, and intuitive dashboard interfaces aligned with brand clarity.',
+        requirements: [
+          'Strong portfolio demonstrating responsive web and landing page design',
+          'Proficiency in Figma and translating layouts cleanly for developers',
+          'Understanding of typography, whitespace, accessibility, and mobile UX',
+          'Eye for minimal corporate aesthetics without visual clutter'
+        ]
+      }
+    ];
+
+    let renderedRoleItems = [];
+
+    function openJobModal(idx) {
+      const role = renderedRoleItems[idx];
+      if (!role) return;
+      const modal = document.getElementById('job-detail-modal');
+      const badges = document.getElementById('job-modal-badges');
+      const title = document.getElementById('job-modal-title');
+      const desc = document.getElementById('job-modal-desc');
+      const reqs = document.getElementById('job-modal-reqs');
+      const applyBtn = document.getElementById('job-modal-apply-btn');
+
+      if (badges) {
+        const statusCls = role.isConfirmed
+          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          : 'bg-slate-100 border-slate-200 text-slate-600';
+        badges.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.department)}</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.employment_type || 'Full-Time')}</span>
+          <span class="px-2.5 py-1 rounded-full border ${statusCls} text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.statusLabel || (role.isConfirmed ? 'Open Role' : 'Talent Pool'))}</span>
+        `;
+      }
+      if (title) title.textContent = role.title;
+      if (desc) desc.textContent = role.description || 'Details will be shared during the recruitment discussion.';
+      if (reqs) {
+        const reqList = Array.isArray(role.requirements) && role.requirements.length
+          ? role.requirements
+          : ['Relevant hands-on experience in this domain', 'Strong communication and ownership mindset', 'Submit your PDF resume via the form below'];
+        reqs.innerHTML = reqList.map(r => `<li>${escapeCareerHtml(r)}</li>`).join('');
+      }
+      if (applyBtn) {
+        applyBtn.onclick = () => {
+          closeJobModal();
+          selectCareerPosition(role.isConfirmed ? role.title : `Open Application (${role.title})`);
+        };
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeJobModal() {
+      const modal = document.getElementById('job-detail-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+    }
+
     async function loadCareerJobs() {
       const container = document.getElementById('careers-jobs-container');
       const select = document.getElementById('car-position');
@@ -637,43 +839,64 @@
         }
 
         if (jobs.length === 0) {
-          container.innerHTML = `
-            <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-xs">
-              <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0"/>
-                </svg>
+          renderedRoleItems = TALENT_POOL_PROFILES;
+          const profileCards = renderedRoleItems.map((role, idx) => `
+            <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.department)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold uppercase tracking-wider">Talent Pool</span>
+                </div>
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1.5">${escapeCareerHtml(role.title)}</h4>
+                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escapeCareerHtml(role.description)}</p>
               </div>
-              <h3 class="text-lg font-bold text-slate-900 mb-2">No Confirmed Vacancies Listed Right Now</h3>
-              <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto mb-5 leading-relaxed">
-                We only publish roles once officially confirmed by our hiring team. You are welcome to submit an open application below so we can keep your profile on file for upcoming openings.
-              </p>
-              <a href="#application-form" onclick="selectCareerPosition('Open Application / General Talent Pool')" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold uppercase tracking-wider transition">
-                <span>Submit Open Application</span>
-                <span aria-hidden="true">→</span>
-              </a>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
+                <span>View Requirements</span>
+                <span aria-hidden="true">↗</span>
+              </div>
             </div>
+          `).join('');
+
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 text-center shadow-xs mb-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span>Hiring Status</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 mb-1.5">No Confirmed Vacancies Listed Right Now</h3>
+              <p class="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                We only publish roles as open once confirmed by our hiring team. Click any role profile below to view requirements and submit an open application for future openings.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${profileCards}</div>
           `;
           return;
         }
 
-        container.innerHTML = jobs.map(job => `
-          <div class="bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 p-6 sm:p-7 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-bold uppercase tracking-wider">${escapeCareerHtml(job.department)}</span>
-                <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold uppercase tracking-wider">${escapeCareerHtml(job.employment_type || 'Full-Time')}</span>
-                ${job.location ? `<span class="text-xs text-slate-500 font-medium">&bull; ${escapeCareerHtml(job.location)}</span>` : ''}
+        renderedRoleItems = jobs.map(j => ({
+          ...j,
+          isConfirmed: true,
+          statusLabel: 'Confirmed Open Role',
+          requirements: j.description ? j.description.split(/\n|;/).map(s => s.trim()).filter(Boolean) : []
+        }));
+
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">` + renderedRoleItems.map((job, idx) => `
+          <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="cursor-pointer bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 p-6 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(job.department)}</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(job.employment_type || 'Full-Time')}</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Open</span>
               </div>
-              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeCareerHtml(job.title)}</h3>
-              ${job.description ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">${escapeCareerHtml(job.description)}</p>` : ''}
+              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">${escapeCareerHtml(job.title)}</h3>
+              ${job.description ? `<p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escapeCareerHtml(job.description)}</p>` : ''}
             </div>
-            <a href="#application-form" onclick="selectCareerPosition('${escapeCareerHtml(job.title).replace(/'/g, "\\'")}')" class="holo-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl shrink-0">
-              <span>Apply Now</span>
-              <span aria-hidden="true">→</span>
-            </a>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
+              <span>View Requirements &amp; Apply</span>
+              <span aria-hidden="true">↗</span>
+            </div>
           </div>
-        `).join('');
+        `).join('') + `</div>`;
       } catch (e) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">
@@ -685,6 +908,20 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       loadCareerJobs();
+
+      const jobModal = document.getElementById('job-detail-modal');
+      const closeJobBtn = document.getElementById('close-job-modal');
+      const cancelJobBtn = document.getElementById('cancel-job-modal');
+      if (closeJobBtn) closeJobBtn.addEventListener('click', closeJobModal);
+      if (cancelJobBtn) cancelJobBtn.addEventListener('click', closeJobModal);
+      if (jobModal) {
+        jobModal.addEventListener('click', (e) => {
+          if (e.target === jobModal) closeJobModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeJobModal();
+      });
 
       const resumeInput = document.getElementById('car-resume');
       const resumeNote = document.getElementById('car-resume-note');
