@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
@@ -170,21 +170,21 @@
                     <div class="stat-card s1">
                         <div class="stat-icon"><span class="material-symbols-outlined">contact_mail</span></div>
                         <div class="stat-body">
-                            <div class="stat-value" id="stat-leads">—</div>
+                            <div class="stat-value" id="stat-leads">â€”</div>
                             <div class="stat-label">Total Inquiries</div>
                         </div>
                     </div>
                     <div class="stat-card s2">
                         <div class="stat-icon"><span class="material-symbols-outlined">mark_email_unread</span></div>
                         <div class="stat-body">
-                            <div class="stat-value" id="stat-leads-unread">—</div>
+                            <div class="stat-value" id="stat-leads-unread">â€”</div>
                             <div class="stat-label">Unread Leads</div>
                         </div>
                     </div>
                     <div class="stat-card s4">
                         <div class="stat-icon"><span class="material-symbols-outlined">forward_to_inbox</span></div>
                         <div class="stat-body">
-                            <div class="stat-value" id="stat-newsletter">—</div>
+                            <div class="stat-value" id="stat-newsletter">â€”</div>
                             <div class="stat-label">Dispatch Readers</div>
                         </div>
                     </div>
@@ -193,7 +193,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">Recent Inbound Inquiries</h3>
-                        <button class="btn btn-secondary" onclick="switchSection('leads')">View All Leads →</button>
+                        <button class="btn btn-secondary" onclick="switchSection('leads')">View All Leads â†’</button>
                     </div>
                     <div class="table-responsive">
                         <table class="data-table">
@@ -582,7 +582,7 @@
                 <!-- 3. About Us (Home Video Only) -->
                 <div class="card" id="hc-home-videos" style="scroll-margin-top:88px;">
                     <div class="card-header">
-                        <h3 class="card-title">About Us — Home Video</h3>
+                        <h3 class="card-title">About Us â€” Home Video</h3>
                         <p style="font-size:12px; color:#64748B; margin-top:2px;">Upload or link the video displayed in the About Us section on the Home page.</p>
                     </div>
                     <div class="card-body">
@@ -603,7 +603,7 @@
             <section class="admin-section" id="sec-service-faqs">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Services — FAQs</h2>
+                        <h2 class="section-title">Services â€” FAQs</h2>
                         <p class="section-subtitle">Add, edit, or remove FAQs on the Services page. Newly added FAQs appear at the top.</p>
                     </div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -666,11 +666,11 @@
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:20px;">
                             <div class="admin-input-group">
                                 <label class="admin-label">Announcement Message</label>
-                                <input class="admin-input" type="text" id="set-promoText" placeholder="⚡ Special offer — Get a free consultation this month!" />
+                                <input class="admin-input" type="text" id="set-promoText" placeholder="âš¡ Special offer â€” Get a free consultation this month!" />
                             </div>
                             <div class="admin-input-group">
                                 <label class="admin-label">Button Label (Optional)</label>
-                                <input class="admin-input" type="text" id="set-promoBtnText" placeholder="Contact Us →" />
+                                <input class="admin-input" type="text" id="set-promoBtnText" placeholder="Contact Us â†’" />
                             </div>
                             <div class="admin-input-group">
                                 <label class="admin-label">Button Destination URL</label>
@@ -1089,7 +1089,7 @@
                     <textarea class="admin-textarea" id="blog-excerpt" style="min-height:70px;"></textarea>
                 </div>
                 <div class="admin-input-group">
-                    <label class="admin-label">Article Document (MS Word–Style Rich Editor)</label>
+                    <label class="admin-label">Article Document (MS Wordâ€“Style Rich Editor)</label>
                     <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
                         <!-- Word-style Formatting Toolbar -->
                         <div id="blogEditorToolbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:8px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
@@ -1394,8 +1394,8 @@
                         tbody.innerHTML = stats.recentLeads.map(l => `
                             <tr>
                                 <td><strong>${escapeHtml(l.name)}</strong><br/><span style="font-size:12px; color:#64748B;">${escapeHtml(l.email)}</span></td>
-                                <td>${escapeHtml(l.company || '—')}</td>
-                                <td>${escapeHtml(l.service || '—')}</td>
+                                <td>${escapeHtml(l.company || 'â€”')}</td>
+                                <td>${escapeHtml(l.service || 'â€”')}</td>
                                 <td><span class="badge ${l.is_read ? 'badge-read' : 'badge-unread'}">${l.is_read ? 'Read' : 'New Lead'}</span></td>
                                 <td style="font-size:12px; color:#64748B;">${new Date(l.created_at).toLocaleDateString()}</td>
                             </tr>
@@ -1445,9 +1445,9 @@
                             <td><span class="badge ${l.is_read ? 'badge-read' : 'badge-unread'}">${l.is_read ? 'Read' : 'New'}</span></td>
                             <td><strong>${escapeHtml(l.name)}</strong></td>
                             <td><a href="mailto:${escapeHtml(l.email)}" style="color:#2563EB;">${escapeHtml(l.email)}</a></td>
-                            <td>${escapeHtml(l.company || '—')}</td>
-                            <td>${escapeHtml(l.service || '—')}</td>
-                            <td>${escapeHtml(l.budget || '—')}</td>
+                            <td>${escapeHtml(l.company || 'â€”')}</td>
+                            <td>${escapeHtml(l.service || 'â€”')}</td>
+                            <td>${escapeHtml(l.budget || 'â€”')}</td>
                             <td style="font-size:12px; color:#64748B;">${new Date(l.created_at).toLocaleString()}</td>
                             <td>
                                 <div class="action-btn-group">
@@ -1475,14 +1475,14 @@
         function viewLead(id) {
             const l = leadsList.find(x => x.id === id);
             if (!l) return;
-            document.getElementById('lead-view-name').textContent = l.name || '—';
-            document.getElementById('lead-view-email').textContent = l.email || '—';
-            document.getElementById('lead-view-phone').textContent = l.phone || '—';
-            document.getElementById('lead-view-company').textContent = l.company || '—';
-            document.getElementById('lead-view-service').textContent = l.service || '—';
-            document.getElementById('lead-view-budget').textContent = l.budget || '—';
-            document.getElementById('lead-view-subject').textContent = l.subject || '—';
-            document.getElementById('lead-view-message').textContent = l.message || '—';
+            document.getElementById('lead-view-name').textContent = l.name || 'â€”';
+            document.getElementById('lead-view-email').textContent = l.email || 'â€”';
+            document.getElementById('lead-view-phone').textContent = l.phone || 'â€”';
+            document.getElementById('lead-view-company').textContent = l.company || 'â€”';
+            document.getElementById('lead-view-service').textContent = l.service || 'â€”';
+            document.getElementById('lead-view-budget').textContent = l.budget || 'â€”';
+            document.getElementById('lead-view-subject').textContent = l.subject || 'â€”';
+            document.getElementById('lead-view-message').textContent = l.message || 'â€”';
             document.getElementById('lead-view-date').textContent = l.created_at ? 'Submitted: ' + new Date(l.created_at).toLocaleString() : '';
 
             const statusEl = document.getElementById('lead-view-status');
@@ -1767,7 +1767,7 @@
                             <td><strong>${escapeHtml(t.author_name)}</strong></td>
                             <td>${escapeHtml(t.author_role)}</td>
                             <td style="font-size:13px; color:#475569; max-width:300px;">"${escapeHtml(t.quote)}"</td>
-                            <td><span style="color:#F59E0B;">★</span> ${t.rating || 5}</td>
+                            <td><span style="color:#F59E0B;">â˜…</span> ${t.rating || 5}</td>
                             <td><span class="badge ${t.published ? 'badge-read' : 'badge-unread'}">${t.published ? 'Live' : 'Draft'}</span></td>
                             <td>
                                 <div class="action-btn-group">
@@ -2240,411 +2240,12 @@
             }
         }
 
-        // Service Content Editor
-        const DEFAULT_SERVICE_CONTENT = {
-            core: {
-                preheading: 'What We Offer',
-                heading: 'Our Core Services',
-                description: 'Four specialized pillars engineered to power high-volume email delivery, conversion-focused web platforms, custom PHP/database systems, and reliable domain infrastructure.',
-                ctaText: '',
-                ctaUrl: '',
-                cards: [
-                    { icon: '📧', badge: 'Service 01', title: 'Email Marketing & Delivery', description: 'High-volume campaign pipelines, dedicated SMTP/MTA clusters, automated drip sequences, and inbox placement engineering.', link: '#email-solutions' },
-                    { icon: '🎨', badge: 'Service 02', title: 'Website Design & Development', description: 'Responsive brand portals, high-converting landing pages, and fast mobile-first user experiences.', link: '#web-development' },
-                    { icon: '💾', badge: 'Service 03', title: 'PHP & Database Systems', description: 'Custom PHP backend engineering, MySQL/PostgreSQL optimization, mail spooling queues, and API webhooks.', link: '#php-database' },
-                    { icon: '🌐', badge: 'Service 04', title: 'Domain & Hosting Management', description: 'Authoritative DNS, SPF/DKIM/DMARC alignment, SSL certificates, and managed cloud hosting.', link: '#infrastructure' }
-                ]
-            },
-            email: {
-                preheading: 'Email Infrastructure',
-                heading: 'Email Marketing & Delivery Solutions',
-                description: 'Enterprise broadcast pipelines, IP warming, and reputation management.',
-                ctaText: 'Get Email Proposal',
-                ctaUrl: 'contact.html#proposal-form',
-                cards: [
-                    { icon: '🚀', badge: 'Email 01', title: 'Bulk Email Marketing', description: 'High-volume broadcast campaigns with smart throttling and bounce handling.', link: 'contact.html#proposal-form' },
-                    { icon: '📡', badge: 'Email 02', title: 'SMTP & Email Delivery Services', description: 'Dedicated SMTP relays and private MTA clusters engineered for inbox placement.', link: 'contact.html#proposal-form' },
-                    { icon: '⚙️', badge: 'Email 03', title: 'Email Marketing Automation', description: 'Behavioural drip sequences, onboarding flows, and lifecycle triggers.', link: 'contact.html#proposal-form' },
-                    { icon: '✍️', badge: 'Email 04', title: 'Email Campaign Design & Content', description: 'Responsive HTML email templates built for high click-through rates.', link: 'contact.html#proposal-form' },
-                    { icon: '🗂️', badge: 'Email 05', title: 'Email List Management & Segmentation', description: 'Clean list hygiene, suppression management, and audience segmentation.', link: 'contact.html#proposal-form' },
-                    { icon: '📬', badge: 'Email 06', title: 'Email Deliverability Management', description: 'Proactive spam-trap avoidance, seed testing, and inbox placement audits.', link: 'contact.html#proposal-form' },
-                    { icon: '🛡️', badge: 'Email 07', title: 'SPF, DKIM & DMARC Configuration', description: 'Full RFC-compliant authentication and BIMI brand logo certification.', link: 'contact.html#proposal-form' },
-                    { icon: '🔄', badge: 'Email 08', title: 'Dedicated IP & SMTP IP Rotation', description: 'Automated IP warming and smart rotation across clean IP pools.', link: 'contact.html#proposal-form' },
-                    { icon: '📊', badge: 'Email 09', title: 'Email Analytics & Reporting', description: 'Real-time open, click, bounce, and ISP feedback telemetry.', link: 'contact.html#proposal-form' }
-                ]
-            },
-            web: {
-                preheading: 'Web Engineering',
-                heading: 'Website Design & Development',
-                description: 'Fast, responsive, conversion-engineered websites tailored to your brand.',
-                ctaText: 'Start Web Project',
-                ctaUrl: 'contact.html#proposal-form',
-                cards: [
-                    { icon: '💻', badge: 'Web 01', title: 'Custom Business Website Design', description: 'Modern, responsive corporate websites built for speed, SEO, and visual clarity.', link: 'contact.html#proposal-form' },
-                    { icon: '📱', badge: 'Web 02', title: 'Responsive Multi-Device Development', description: 'Clean interfaces tested across mobile, tablet, and desktop viewports.', link: 'contact.html#proposal-form' },
-                    { icon: '⚡', badge: 'Web 03', title: 'SEO-Friendly Structure & Speed', description: 'Semantic markup, fast page loads, and conversion-focused architecture.', link: 'contact.html#proposal-form' }
-                ]
-            },
-            php: {
-                preheading: 'Backend & Data',
-                heading: 'PHP & Database Solutions',
-                description: 'Scalable server-side architecture, database optimization, and webhooks.',
-                ctaText: 'Discuss Architecture',
-                ctaUrl: 'contact.html#proposal-form',
-                cards: [
-                    { icon: '🐘', badge: 'Backend 01', title: 'Custom PHP Development', description: 'Secure, modular PHP backends tailored to your business workflows.', link: 'contact.html#proposal-form' },
-                    { icon: '🗄️', badge: 'Backend 02', title: 'Database Integration & Architecture', description: 'Schema design, query indexing, and high-throughput data pipelines.', link: 'contact.html#proposal-form' },
-                    { icon: '🔗', badge: 'Backend 03', title: 'Backend Systems & Custom Web Apps', description: 'Reliable integrations connecting your CRM, billing, and email systems.', link: 'contact.html#proposal-form' }
-                ]
-            },
-            domain: {
-                preheading: 'DNS & Cloud',
-                heading: 'Domain & Hosting Management',
-                description: 'Authoritative DNS, DMARC/BIMI, and high-availability hosting.',
-                ctaText: 'Configure Infrastructure',
-                ctaUrl: 'contact.html#proposal-form',
-                cards: [
-                    { icon: '🌐', badge: 'Infra 01', title: 'Domain Registration & DNS Setup', description: 'Zero-downtime DNS routing, MX records, and subdomain isolation.', link: 'contact.html#proposal-form' },
-                    { icon: '☁️', badge: 'Infra 02', title: 'Managed Cloud Hosting', description: 'High-availability VPS and bare-metal nodes with 99.9% uptime.', link: 'contact.html#proposal-form' },
-                    { icon: '🔐', badge: 'Infra 03', title: 'SSL & Server Security', description: 'Automated TLS certificates, firewall rules, and 24/7 monitoring.', link: 'contact.html#proposal-form' }
-                ]
-            },
-            customSections: [],
-            faq: {
-                preheading: 'Got Questions?',
-                heading: 'Frequently Asked Questions',
-                items: [
-                    { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3–5 business days including DNS, DKIM, and IP warming setup.' },
-                    { q: 'Do you support custom website and PHP/database development?', a: 'Yes, we build end-to-end websites, admin dashboards, and custom PHP/SQL backends.' }
-                ]
-            }
-        };
-
-        let scState = JSON.parse(JSON.stringify(DEFAULT_SERVICE_CONTENT));
-
-        function toggleServiceSubMenu() {
-            const menu = document.getElementById('serviceSubMenu');
-            const icon = document.getElementById('serviceSubMenuIcon');
-            if (!menu) return;
-            const isOpen = menu.style.display === 'flex';
-            menu.style.display = isOpen ? 'none' : 'flex';
-            if (icon) icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-            renderServiceNavLinks();
-        }
-
-        function navigateServiceContent(blockId) {
-            if (currentSection !== 'service-content') {
-                switchSection('service-content');
-                setTimeout(() => scrollToHomeBlock(blockId), 140);
-            } else {
-                scrollToHomeBlock(blockId);
-            }
-        }
-
-        function getServiceSectionList() {
-            const list = [
-                { id: 'sc-block-core', label: 'Our Core Services' },
-                { id: 'sc-block-email', label: 'Email Marketing' },
-                { id: 'sc-block-web', label: 'Web Development' },
-                { id: 'sc-block-php', label: 'PHP & Database' },
-                { id: 'sc-block-domain', label: 'Domain & Hosting' }
-            ];
-            (scState.customSections || []).forEach((cs, i) => {
-                list.push({ id: `sc-block-custom-${i}`, label: cs.heading || `Custom Section ${i + 1}` });
-            });
-            list.push({ id: 'sc-block-faq', label: 'FAQ' });
-            return list;
-        }
-
-        function renderServiceNavLinks() {
-            const list = getServiceSectionList();
-            const subMenu = document.getElementById('serviceSubMenu');
-            if (subMenu) {
-                subMenu.innerHTML = list.map(item => `
-                    <button type="button" class="nav-item" onclick="navigateServiceContent('${item.id}')" style="font-size:12.5px; padding:7px 12px;">
-                        <span class="material-symbols-outlined" style="font-size:15px;">arrow_right</span>
-                        <span>${escapeHtml(item.label)}</span>
-                    </button>
-                `).join('');
-            }
-            const blueBar = document.getElementById('sc-bluebar-links');
-            if (blueBar) {
-                blueBar.innerHTML = list.map((item, idx) => `
-                    <button type="button" onclick="scrollToHomeBlock('${item.id}')" style="display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:9px; background:${idx === 0 ? '#ffffff' : 'rgba(255,255,255,0.16)'}; color:${idx === 0 ? '#1e3a8a' : '#ffffff'}; border:1px solid rgba(255,255,255,0.25); font-size:12px; font-weight:700; cursor:pointer;">
-                        ${escapeHtml(item.label)}
-                    </button>
-                `).join('');
-            }
-        }
-
-        function collectServiceContentFromDOM() {
-            const keys = ['core', 'email', 'web', 'php', 'domain'];
-            keys.forEach(k => {
-                const block = document.getElementById(`sc-block-${k}`);
-                if (!block) return;
-                const cards = Array.from(block.querySelectorAll('.sc-card-item')).map(c => ({
-                    icon: c.querySelector('.sc-card-icon').value,
-                    badge: c.querySelector('.sc-card-badge').value,
-                    title: c.querySelector('.sc-card-title').value,
-                    description: c.querySelector('.sc-card-desc').value,
-                    link: c.querySelector('.sc-card-link').value
-                }));
-                scState[k] = {
-                    preheading: block.querySelector('.sc-sec-pre').value,
-                    heading: block.querySelector('.sc-sec-head').value,
-                    description: block.querySelector('.sc-sec-desc').value,
-                    ctaText: block.querySelector('.sc-sec-ctatext').value,
-                    ctaUrl: block.querySelector('.sc-sec-ctaurl').value,
-                    cards
-                };
-            });
-
-            scState.customSections = (scState.customSections || []).map((_, i) => {
-                const block = document.getElementById(`sc-block-custom-${i}`);
-                if (!block) return scState.customSections[i];
-                const cards = Array.from(block.querySelectorAll('.sc-card-item')).map(c => ({
-                    icon: c.querySelector('.sc-card-icon').value,
-                    badge: c.querySelector('.sc-card-badge').value,
-                    title: c.querySelector('.sc-card-title').value,
-                    description: c.querySelector('.sc-card-desc').value,
-                    link: c.querySelector('.sc-card-link').value
-                }));
-                return {
-                    background: block.querySelector('.sc-sec-bg').value,
-                    preheading: block.querySelector('.sc-sec-pre').value,
-                    heading: block.querySelector('.sc-sec-head').value,
-                    description: block.querySelector('.sc-sec-desc').value,
-                    ctaText: block.querySelector('.sc-sec-ctatext').value,
-                    ctaUrl: block.querySelector('.sc-sec-ctaurl').value,
-                    cards
-                };
-            });
-
-            const faqBlock = document.getElementById('sc-block-faq');
-            if (faqBlock) {
-                scState.faq = {
-                    preheading: faqBlock.querySelector('.sc-faq-pre').value,
-                    heading: faqBlock.querySelector('.sc-faq-head').value,
-                    items: Array.from(faqBlock.querySelectorAll('.sc-faq-item')).map(f => ({
-                        q: f.querySelector('.sc-faq-q').value,
-                        a: f.querySelector('.sc-faq-a').value
-                    }))
-                };
-            }
-        }
-
-        function renderServiceEditor() {
-            const container = document.getElementById('sc-sections-container');
-            if (!container) return;
-
-            const renderCardsEditor = (secKey, cards, isCustom = false, customIdx = -1) => `
-                <div style="margin-top:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                        <span style="font-size:12px; font-weight:700; color:#475569;">Section Cards (${cards.length} — &gt;4 cards center-align automatically)</span>
-                        <button type="button" class="btn btn-secondary" onclick="addServiceCard('${secKey}', ${isCustom}, ${customIdx})" style="padding:5px 11px; font-size:11.5px;">+ Add Card</button>
-                    </div>
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:12px;">
-                        ${cards.map((c, idx) => {
-                            const accents = ['#2563eb', '#d97706', '#0284c7', '#059669', '#4f46e5', '#9333ea'];
-                            const accent = accents[idx % accents.length];
-                            return `
-                            <div class="sc-card-item" style="padding:12px; border:1px solid #e2e8f0; border-top:3px solid ${accent}; border-radius:12px; background:#f8fafc;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                    <span style="font-size:11px; font-weight:700; color:${accent};">Card ${idx + 1} (Auto Color)</span>
-                                    <button type="button" onclick="removeServiceCard('${secKey}', ${idx}, ${isCustom}, ${customIdx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
-                                </div>
-                                <input class="admin-input sc-card-icon" type="text" value="${escapeHtml(c.icon || '⚡')}" placeholder="Emoji or <svg>...</svg>" style="margin-bottom:6px;" />
-                                <input class="admin-input sc-card-badge" type="text" value="${escapeHtml(c.badge || '')}" placeholder="Badge" style="margin-bottom:6px;" />
-                                <input class="admin-input sc-card-title" type="text" value="${escapeHtml(c.title || '')}" placeholder="Card Title" style="margin-bottom:6px;" />
-                                <textarea class="admin-textarea sc-card-desc" style="min-height:54px; margin-bottom:6px;" placeholder="Description">${escapeHtml(c.description || '')}</textarea>
-                                <input class="admin-input sc-card-link" type="text" value="${escapeHtml(c.link || '')}" placeholder="Link URL (optional)" />
-                            </div>
-                        `;
-                        }).join('')}
-                    </div>
-                </div>`;
-
-            const stdSections = [
-                { key: 'core', title: '1. Our Core Services' },
-                { key: 'email', title: '2. Email Marketing' },
-                { key: 'web', title: '3. Website Design & Development' },
-                { key: 'php', title: '4. PHP & Database' },
-                { key: 'domain', title: '5. Domain & Hosting' }
-            ];
-
-            let html = stdSections.map(s => {
-                const sec = scState[s.key] || {};
-                return `
-                    <div class="card" id="sc-block-${s.key}" style="scroll-margin-top:88px;">
-                        <div class="card-header"><h3 class="card-title">${s.title}</h3></div>
-                        <div class="card-body">
-                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-                                <div class="admin-input-group"><label class="admin-label">Pre-Heading</label><input class="admin-input sc-sec-pre" type="text" value="${escapeHtml(sec.preheading || '')}" /></div>
-                                <div class="admin-input-group"><label class="admin-label">Heading</label><input class="admin-input sc-sec-head" type="text" value="${escapeHtml(sec.heading || '')}" /></div>
-                            </div>
-                            <div class="admin-input-group"><label class="admin-label">Content / Description</label><textarea class="admin-textarea sc-sec-desc" style="min-height:60px;">${escapeHtml(sec.description || '')}</textarea></div>
-                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-                                <div class="admin-input-group"><label class="admin-label">CTA Button Label (Optional)</label><input class="admin-input sc-sec-ctatext" type="text" value="${escapeHtml(sec.ctaText || '')}" /></div>
-                                <div class="admin-input-group"><label class="admin-label">CTA Button URL</label><input class="admin-input sc-sec-ctaurl" type="text" value="${escapeHtml(sec.ctaUrl || '')}" /></div>
-                            </div>
-                            ${renderCardsEditor(s.key, sec.cards || [], false, -1)}
-                        </div>
-                    </div>`;
-            }).join('');
-
-            html += (scState.customSections || []).map((cs, i) => `
-                <div class="card" id="sc-block-custom-${i}" style="scroll-margin-top:88px; border:1px solid #bfdbfe;">
-                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
-                        <h3 class="card-title">Custom Section ${i + 1}</h3>
-                        <button type="button" onclick="removeCustomServiceSection(${i})" class="btn btn-secondary" style="padding:5px 12px; font-size:12px; color:#dc2626; border-color:#fecaca; background:#fef2f2;">Remove Section</button>
-                    </div>
-                    <div class="card-body">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
-                            <div class="admin-input-group">
-                                <label class="admin-label">Section Background</label>
-                                <select class="admin-input sc-sec-bg">
-                                    <option value="with" ${cs.background === 'with' ? 'selected' : ''}>With Background</option>
-                                    <option value="none" ${cs.background !== 'with' ? 'selected' : ''}>No Background</option>
-                                </select>
-                            </div>
-                            <div class="admin-input-group"><label class="admin-label">Pre-Heading</label><input class="admin-input sc-sec-pre" type="text" value="${escapeHtml(cs.preheading || '')}" /></div>
-                            <div class="admin-input-group"><label class="admin-label">Heading</label><input class="admin-input sc-sec-head" type="text" value="${escapeHtml(cs.heading || '')}" oninput="renderServiceNavLinks()" /></div>
-                        </div>
-                        <div class="admin-input-group"><label class="admin-label">Content / Description</label><textarea class="admin-textarea sc-sec-desc" style="min-height:60px;">${escapeHtml(cs.description || '')}</textarea></div>
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-                            <div class="admin-input-group"><label class="admin-label">CTA Button Label</label><input class="admin-input sc-sec-ctatext" type="text" value="${escapeHtml(cs.ctaText || '')}" /></div>
-                            <div class="admin-input-group"><label class="admin-label">CTA Button URL</label><input class="admin-input sc-sec-ctaurl" type="text" value="${escapeHtml(cs.ctaUrl || '')}" /></div>
-                        </div>
-                        ${renderCardsEditor('custom', cs.cards || [], true, i)}
-                    </div>
-                </div>`).join('');
-
-            const faq = scState.faq || { preheading: 'Got Questions?', heading: 'Frequently Asked Questions', items: [] };
-            html += `
-                <div class="card" id="sc-block-faq" style="scroll-margin-top:88px;">
-                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
-                        <h3 class="card-title">Frequently Asked Questions (FAQ)</h3>
-                        <button type="button" class="btn btn-secondary" onclick="addServiceFaqItem()" style="padding:5px 12px; font-size:12px;">+ Add FAQ</button>
-                    </div>
-                    <div class="card-body">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
-                            <div class="admin-input-group"><label class="admin-label">Pre-Heading</label><input class="admin-input sc-faq-pre" type="text" value="${escapeHtml(faq.preheading || '')}" /></div>
-                            <div class="admin-input-group"><label class="admin-label">Heading</label><input class="admin-input sc-faq-head" type="text" value="${escapeHtml(faq.heading || '')}" /></div>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            ${(faq.items || []).map((f, idx) => `
-                                <div class="sc-faq-item" style="padding:12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
-                                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                                        <span style="font-size:11px; font-weight:700; color:#2563eb;">FAQ ${idx + 1}</span>
-                                        <button type="button" onclick="removeServiceFaqItem(${idx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
-                                    </div>
-                                    <input class="admin-input sc-faq-q" type="text" value="${escapeHtml(f.q || '')}" placeholder="Question" style="margin-bottom:6px;" />
-                                    <textarea class="admin-textarea sc-faq-a" style="min-height:54px;" placeholder="Answer">${escapeHtml(f.a || '')}</textarea>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                </div>`;
-
-            container.innerHTML = html;
-            renderServiceNavLinks();
-        }
-
-        function addCustomServiceSection() {
-            collectServiceContentFromDOM();
-            scState.customSections = scState.customSections || [];
-            scState.customSections.push({
-                background: 'with',
-                preheading: 'Custom Section',
-                heading: `New Service Section ${scState.customSections.length + 1}`,
-                description: '',
-                ctaText: 'Get Proposal',
-                ctaUrl: 'contact.html#proposal-form',
-                cards: [{ icon: '⚡', badge: 'Feature 01', title: 'New Capability', description: '', link: '' }]
-            });
-            renderServiceEditor();
-            setTimeout(() => scrollToHomeBlock(`sc-block-custom-${scState.customSections.length - 1}`), 80);
-        }
-
-        function removeCustomServiceSection(idx) {
-            collectServiceContentFromDOM();
-            scState.customSections.splice(idx, 1);
-            renderServiceEditor();
-        }
-
-        function addServiceCard(secKey, isCustom, customIdx) {
-            collectServiceContentFromDOM();
-            const target = isCustom ? scState.customSections[customIdx] : scState[secKey];
-            if (!target) return;
-            target.cards = target.cards || [];
-            target.cards.push({ icon: '⚡', badge: `Item 0${target.cards.length + 1}`, title: '', description: '', link: '' });
-            renderServiceEditor();
-        }
-
-        function removeServiceCard(secKey, idx, isCustom, customIdx) {
-            collectServiceContentFromDOM();
-            const target = isCustom ? scState.customSections[customIdx] : scState[secKey];
-            if (!target || !target.cards) return;
-            target.cards.splice(idx, 1);
-            renderServiceEditor();
-        }
-
-        function addServiceFaqItem() {
-            collectServiceContentFromDOM();
-            scState.faq.items = scState.faq.items || [];
-            scState.faq.items.push({ q: '', a: '' });
-            renderServiceEditor();
-        }
-
-        function removeServiceFaqItem(idx) {
-            collectServiceContentFromDOM();
-            scState.faq.items.splice(idx, 1);
-            renderServiceEditor();
-        }
-
-        async function loadServiceContentSection() {
-            try {
-                const res = await fetch('/api/admin/settings');
-                const data = await res.json();
-                rawSettings = data.settings || {};
-                scState = rawSettings.serviceContent
-                    ? JSON.parse(JSON.stringify(rawSettings.serviceContent))
-                    : JSON.parse(JSON.stringify(DEFAULT_SERVICE_CONTENT));
-                renderServiceEditor();
-            } catch (e) {
-                console.error(e);
-                showToast('Failed to load Service Content', 'error');
-            }
-        }
-
-        async function saveServiceContentSection(btn) {
-            const origHtml = btn ? btn.innerHTML : '';
-            if (btn) { btn.disabled = true; btn.innerHTML = 'Saving...'; }
-            try {
-                collectServiceContentFromDOM();
-                const updated = { ...rawSettings, serviceContent: scState };
-                const res = await fetch('/api/admin/settings', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(updated)
-                });
-                if (res.ok) {
-                    rawSettings = updated;
-                    showToast('Service Content saved successfully');
-                } else {
-                    showToast('Failed to save Service Content', 'error');
-                }
-            } finally {
-                if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
-            }
-        }
-
         // Services FAQs Editor (Newest added appears at top)
         const DEFAULT_SERVICE_FAQ = {
             preheading: 'Got Questions?',
             heading: 'Frequently Asked Questions',
             items: [
-                { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3–5 business days including DNS, DKIM, and IP warming setup.' },
+                { q: 'How quickly can you set up dedicated email infrastructure?', a: 'Typically within 3â€“5 business days including DNS, DKIM, and IP warming setup.' },
                 { q: 'Do you support custom website and PHP/database development?', a: 'Yes, we build end-to-end websites, admin dashboards, and custom PHP/SQL backends.' }
             ]
         };
@@ -2794,7 +2395,7 @@
             if (!grid) return;
             if (note) {
                 note.textContent = hcPartnersState.length > 6
-                    ? `${hcPartnersState.length} brand slots active — Extra brands wrap centered on the row below.`
+                    ? `${hcPartnersState.length} brand slots active â€” Extra brands wrap centered on the row below.`
                     : `${hcPartnersState.length} brand slots active (up to 6 per row; extra brands center-align below).`;
                 note.style.color = hcPartnersState.length > 6 ? '#2563eb' : '#64748B';
             }
@@ -2830,7 +2431,7 @@
             const footers = document.querySelectorAll('.hc-pillar-footer');
             const links = document.querySelectorAll('.hc-pillar-link');
             hcPillarsState = Array.from(titles).map((el, i) => ({
-                icon: icons[i] ? icons[i].value : '⚡',
+                icon: icons[i] ? icons[i].value : 'âš¡',
                 badge: badges[i] ? badges[i].value : '',
                 title: el.value,
                 description: descs[i] ? descs[i].value : '',
@@ -2848,7 +2449,7 @@
                         <span style="font-size:11px; font-weight:700; color:#2563eb;">Capability ${idx + 1}</span>
                         <button type="button" onclick="removeHomePillarCard(${idx})" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">Remove</button>
                     </div>
-                    <input class="admin-input hc-pillar-icon" type="text" value="${escapeHtml(item.icon || '⚡')}" placeholder="Emoji or <svg>...</svg>" style="margin-bottom:8px;" />
+                    <input class="admin-input hc-pillar-icon" type="text" value="${escapeHtml(item.icon || 'âš¡')}" placeholder="Emoji or <svg>...</svg>" style="margin-bottom:8px;" />
                     <input class="admin-input hc-pillar-badge" type="text" value="${escapeHtml(item.badge || '')}" placeholder="Badge (e.g. Key Pillar 01)" style="margin-bottom:8px;" />
                     <input class="admin-input hc-pillar-title" type="text" value="${escapeHtml(item.title || '')}" placeholder="Capability Title" style="margin-bottom:8px;" />
                     <textarea class="admin-textarea hc-pillar-desc" style="min-height:64px; margin-bottom:8px;" placeholder="Description">${escapeHtml(item.description || '')}</textarea>
@@ -2861,7 +2462,7 @@
         function addHomePillarCard() {
             collectHomePillarsFromDOM();
             hcPillarsState.push({
-                icon: '⚡',
+                icon: 'âš¡',
                 badge: `Key Pillar 0${hcPillarsState.length + 1}`,
                 title: '',
                 description: '',
@@ -2920,10 +2521,10 @@
 
                 const pillars = hc.pillars || {};
                 hcPillarsState = Array.isArray(pillars.items) && pillars.items.length ? pillars.items : [
-                    { icon: '📧', badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale', link: 'services.html' },
-                    { icon: '🎨', badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused', link: 'services.html' },
-                    { icon: '💾', badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering', link: 'services.html' },
-                    { icon: '🌐', badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust', link: 'services.html' }
+                    { icon: 'ðŸ“§', badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale', link: 'services.html' },
+                    { icon: 'ðŸŽ¨', badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused', link: 'services.html' },
+                    { icon: 'ðŸ’¾', badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering', link: 'services.html' },
+                    { icon: 'ðŸŒ', badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust', link: 'services.html' }
                 ];
                 renderHomePillars();
 
@@ -2951,7 +2552,7 @@
 
                 const cleanPillars = hcPillarsState
                     .map(p => ({
-                        icon: String(p.icon || '⚡').trim(),
+                        icon: String(p.icon || 'âš¡').trim(),
                         badge: String(p.badge || '').trim(),
                         title: String(p.title || '').trim(),
                         description: String(p.description || '').trim(),
@@ -3041,7 +2642,7 @@
             if (el) {
                 el.value = '';
                 updatePopupPreviews();
-                showToast('Popup image cleared — click Save Promotion to apply');
+                showToast('Popup image cleared â€” click Save Promotion to apply');
             }
         }
 
@@ -3131,7 +2732,7 @@
                         ? `<video src="${escapeHtml(m.url)}" muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>`
                         : `<img src="${escapeHtml(m.url)}" alt="${escapeHtml(m.filename)}" style="width:100%; height:100%; object-fit:cover;" />`;
                     const usedLabel = m.used
-                        ? `Used${Array.isArray(m.usedIn) && m.usedIn.length ? ' • ' + escapeHtml(m.usedIn.join(', ')) : ''}`
+                        ? `Used${Array.isArray(m.usedIn) && m.usedIn.length ? ' â€¢ ' + escapeHtml(m.usedIn.join(', ')) : ''}`
                         : 'Not Used';
                     const badgeStyle = m.used
                         ? 'background:#dcfce7; color:#166534; border:1px solid #bbf7d0;'
@@ -3370,7 +2971,7 @@
         }
 
         function formatActivityTime(ts) {
-            if (!ts) return '—';
+            if (!ts) return 'â€”';
             const normalized = ts.includes('T') ? ts : ts.replace(' ', 'T') + 'Z';
             const d = new Date(normalized);
             if (isNaN(d.getTime())) return ts;
