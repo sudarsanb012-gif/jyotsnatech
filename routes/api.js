@@ -703,16 +703,21 @@ router.post('/admin/settings', requireAuth, async (req, res) => {
             });
         }
 
-        // Also update local settings.json for zero-downtime resilience
-        const settingsPath = path.join(__dirname, '../settings.json');
-        let currentFileSettings = {};
-        if (fs.existsSync(settingsPath)) {
-            try {
-                currentFileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-            } catch (e) {}
+        // Also update local settings.json for zero-downtime resilience (ignore read-only FS errors)
+        let mergedFileSettings = newSettings;
+        try {
+            const settingsPath = path.join(__dirname, '../settings.json');
+            let currentFileSettings = {};
+            if (fs.existsSync(settingsPath)) {
+                try {
+                    currentFileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+                } catch (e) {}
+            }
+            mergedFileSettings = deepMerge(currentFileSettings, newSettings);
+            fs.writeFileSync(settingsPath, JSON.stringify(mergedFileSettings, null, 2), 'utf8');
+        } catch (fsErr) {
+            console.warn('Could not write settings.json (non-fatal):', fsErr.message);
         }
-        const mergedFileSettings = deepMerge(currentFileSettings, newSettings);
-        fs.writeFileSync(settingsPath, JSON.stringify(mergedFileSettings, null, 2), 'utf8');
 
         if (req.app && req.app.locals && typeof req.app.locals.invalidateSiteConfigCache === 'function') {
             req.app.locals.invalidateSiteConfigCache();

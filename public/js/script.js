@@ -675,21 +675,24 @@ function initCaseTabs() {
    6. Clean, Modest FAQ Accordion Controller
    ========================================================================== */
 function initFaqAccordion() {
-  const faqItems = document.querySelectorAll('.faq-item');
-  if (!faqItems.length) return;
+  const faqSection = document.getElementById('faq');
+  if (!faqSection) return;
 
-  faqItems.forEach(item => {
-    const trigger = item.querySelector('.faq-trigger');
-    const content = item.querySelector('.faq-content');
-    const icon = item.querySelector('.faq-icon');
+  const bindAccordion = () => {
+    const container = document.getElementById('faq-accordion-container');
+    if (!container || container.dataset.bound === '1') return;
+    container.dataset.bound = '1';
 
-    if (!trigger || !content) return;
+    container.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.faq-trigger');
+      if (!trigger) return;
+      const item = trigger.closest('.faq-item');
+      const content = item && item.querySelector('.faq-content');
+      const icon = item && item.querySelector('.faq-icon');
+      if (!item || !content) return;
 
-    trigger.addEventListener('click', () => {
       const isOpen = !content.classList.contains('hidden');
-
-      // Close all other FAQs
-      faqItems.forEach(otherItem => {
+      container.querySelectorAll('.faq-item').forEach(otherItem => {
         const otherTrigger = otherItem.querySelector('.faq-trigger');
         const otherContent = otherItem.querySelector('.faq-content');
         const otherIcon = otherItem.querySelector('.faq-icon');
@@ -713,7 +716,44 @@ function initFaqAccordion() {
         if (icon) icon.style.transform = 'rotate(180deg)';
       }
     });
-  });
+  };
+
+  bindAccordion();
+
+  // Client-side sync fallback in case HTML was served from CDN/browser cache
+  fetch('/api/settings', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(data => {
+      const faq = data && data.settings && data.settings.serviceContent && data.settings.serviceContent.faq;
+      if (!faq || !Array.isArray(faq.items) || !faq.items.length) return;
+      const container = document.getElementById('faq-accordion-container');
+      if (!container) return;
+
+      const currentQuestions = Array.from(container.querySelectorAll('.faq-trigger span')).map(s => s.textContent.trim());
+      const nextQuestions = faq.items.map(f => String(f.q || '').trim());
+      if (JSON.stringify(currentQuestions) === JSON.stringify(nextQuestions)) return;
+
+      const preEl = faqSection.querySelector('.site-preheading-text');
+      const headEl = faqSection.querySelector('h2');
+      if (preEl && faq.preheading) preEl.textContent = faq.preheading;
+      if (headEl && faq.heading) headEl.textContent = faq.heading;
+
+      container.innerHTML = faq.items.map((f, idx) => `
+        <div class="faq-item bg-white/90 border border-slate-200/90 rounded-2xl overflow-hidden">
+          <button type="button" aria-expanded="false" aria-controls="faq-ans-${idx + 1}" class="faq-trigger w-full px-6 py-5 flex items-center justify-between text-left gap-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtmlText(f.q || '')}</span>
+            <div class="faq-icon w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 transition-transform duration-300" aria-hidden="true">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </div>
+          </button>
+          <div id="faq-ans-${idx + 1}" class="faq-content px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100 hidden">
+            <p>${escapeHtmlText(f.a || '')}</p>
+          </div>
+        </div>
+      `).join('');
+      bindAccordion();
+    })
+    .catch(() => {});
 }
 
 /* ==========================================================================

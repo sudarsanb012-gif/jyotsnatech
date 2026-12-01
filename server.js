@@ -308,7 +308,7 @@ function applySiteConfigToHtml(html, pageName, config) {
           ${faq.preheading ? `<div class="site-preheading mb-2"><span class="site-preheading-dot"></span><span class="site-preheading-text">${escapeHtmlAttr(faq.preheading)}</span></div>` : ''}
           <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">${escapeHtmlAttr(faq.heading || 'Frequently Asked Questions')}</h2>
         </div>
-        <div class="space-y-4">${faqCards}</div>
+        <div class="space-y-3.5" id="faq-accordion-container">${faqCards}</div>
       </div>
     </section>`;
             html = html.replace(/<!-- SVC_FAQ_START -->[\s\S]*?<!-- SVC_FAQ_END -->/, `<!-- SVC_FAQ_START -->\n${faqHtml}\n<!-- SVC_FAQ_END -->`);

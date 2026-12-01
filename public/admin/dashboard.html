@@ -2335,23 +2335,18 @@
                     .map(f => ({ q: String(f.q || '').trim(), a: String(f.a || '').trim() }))
                     .filter(f => f.q || f.a);
                 scFaqState.items = cleanItems;
-                const updated = {
-                    ...rawSettings,
-                    serviceContent: {
-                        faq: scFaqState
-                    }
-                };
                 const res = await fetch('/api/admin/settings', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(updated)
+                    body: JSON.stringify({ serviceContent: { faq: scFaqState } })
                 });
-                if (res.ok) {
-                    rawSettings = updated;
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success !== false) {
+                    rawSettings.serviceContent = { faq: scFaqState };
                     renderServiceFaqs();
                     showToast('Service FAQs saved successfully');
                 } else {
-                    showToast('Failed to save Service FAQs', 'error');
+                    showToast(data.error || 'Failed to save Service FAQs', 'error');
                 }
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
@@ -2359,6 +2354,7 @@
         }
 
         // Home Content Editor
+        let hcPartnersState = [];
         let hcPillarsState = [];
 
         function toggleHomeSubMenu(e) {
