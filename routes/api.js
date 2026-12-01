@@ -65,6 +65,31 @@ const upload = multer({
     }
 });
 
+const resumesDir = path.join(__dirname, '../public/uploads/resumes');
+if (!fs.existsSync(resumesDir)) {
+    fs.mkdirSync(resumesDir, { recursive: true });
+}
+const resumeStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, resumesDir),
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+        const safeBase = path.basename(file.originalname, path.extname(file.originalname)).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+        cb(null, `${safeBase || 'resume'}-${uniqueSuffix}.pdf`);
+    }
+});
+const uploadResume = multer({
+    storage: resumeStorage,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB PDF limit
+    fileFilter: (req, file, cb) => {
+        const isPdfExt = path.extname(file.originalname || '').toLowerCase() === '.pdf';
+        const isPdfMime = file.mimetype === 'application/pdf';
+        if (isPdfExt && isPdfMime) {
+            return cb(null, true);
+        }
+        cb(new Error('Only PDF resumes (.pdf, max 5MB) are allowed'));
+    }
+});
+
 // Helper for deep merging objects
 function deepMerge(target, source) {
     if (!source) return target;
@@ -849,6 +874,184 @@ router.delete('/admin/media/:filename', requireAuth, (req, res) => {
     fs.unlink(targetPath, (err) => {
         if (err) return res.status(500).json({ success: false, error: 'Failed to delete file' });
         res.json({ success: true, message: 'Media file deleted' });
+    });
+});
+
+// ==========================================
+// CAREERS: PUBLIC & ADMIN ENDPOINTS
+// ==========================================
+
+// GET /api/careers/jobs (Public: returns only company-confirmed active roles)
+router.get('/careers/jobs', (req, res) => {
+    db.all(
+        'SELECT id, title, department, employment_type, location, description, created_at FROM job_openings WHERE is_active = 1 ORDER BY id DESC',
+        (err, rows) => {
+            if (err) return res.status(500).json({ success: false, error: 'Failed to load job openings' });
+            res.json({ success: true, jobs: rows || [] });
+        }
+    );
+});
+
+// POST /api/careers/apply (Public: submits application with PDF resume)
+router.post('/careers/apply', (req, res) => {
+    uploadResume.single('resume')(req, res, (uploadErr) => {
+        if (uploadErr) {
+            return res.status(400).json({ success: false, error: uploadErr.message || 'Invalid resume file' });
+        }
+
+        const { fullName, email, phone, position, experienceLevel, portfolioUrl, coverMessage } = req.body || {};
+        const cleanName = String(fullName || '').trim();
+        const cleanEmail = String(email || '').trim();
+        const cleanPhone = String(phone || '').trim();
+        const cleanPosition = String(position || '').trim();
+        const cleanExp = String(experienceLevel || '').trim();
+        const cleanPortfolio = String(portfolioUrl || '').trim();
+        const cleanCover = String(coverMessage || '').trim();
+
+        const removeUploaded = () => {
+            if (req.file && req.file.path && fs.existsSync(req.file.path)) {
+                try { fs.unlinkSync(req.file.path); } catch (_) {}
+            }
+        };
+
+        if (cleanName.length < 2) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'Please enter your full name.' });
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+        }
+        if (cleanPhone.replace(/\D/g, '').length < 7) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'Please enter a valid phone number.' });
+        }
+        if (!cleanPosition) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'Please select or enter the position you are applying for.' });
+        }
+        if (!cleanExp) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'Please select your experience level.' });
+        }
+        if (cleanPortfolio && !/^https?:\/\/.+/i.test(cleanPortfolio)) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'LinkedIn / Portfolio URL must start with http:// or https://' });
+        }
+        if (!req.file) {
+            return res.status(400).json({ success: false, error: 'Please upload your resume in PDF format (max 5MB).' });
+        }
+        if (cleanCover.length < 10) {
+            removeUploaded();
+            return res.status(400).json({ success: false, error: 'Please write a short cover message (at least 10 characters).' });
+        }
+
+        const resumeUrl = `/uploads/resumes/${req.file.filename}`;
+        const resumeFilename = req.file.originalname || req.file.filename;
+
+        db.run(
+            `INSERT INTO career_applications (full_name, email, phone, position, experience_level, portfolio_url, resume_url, resume_filename, cover_message)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [cleanName, cleanEmail, cleanPhone, cleanPosition, cleanExp, cleanPortfolio, resumeUrl, resumeFilename, cleanCover],
+            function (err) {
+                if (err) {
+                    removeUploaded();
+                    return res.status(500).json({ success: false, error: 'Failed to submit application. Please try again.' });
+                }
+                res.json({
+                    success: true,
+                    id: this.lastID,
+                    message: 'Thank you! Your application has been received by our hiring team.'
+                });
+            }
+        );
+    });
+});
+
+// ADMIN CAREERS ENDPOINTS
+router.get('/admin/careers/jobs', requireAuth, (req, res) => {
+    db.all('SELECT * FROM job_openings ORDER BY id DESC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Failed to load job openings' });
+        res.json({ success: true, jobs: rows || [] });
+    });
+});
+
+router.post('/admin/careers/jobs', requireAuth, (req, res) => {
+    const { title, department, employment_type, location, description, is_active } = req.body || {};
+    if (!title || !String(title).trim() || !department || !String(department).trim()) {
+        return res.status(400).json({ success: false, error: 'Role title and department are required' });
+    }
+    db.run(
+        `INSERT INTO job_openings (title, department, employment_type, location, description, is_active) VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+            String(title).trim(),
+            String(department).trim(),
+            String(employment_type || 'Full-Time').trim(),
+            String(location || 'Bhubaneswar / Remote').trim(),
+            String(description || '').trim(),
+            is_active === false || is_active === 0 ? 0 : 1
+        ],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Failed to create job opening' });
+            res.json({ success: true, id: this.lastID });
+        }
+    );
+});
+
+router.put('/admin/careers/jobs/:id', requireAuth, (req, res) => {
+    const { title, department, employment_type, location, description, is_active } = req.body || {};
+    db.run(
+        `UPDATE job_openings SET title = COALESCE(?, title), department = COALESCE(?, department), employment_type = COALESCE(?, employment_type), location = COALESCE(?, location), description = COALESCE(?, description), is_active = COALESCE(?, is_active) WHERE id = ?`,
+        [
+            title !== undefined ? String(title).trim() : null,
+            department !== undefined ? String(department).trim() : null,
+            employment_type !== undefined ? String(employment_type).trim() : null,
+            location !== undefined ? String(location).trim() : null,
+            description !== undefined ? String(description).trim() : null,
+            is_active !== undefined ? (is_active ? 1 : 0) : null,
+            req.params.id
+        ],
+        function (err) {
+            if (err) return res.status(500).json({ success: false, error: 'Failed to update job opening' });
+            res.json({ success: true });
+        }
+    );
+});
+
+router.delete('/admin/careers/jobs/:id', requireAuth, (req, res) => {
+    db.run('DELETE FROM job_openings WHERE id = ?', [req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Failed to delete job opening' });
+        res.json({ success: true });
+    });
+});
+
+router.get('/admin/careers/applications', requireAuth, (req, res) => {
+    db.all('SELECT * FROM career_applications ORDER BY created_at DESC, id DESC', (err, rows) => {
+        if (err) return res.status(500).json({ success: false, error: 'Failed to load applications' });
+        res.json({ success: true, applications: rows || [] });
+    });
+});
+
+router.put('/admin/careers/applications/:id', requireAuth, (req, res) => {
+    const status = String((req.body && req.body.status) || 'reviewed').trim();
+    db.run('UPDATE career_applications SET status = ? WHERE id = ?', [status, req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Failed to update status' });
+        res.json({ success: true });
+    });
+});
+
+router.delete('/admin/careers/applications/:id', requireAuth, (req, res) => {
+    db.get('SELECT resume_url FROM career_applications WHERE id = ?', [req.params.id], (err, row) => {
+        db.run('DELETE FROM career_applications WHERE id = ?', [req.params.id], function (delErr) {
+            if (delErr) return res.status(500).json({ success: false, error: 'Failed to delete application' });
+            if (row && row.resume_url && row.resume_url.startsWith('/uploads/resumes/')) {
+                const filePath = path.join(resumesDir, path.basename(row.resume_url));
+                if (fs.existsSync(filePath)) {
+                    try { fs.unlinkSync(filePath); } catch (_) {}
+                }
+            }
+            res.json({ success: true });
+        });
     });
 });
 

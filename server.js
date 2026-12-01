@@ -53,6 +53,7 @@ function getCachedSiteConfig(callback) {
                     services: true,
                     about: true,
                     blog: true,
+                    careers: true,
                     contact: true,
                     ...(fileSettings.pageVisibility || {})
                 },
@@ -178,7 +179,7 @@ function applySiteConfigToHtml(html, pageName, config) {
     }
 
     // 2. Apply Zero-Blink Page Visibility (Strip disabled page links & sections before sending HTML)
-    const disabledPages = ['services', 'about', 'blog', 'contact'].filter(p => vis[p] === false);
+    const disabledPages = ['services', 'about', 'blog', 'careers', 'contact'].filter(p => vis[p] === false);
     disabledPages.forEach(page => {
         // Remove footer <li> wrappers containing a link to this page
         const liPattern = new RegExp(`<li\\b[^>]*>(?:(?!<\\/li>)[\\s\\S])*?href=["']\\/?${page}(?:\\.html)?(?:#[^"']*)?["'](?:(?!<\\/li>)[\\s\\S])*?<\\/li>\\s*`, 'gi');
@@ -339,7 +340,7 @@ function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
         const baseUrl = `${protocol}://${host}`;
 
         // Update canonical URLs to current host
-        html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|$))/g, baseUrl);
+        html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|careers|$))/g, baseUrl);
 
         if (pageName !== 'coming-soon.html' && pageName !== 'maintenance.html') {
             html = applySiteConfigToHtml(html, pageName, config);
@@ -363,6 +364,7 @@ function escapeHtmlAttr(str) {
 app.get(['/', '/index.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'index.html'));
 app.get(['/about', '/about.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html', 'about'));
 app.get(['/services', '/services.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html', 'services'));
+app.get(['/careers', '/careers.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'careers.html', 'careers'));
 app.get(['/contact', '/contact.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
 app.get(['/blog', '/blog.html'], (req, res) => {
     getCachedSiteConfig((err, config) => {
@@ -459,6 +461,7 @@ app.get('/sitemap.xml', (req, res) => {
         const staticPages = [''];
         if (isPageVisible(config, 'about')) staticPages.push('about');
         if (isPageVisible(config, 'services')) staticPages.push('services');
+        if (isPageVisible(config, 'careers')) staticPages.push('careers');
         if (isPageVisible(config, 'contact')) staticPages.push('contact');
         if (isPageVisible(config, 'blog')) staticPages.push('blog');
 

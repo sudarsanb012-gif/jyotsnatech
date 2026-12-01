@@ -130,6 +130,34 @@ db.serialize(() => {
         logged_out_at DATETIME
     )`);
 
+    // 2c. Confirmed Job Openings table (Careers)
+    db.run(`CREATE TABLE IF NOT EXISTS job_openings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        department TEXT NOT NULL,
+        employment_type TEXT DEFAULT 'Full-Time',
+        location TEXT DEFAULT 'Bhubaneswar / Remote',
+        description TEXT,
+        is_active INTEGER DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
+    // 2d. Career Applications table
+    db.run(`CREATE TABLE IF NOT EXISTS career_applications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        full_name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        position TEXT NOT NULL,
+        experience_level TEXT NOT NULL,
+        portfolio_url TEXT,
+        resume_url TEXT,
+        resume_filename TEXT,
+        cover_message TEXT NOT NULL,
+        status TEXT DEFAULT 'new',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
     // 3. Leads table (Contact Form)
     db.run(`CREATE TABLE IF NOT EXISTS leads (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

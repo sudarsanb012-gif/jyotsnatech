@@ -98,6 +98,11 @@
                 <span>Blog</span>
             </button>
 
+            <button class="nav-item" data-section="careers">
+                <span class="material-symbols-outlined">work</span>
+                <span>Careers</span>
+            </button>
+
             <button class="nav-item" data-section="media">
                 <span class="material-symbols-outlined">perm_media</span>
                 <span>Media Library</span>
@@ -528,6 +533,17 @@
                                 <span class="toggle-slider"></span>
                             </label>
                         </div>
+
+                        <div class="toggle-row" style="margin-bottom: 0;">
+                            <div class="toggle-info">
+                                <div class="toggle-name">Careers Page (<code>/careers</code>)</div>
+                                <div class="toggle-desc">Show or completely hide the Careers page and all Careers navigation links.</div>
+                            </div>
+                            <label class="toggle-switch" aria-label="Toggle Careers page visibility">
+                                <input type="checkbox" id="vis-careers" onchange="togglePageVisibility('careers', this.checked)" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -631,6 +647,61 @@
                             </div>
                         </div>
                         <div id="sc-faq-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: CAREERS -->
+            <section class="admin-section" id="sec-careers">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Careers &amp; Recruitment</h2>
+                        <p class="section-subtitle">Manage confirmed job openings and review candidate applications with uploaded PDF resumes.</p>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Confirmed Job Openings</h3>
+                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Only active roles listed here are shown on <code>/careers</code>.</p>
+                    </div>
+                    <div class="card-body">
+                        <form onsubmit="handleAddCareerJob(event)" style="padding:16px; border:1px solid #e2e8f0; border-radius:14px; background:#f8fafc; margin-bottom:18px;">
+                            <div style="font-size:12px; font-weight:700; color:#1e3a8a; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em;">Add Confirmed Role</div>
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                                <div class="admin-input-group" style="margin-bottom:0;"><label class="admin-label">Role Title</label><input class="admin-input" type="text" id="car-job-title" required placeholder="e.g. Email Deliverability Engineer" /></div>
+                                <div class="admin-input-group" style="margin-bottom:0;"><label class="admin-label">Department</label><input class="admin-input" type="text" id="car-job-dept" required placeholder="e.g. Infrastructure" /></div>
+                                <div class="admin-input-group" style="margin-bottom:0;"><label class="admin-label">Employment Type</label>
+                                    <select class="admin-input" id="car-job-type">
+                                        <option value="Full-Time">Full-Time</option>
+                                        <option value="Part-Time">Part-Time</option>
+                                        <option value="Contract">Contract</option>
+                                        <option value="Internship">Internship</option>
+                                    </select>
+                                </div>
+                                <div class="admin-input-group" style="margin-bottom:0;"><label class="admin-label">Location</label><input class="admin-input" type="text" id="car-job-loc" value="Bhubaneswar / Remote" /></div>
+                            </div>
+                            <div class="admin-input-group" style="margin-top:12px;"><label class="admin-label">Short Description</label><textarea class="admin-textarea" id="car-job-desc" style="min-height:56px;" placeholder="Key responsibilities or requirements..."></textarea></div>
+                            <button type="submit" class="btn btn-primary" style="padding:8px 18px; font-size:12px;">+ Add Confirmed Opening</button>
+                        </form>
+                        <div id="careerJobsList" style="display:flex; flex-direction:column; gap:10px;">
+                            <div style="text-align:center; color:#64748b; padding:16px; font-size:13px;">Loading confirmed openings...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h3 class="card-title">Candidate Applications</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Applications and PDF resumes submitted via the Careers page.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="loadCareersAdmin()" style="padding:6px 12px; font-size:12px;">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="careerAppsList" style="display:flex; flex-direction:column; gap:12px;">
+                            <div style="text-align:center; color:#64748b; padding:16px; font-size:13px;">Loading applications...</div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1309,6 +1380,7 @@
                 team: 'Engineering Leadership',
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
+                careers: 'Careers & Recruitment',
                 'home-content': 'Home Content',
                 'service-faqs': 'Services FAQs',
                 promo: 'Promotion Bar & Popup',
@@ -1360,6 +1432,7 @@
             else if (sec === 'team') loadTeam();
             else if (sec === 'testimonials') loadTestimonials();
             else if (sec === 'blog') loadBlog();
+            else if (sec === 'careers') loadCareersAdmin();
             else if (sec === 'promo') loadSettings();
             else if (sec === 'home-content') loadHomeContentSection();
             else if (sec === 'service-faqs') loadServiceFaqs();
@@ -2167,6 +2240,7 @@
                 services: document.getElementById('vis-services') ? document.getElementById('vis-services').checked : true,
                 about: document.getElementById('vis-about') ? document.getElementById('vis-about').checked : true,
                 blog: document.getElementById('vis-blog') ? document.getElementById('vis-blog').checked : true,
+                careers: document.getElementById('vis-careers') ? document.getElementById('vis-careers').checked : true,
                 contact: document.getElementById('vis-contact') ? document.getElementById('vis-contact').checked : true
             };
         }
@@ -2220,6 +2294,7 @@
                 if (document.getElementById('vis-services')) document.getElementById('vis-services').checked = vis.services !== false;
                 if (document.getElementById('vis-about')) document.getElementById('vis-about').checked = vis.about !== false;
                 if (document.getElementById('vis-blog')) document.getElementById('vis-blog').checked = vis.blog !== false;
+                if (document.getElementById('vis-careers')) document.getElementById('vis-careers').checked = vis.careers !== false;
                 if (document.getElementById('vis-contact')) document.getElementById('vis-contact').checked = vis.contact !== false;
 
                 const promo = rawSettings.promo || {};
@@ -2237,6 +2312,146 @@
                 updatePopupPreviews();
             } catch (e) {
                 console.error(e);
+            }
+        }
+
+        // Careers Management
+        async function loadCareersAdmin() {
+            const jobsBox = document.getElementById('careerJobsList');
+            const appsBox = document.getElementById('careerAppsList');
+            try {
+                const [jRes, aRes] = await Promise.all([
+                    fetch('/api/admin/careers/jobs'),
+                    fetch('/api/admin/careers/applications')
+                ]);
+                const jData = await jRes.json();
+                const aData = await aRes.json();
+                const jobs = (jData && jData.jobs) || [];
+                const apps = (aData && aData.applications) || [];
+
+                if (jobsBox) {
+                    jobsBox.innerHTML = jobs.length === 0
+                        ? '<div style="text-align:center; color:#64748b; padding:16px; border:1px dashed #cbd5e1; border-radius:12px; font-size:13px;">No confirmed openings added yet. Add a role above when confirmed by the company.</div>'
+                        : jobs.map(j => `
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 14px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
+                                <div>
+                                    <div style="font-size:14px; font-weight:700; color:#0f172a;">${escapeHtml(j.title)}</div>
+                                    <div style="font-size:12px; color:#475569; margin-top:2px;">${escapeHtml(j.department)} &bull; ${escapeHtml(j.employment_type)} &bull; ${escapeHtml(j.location || '')}</div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <button type="button" class="btn btn-secondary" onclick="toggleCareerJobActive(${j.id}, ${j.is_active ? 0 : 1})" style="padding:5px 12px; font-size:11.5px; color:${j.is_active ? '#166534' : '#64748b'}; background:${j.is_active ? '#dcfce7' : '#f1f5f9'}; border-color:${j.is_active ? '#bbf7d0' : '#cbd5e1'};">
+                                        ${j.is_active ? 'Active' : 'Hidden'}
+                                    </button>
+                                    <button type="button" class="icon-btn danger" onclick="deleteCareerJob(${j.id})" title="Delete role">
+                                        <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                }
+
+                if (appsBox) {
+                    appsBox.innerHTML = apps.length === 0
+                        ? '<div style="text-align:center; color:#64748b; padding:18px; border:1px dashed #cbd5e1; border-radius:12px; font-size:13px;">No applications received yet.</div>'
+                        : apps.map(a => `
+                            <div style="padding:14px 16px; border:1px solid #e2e8f0; border-radius:12px; background:#ffffff;">
+                                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+                                    <div>
+                                        <div style="font-size:14.5px; font-weight:800; color:#0f172a;">${escapeHtml(a.full_name)} <span style="font-weight:600; font-size:12px; color:#2563eb;">— ${escapeHtml(a.position)}</span></div>
+                                        <div style="font-size:12px; color:#475569; margin-top:2px;">
+                                            <a href="mailto:${escapeHtml(a.email)}" style="color:#2563eb; text-decoration:none;">${escapeHtml(a.email)}</a> &bull;
+                                            <a href="tel:${escapeHtml(a.phone)}" style="color:#0f172a; text-decoration:none;">${escapeHtml(a.phone)}</a> &bull;
+                                            Exp: ${escapeHtml(a.experience_level)}
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <select onchange="updateCareerAppStatus(${a.id}, this.value)" class="admin-input" style="padding:5px 10px; font-size:12px; width:auto;">
+                                            <option value="new" ${a.status === 'new' ? 'selected' : ''}>New</option>
+                                            <option value="reviewed" ${a.status === 'reviewed' ? 'selected' : ''}>Reviewed</option>
+                                            <option value="shortlisted" ${a.status === 'shortlisted' ? 'selected' : ''}>Shortlisted</option>
+                                            <option value="archived" ${a.status === 'archived' ? 'selected' : ''}>Archived</option>
+                                        </select>
+                                        <button type="button" class="icon-btn danger" onclick="deleteCareerApp(${a.id})" title="Delete application">
+                                            <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p style="font-size:12.5px; color:#334155; line-height:1.55; margin:6px 0 10px; background:#f8fafc; padding:10px 12px; border-radius:8px;">${escapeHtml(a.cover_message)}</p>
+                                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px;">
+                                    ${a.resume_url ? `<a href="${escapeHtml(a.resume_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 12px; font-size:11.5px; text-decoration:none;">View PDF Resume (${escapeHtml(a.resume_filename || 'resume.pdf')}) ↗</a>` : ''}
+                                    ${a.portfolio_url ? `<a href="${escapeHtml(a.portfolio_url)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb; font-weight:600; text-decoration:none;">LinkedIn / Portfolio ↗</a>` : ''}
+                                    <span style="color:#64748b; margin-left:auto;">${escapeHtml(a.created_at || '')}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load careers data', 'error');
+            }
+        }
+
+        async function handleAddCareerJob(e) {
+            e.preventDefault();
+            const payload = {
+                title: document.getElementById('car-job-title').value.trim(),
+                department: document.getElementById('car-job-dept').value.trim(),
+                employment_type: document.getElementById('car-job-type').value,
+                location: document.getElementById('car-job-loc').value.trim(),
+                description: document.getElementById('car-job-desc').value.trim()
+            };
+            const res = await fetch('/api/admin/careers/jobs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                e.target.reset();
+                document.getElementById('car-job-loc').value = 'Bhubaneswar / Remote';
+                showToast('Confirmed role added');
+                loadCareersAdmin();
+            } else {
+                showToast(data.error || 'Failed to add role', 'error');
+            }
+        }
+
+        async function toggleCareerJobActive(id, nextState) {
+            const res = await fetch(`/api/admin/careers/jobs/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_active: nextState })
+            });
+            if (res.ok) {
+                showToast(nextState ? 'Role is now visible on /careers' : 'Role hidden from /careers');
+                loadCareersAdmin();
+            }
+        }
+
+        async function deleteCareerJob(id) {
+            if (!confirm('Delete this job opening?')) return;
+            const res = await fetch(`/api/admin/careers/jobs/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast('Job opening deleted');
+                loadCareersAdmin();
+            }
+        }
+
+        async function updateCareerAppStatus(id, status) {
+            const res = await fetch(`/api/admin/careers/applications/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            if (res.ok) showToast('Application status updated');
+        }
+
+        async function deleteCareerApp(id) {
+            if (!confirm('Delete this application and its uploaded resume?')) return;
+            const res = await fetch(`/api/admin/careers/applications/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast('Application deleted');
+                loadCareersAdmin();
             }
         }
 

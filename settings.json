@@ -13,6 +13,7 @@
     "services": true,
     "about": true,
     "blog": true,
+    "careers": true,
     "contact": true
   },
   "promo": {
