@@ -954,6 +954,8 @@ async function initContactDetailsHydration() {
   const phoneEl = document.getElementById('verified-contact-phone');
   const waEl = document.getElementById('verified-whatsapp-link');
   const addrEl = document.getElementById('verified-contact-address');
+  const mapWrapper = document.getElementById('verified-map-wrapper');
+  const mapEl = document.getElementById('verified-contact-map');
   const hoursCard = document.getElementById('verified-hours-card');
   const hoursEl = document.getElementById('verified-contact-hours');
   if (!emailEl && !phoneEl && !addrEl) return;
@@ -977,6 +979,14 @@ async function initContactDetailsHydration() {
     }
     if (addrEl && contact.address) {
       addrEl.textContent = contact.address;
+    }
+    if (mapWrapper && mapEl) {
+      if (contact.showMap === false) {
+        mapWrapper.classList.add('hidden');
+      } else if (contact.mapLink && /^https:\/\/(www\.)?google\.com\/maps/i.test(contact.mapLink)) {
+        mapEl.src = contact.mapLink;
+        mapWrapper.classList.remove('hidden');
+      }
     }
     if (hoursCard && hoursEl && contact.businessHours) {
       hoursEl.textContent = contact.businessHours;
