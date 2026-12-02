@@ -859,20 +859,22 @@
       const barCls = ROLE_ACCENT_BARS[idx % ROLE_ACCENT_BARS.length];
       const descText = stripCareerHtmlToText(role.description || '');
       const reqList = Array.isArray(role.reqPoints) ? role.reqPoints.slice(0, 2) : [];
-      const reqPreview = reqList.length
-        ? `<div class="pt-2 space-y-1.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Key Requirements</div>
-            <ul class="space-y-1">
-              ${reqList.map(r => `<li class="flex items-start gap-2 text-[11.5px] text-slate-600 leading-snug"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span><span class="line-clamp-1">${escapeCareerHtml(r)}</span></li>`).join('')}
-            </ul>
-           </div>`
-        : '';
+      const reqPreview = `
+        <div class="pt-2.5 space-y-1.5 min-h-[66px]">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Key Requirements</div>
+          ${reqList.length
+            ? `<ul class="space-y-1">
+                ${reqList.map(r => `<li class="flex items-center gap-2 text-[11.5px] text-slate-600 leading-snug"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0"></span><span class="truncate flex-1 min-w-0">${escapeCareerHtml(r)}</span></li>`).join('')}
+               </ul>`
+            : `<p class="text-[11.5px] text-slate-500 truncate">Click below to view full role requirements...</p>`}
+        </div>
+      `;
 
       return `
-        <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="cursor-pointer holo-card card-3d hover-lift bg-white/95 rounded-3xl border border-slate-200/90 hover:border-blue-400 overflow-hidden shadow-xs flex flex-col justify-between group">
-          <div class="h-1 w-full bg-gradient-to-r ${barCls}"></div>
+        <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="h-full cursor-pointer holo-card card-3d hover-lift bg-white/95 rounded-3xl border border-slate-200/90 hover:border-blue-400 overflow-hidden shadow-xs flex flex-col justify-between group">
+          <div class="h-1 w-full bg-gradient-to-r ${barCls} shrink-0"></div>
           <div class="p-6 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-3">
+            <div class="space-y-3 min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.department)}</span>
                 <div class="flex items-center gap-1.5">
@@ -881,15 +883,15 @@
                 </div>
               </div>
 
-              <div>
-                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">${escapeCareerHtml(role.title)}</h3>
-                ${descText ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 mt-1.5">${escapeCareerHtml(descText)}</p>` : ''}
+              <div class="min-w-0">
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug truncate">${escapeCareerHtml(role.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed truncate mt-1.5 min-h-[22px]">${descText ? escapeCareerHtml(descText) : 'Explore responsibilities and role overview...'}</p>
               </div>
 
               ${reqPreview}
             </div>
 
-            <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
+            <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600 shrink-0">
               <span>View Details &amp; Apply</span>
               <span class="w-7 h-7 rounded-full bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white flex items-center justify-center transition-colors" aria-hidden="true">→</span>
             </div>
