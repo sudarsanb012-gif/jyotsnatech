@@ -2002,6 +2002,7 @@ function renderTestimonialCard(cardElem, data) {
         <div>
           <h4 class="text-xs font-bold text-slate-900">${data.author}</h4>
           <p class="text-[11px] text-slate-400 font-medium">${data.role}</p>
+          <div class="text-amber-400 text-xs mt-0.5 tracking-wide" aria-label="5 out of 5 stars">${data.stars || '★★★★★'}</div>
         </div>
       </div>
     `;
