@@ -196,7 +196,7 @@
     <!-- =========================================================================
          SECTION 1: BLOG HERO
          ========================================================================= -->
-    <section id="home" class="relative z-10 flex flex-col justify-center items-center pt-28 pb-12 sm:pt-32 sm:pb-16 px-6 lg:px-12 bg-transparent border-b border-slate-200/50 text-slate-800 overflow-hidden" data-purpose="hero-presentation">
+    <section id="home" class="relative z-10 flex flex-col justify-center items-center pt-24 pb-8 sm:pt-28 sm:pb-10 px-6 lg:px-12 bg-transparent border-b border-slate-200/50 text-slate-800 overflow-hidden" data-purpose="hero-presentation">
       <canvas id="hero-3d-stage-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
       <div class="relative z-10 text-center max-w-4xl mx-auto space-y-2.5">
@@ -239,10 +239,10 @@
     <!-- =========================================================================
          SECTION 3: SEARCH, CATEGORY FILTERS & LATEST ARTICLES (Live CMS Feed)
          ========================================================================= -->
-    <section id="articles" class="relative z-10 py-16 sm:py-24 bg-transparent">
+    <section id="articles" class="relative z-10 pt-8 pb-14 sm:pt-10 sm:pb-20 bg-transparent">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
 
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-7">
           <div>
             <div class="site-preheading mb-3">
               <span class="site-preheading-dot"></span>
@@ -265,28 +265,10 @@
           </div>
         </div>
 
-        <!-- 7 Requested Category Filters -->
-        <div id="blog-category-filters" class="flex flex-wrap gap-2.5 mb-12" role="group" aria-label="Filter articles by category">
+        <!-- Dynamic Category Filters (Populated from Backend Articles) -->
+        <div id="blog-category-filters" class="flex flex-wrap gap-2.5 mb-8" role="group" aria-label="Filter articles by category">
           <button type="button" data-category="All Articles" aria-pressed="true" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-sm transition cursor-pointer">
             All Articles
-          </button>
-          <button type="button" data-category="Email Marketing" aria-pressed="false" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            Email Marketing
-          </button>
-          <button type="button" data-category="Email Deliverability" aria-pressed="false" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            Email Deliverability
-          </button>
-          <button type="button" data-category="Marketing Automation" aria-pressed="false" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            Marketing Automation
-          </button>
-          <button type="button" data-category="SMTP & Infrastructure" aria-pressed="false" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            SMTP &amp; Infrastructure
-          </button>
-          <button type="button" data-category="Web Development" aria-pressed="false" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            Web Development
-          </button>
-          <button type="button" data-category="Digital Technology" aria-pressed="false" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer">
-            Digital Technology
           </button>
         </div>
 
@@ -616,6 +598,6 @@
 
   <script src="/js/rocket-points.js"></script>
   <script src="/js/holoscan.js"></script>
-  <script src="/js/script.js?v=socials_sync_20261203"></script>
+  <script src="/js/script.js?v=blog_filters_20261203"></script>
 </body>
 </html>

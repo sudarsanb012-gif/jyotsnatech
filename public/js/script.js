@@ -1388,24 +1388,45 @@ function initBlogPage() {
     featuredSection.classList.remove('hidden');
   };
 
-  catButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
+  const filterContainer = document.getElementById('blog-category-filters');
+
+  const renderCategoryFilters = (posts) => {
+    if (!filterContainer) return;
+    const uniqueTags = [...new Set(
+      (posts || []).map(p => String(p.tag || '').trim()).filter(Boolean)
+    )];
+    const categories = ['All Articles', ...uniqueTags];
+    filterContainer.innerHTML = categories.map(cat => {
+      const active = cat === activeCategory;
+      const cls = active
+        ? 'blog-cat-btn px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white border border-blue-600 shadow-sm transition cursor-pointer'
+        : 'blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold bg-white/90 text-slate-700 border border-slate-200 hover:border-blue-400 transition cursor-pointer';
+      return `<button type="button" data-category="${escapeHtmlText(cat)}" aria-pressed="${active}" class="${cls}">${escapeHtmlText(cat)}</button>`;
+    }).join('');
+  };
+
+  if (filterContainer) {
+    filterContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.blog-cat-btn');
+      if (!btn) return;
       activeCategory = btn.dataset.category || 'All Articles';
       visibleCount = 6;
-      catButtons.forEach(b => {
+      filterContainer.querySelectorAll('.blog-cat-btn').forEach(b => {
         const active = b === btn;
         b.setAttribute('aria-pressed', String(active));
         b.classList.toggle('bg-blue-600', active);
         b.classList.toggle('text-white', active);
         b.classList.toggle('border-blue-600', active);
         b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('font-bold', active);
+        b.classList.toggle('font-semibold', !active);
         b.classList.toggle('bg-white/90', !active);
         b.classList.toggle('text-slate-700', !active);
         b.classList.toggle('border-slate-200', !active);
       });
       renderPosts();
     });
-  });
+  }
 
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -1426,6 +1447,7 @@ function initBlogPage() {
     .then(res => res.json())
     .then(data => {
       allPosts = (data && data.posts) || [];
+      renderCategoryFilters(allPosts);
       renderFeatured(allPosts);
       renderPosts();
     })
