@@ -83,7 +83,7 @@ function getCachedSiteConfig(callback) {
             lastConfigCacheTime = Date.now();
             callback(null, merged);
         } catch (e) {
-            callback(e, { general: {}, pageVisibility: { services: true, about: true, blog: true, contact: true }, homeContent: {} });
+            callback(e, { general: {}, pageVisibility: { services: true, about: true, blog: true, careers: true, contact: true }, homeContent: {} });
         }
     });
 }

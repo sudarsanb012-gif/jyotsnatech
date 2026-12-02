@@ -803,69 +803,6 @@
       }
     }
 
-    const TALENT_POOL_PROFILES = [
-      {
-        title: 'Email Deliverability & SMTP Engineer',
-        department: 'Infrastructure',
-        employment_type: 'Full-Time',
-        location: 'Bhubaneswar / Remote',
-        statusLabel: 'Bhubaneswar / Remote',
-        isConfirmed: false,
-        description: 'Architect and monitor dedicated SMTP/MTA servers, IP warming schedules, DNS authentication, and ISP feedback loops for high-volume senders.',
-        requirements: [
-          'Hands-on knowledge of SMTP, Postfix/PowerMTA, and mail queue management',
-          'Strong command of SPF, DKIM, DMARC, and BIMI DNS configuration',
-          'Experience analysing bounce logs, headers, and sender reputation telemetry',
-          'Comfort working with Linux servers and automated monitoring scripts'
-        ]
-      },
-      {
-        title: 'Full-Stack Web & PHP Developer',
-        department: 'Engineering',
-        employment_type: 'Full-Time',
-        location: 'Bhubaneswar / Remote',
-        statusLabel: 'Bhubaneswar / Remote',
-        isConfirmed: false,
-        description: 'Build responsive corporate web platforms, custom PHP/Node backends, REST APIs, and structured SQL database applications.',
-        requirements: [
-          'Proficiency in PHP, JavaScript (ES6+), HTML5, and Tailwind CSS / modern CSS',
-          'Experience with MySQL / PostgreSQL / SQLite schema design and query tuning',
-          'Ability to integrate third-party webhooks, forms, and authentication flows',
-          'Focus on clean, maintainable code and cross-device responsiveness'
-        ]
-      },
-      {
-        title: 'Digital Marketing & Automation Specialist',
-        department: 'Growth & Campaigns',
-        employment_type: 'Full-Time',
-        location: 'Bhubaneswar / Remote',
-        statusLabel: 'Bhubaneswar / Remote',
-        isConfirmed: false,
-        description: 'Plan structured email campaigns, segmentation strategies, drip workflows, and conversion-focused campaign reporting for B2B & SaaS clients.',
-        requirements: [
-          'Practical experience with bulk email marketing and lifecycle drip automation',
-          'Strong copywriting, list hygiene, and A/B testing discipline',
-          'Familiarity with analytics, UTM tracking, and deliverability best practices',
-          'Clear client communication and campaign scheduling skills'
-        ]
-      },
-      {
-        title: 'UI/UX & Conversion Designer',
-        department: 'Design',
-        employment_type: 'Full-Time',
-        location: 'Bhubaneswar / Remote',
-        statusLabel: 'Bhubaneswar / Remote',
-        isConfirmed: false,
-        description: 'Design clean, modern landing pages, responsive email templates, and intuitive dashboard interfaces aligned with brand clarity.',
-        requirements: [
-          'Strong portfolio demonstrating responsive web and landing page design',
-          'Proficiency in Figma and translating layouts cleanly for developers',
-          'Understanding of typography, whitespace, accessibility, and mobile UX',
-          'Eye for minimal corporate aesthetics without visual clutter'
-        ]
-      }
-    ];
-
     let renderedRoleItems = [];
 
     const ROLE_ACCENT_BARS = [
@@ -909,6 +846,29 @@
               <span>View Requirements &amp; Apply</span>
               <span class="w-7 h-7 rounded-full bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white flex items-center justify-center transition-colors" aria-hidden="true">→</span>
             </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNoVacanciesHtml() {
+      return `
+        <div class="max-w-3xl mx-auto holo-card bg-white/95 rounded-3xl border border-slate-200/90 p-8 sm:p-10 text-center shadow-sm space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold uppercase tracking-wider">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>No Vacancies Right Now</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            No Vacancies Right Now
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
+            We do not have any open positions listed at the moment. You can still submit your resume and details in the application form below, and our team will reach out when a matching role opens.
+          </p>
+          <div class="pt-2">
+            <a href="#application-form" onclick="selectCareerPosition('Open Application / General Talent Pool')" class="holo-btn-primary inline-flex items-center gap-2 px-6 py-3 text-xs font-extrabold uppercase tracking-wider rounded-xl">
+              <span>Submit Open Application</span>
+              <span aria-hidden="true">↓</span>
+            </a>
           </div>
         </div>
       `;
@@ -971,29 +931,30 @@
       const subtitleEl = document.getElementById('opportunities-subtitle');
       if (!container) return;
 
+      const openOpt = '<option value="Open Application / General Talent Pool">Open Application / General Talent Pool</option>';
+
       try {
         const res = await fetch('/api/careers/jobs', { cache: 'no-store' });
         const data = await res.json();
         const jobs = (data && data.success && Array.isArray(data.jobs)) ? data.jobs : [];
 
-        if (preheadingEl) preheadingEl.textContent = 'Open Roles';
-        if (subtitleEl) {
-          subtitleEl.textContent = 'Explore roles across infrastructure, engineering, growth, and design. Click any role card to view full requirements and apply.';
-        }
-
         if (jobs.length === 0) {
-          renderedRoleItems = TALENT_POOL_PROFILES;
-          if (select) {
-            const roleOpts = renderedRoleItems.map(r => `<option value="${escapeCareerHtml(r.title)}">${escapeCareerHtml(r.title)} (${escapeCareerHtml(r.department)})</option>`).join('');
-            const openOpt = '<option value="Open Application / General Talent Pool">Open Application / General Talent Pool</option>';
-            select.innerHTML = roleOpts + openOpt;
+          renderedRoleItems = [];
+          if (preheadingEl) preheadingEl.textContent = 'Hiring Status';
+          if (subtitleEl) {
+            subtitleEl.textContent = 'Current career vacancy availability at Jyotsna Tech Digital Ventures Pvt. Ltd.';
           }
-          container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((r, idx) => renderRoleCardHtml(r, idx, false)).join('')}</div>`;
+          if (select) select.innerHTML = openOpt;
+          container.innerHTML = renderNoVacanciesHtml();
           return;
         }
 
+        if (preheadingEl) preheadingEl.textContent = 'Open Roles';
+        if (subtitleEl) {
+          subtitleEl.textContent = 'Explore currently open positions at Jyotsna Tech Digital Ventures Pvt. Ltd. Click any role card to view requirements and apply.';
+        }
+
         if (select) {
-          const openOpt = '<option value="Open Application / General Talent Pool">Open Application / General Talent Pool</option>';
           const jobOpts = jobs.map(j => `<option value="${escapeCareerHtml(j.title)}">${escapeCareerHtml(j.title)} (${escapeCareerHtml(j.department)})</option>`).join('');
           select.innerHTML = jobOpts + openOpt;
         }
@@ -1001,17 +962,19 @@
         renderedRoleItems = jobs.map(j => ({
           ...j,
           isConfirmed: true,
-          statusLabel: 'Confirmed Open Role',
+          statusLabel: j.location || 'Open Role',
           requirements: j.description ? j.description.split(/\n|;/).map(s => s.trim()).filter(Boolean) : []
         }));
 
         container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((job, idx) => renderRoleCardHtml(job, idx, true)).join('')}</div>`;
       } catch (e) {
+        renderedRoleItems = [];
+        if (preheadingEl) preheadingEl.textContent = 'Hiring Status';
         if (subtitleEl) {
-          subtitleEl.textContent = 'Explore roles across engineering, infrastructure, growth, and design or submit your resume below.';
+          subtitleEl.textContent = 'Unable to retrieve openings right now. You can still submit your resume below.';
         }
-        renderedRoleItems = TALENT_POOL_PROFILES;
-        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((r, idx) => renderRoleCardHtml(r, idx, false)).join('')}</div>`;
+        if (select) select.innerHTML = openOpt;
+        container.innerHTML = renderNoVacanciesHtml();
       }
     }
 

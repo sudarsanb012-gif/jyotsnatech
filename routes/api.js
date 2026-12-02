@@ -382,9 +382,12 @@ router.get('/admin/overview', requireAuth, (req, res) => {
                 db.get('SELECT COUNT(*) as total FROM blog_posts', (err5, row5) => {
                     data.blogTotal = (row5 && row5.total) || 0;
 
-                    db.all('SELECT * FROM leads ORDER BY id DESC LIMIT 5', (err6, recentLeads) => {
-                        data.recentLeads = recentLeads || [];
-                        res.json({ success: true, stats: data });
+                    db.get("SELECT COUNT(*) as total FROM career_applications WHERE status = 'new'", (err5b, row5b) => {
+                        data.careerAppsNew = (row5b && row5b.total) || 0;
+                        db.all('SELECT * FROM leads ORDER BY id DESC LIMIT 5', (err6, recentLeads) => {
+                            data.recentLeads = recentLeads || [];
+                            res.json({ success: true, stats: data });
+                        });
                     });
                 });
             });
@@ -882,7 +885,14 @@ router.delete('/admin/media/:filename', requireAuth, (req, res) => {
 // ==========================================
 
 // GET /api/careers/jobs (Public: returns only company-confirmed active roles)
-router.get('/careers/jobs', (req, res) => {
+router.get('/careers/jobs', async (req, res) => {
+    try {
+        const settings = await getMergedSettings();
+        if (settings && settings.pageVisibility && settings.pageVisibility.careers === false) {
+            return res.status(404).json({ success: false, error: 'Careers page is currently unavailable' });
+        }
+    } catch (_) {}
+
     db.all(
         'SELECT id, title, department, employment_type, location, description, created_at FROM job_openings WHERE is_active = 1 ORDER BY id DESC',
         (err, rows) => {
@@ -893,7 +903,14 @@ router.get('/careers/jobs', (req, res) => {
 });
 
 // POST /api/careers/apply (Public: submits application with PDF resume)
-router.post('/careers/apply', (req, res) => {
+router.post('/careers/apply', async (req, res) => {
+    try {
+        const settings = await getMergedSettings();
+        if (settings && settings.pageVisibility && settings.pageVisibility.careers === false) {
+            return res.status(404).json({ success: false, error: 'Careers page is currently unavailable' });
+        }
+    } catch (_) {}
+
     uploadResume.single('resume')(req, res, (uploadErr) => {
         if (uploadErr) {
             return res.status(400).json({ success: false, error: uploadErr.message || 'Invalid resume file' });
