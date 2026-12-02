@@ -45,7 +45,7 @@ function getCachedSiteConfig(callback) {
         } catch (_) {}
     }
 
-    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent', 'serviceContent')", (err, rows) => {
+    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent', 'serviceContent', 'socials')", (err, rows) => {
         try {
             const merged = {
                 general: { ...(fileSettings.general || {}) },
@@ -58,7 +58,8 @@ function getCachedSiteConfig(callback) {
                     ...(fileSettings.pageVisibility || {})
                 },
                 homeContent: { ...(fileSettings.homeContent || {}) },
-                serviceContent: fileSettings.serviceContent || null
+                serviceContent: fileSettings.serviceContent || null,
+                socials: Array.isArray(fileSettings.socials) ? fileSettings.socials : []
             };
 
             if (!err && Array.isArray(rows)) {
@@ -74,6 +75,8 @@ function getCachedSiteConfig(callback) {
                             merged.homeContent = { ...merged.homeContent, ...parsed };
                         } else if (row.key === 'serviceContent') {
                             merged.serviceContent = parsed;
+                        } else if (row.key === 'socials' && Array.isArray(parsed)) {
+                            merged.socials = parsed;
                         }
                     } catch (_) {}
                 });
