@@ -190,6 +190,32 @@ function applySiteConfigToHtml(html, pageName, config) {
         html = html.replace(linkPattern, '');
     });
 
+    // 2b. Sync Social Media Links & Visibility from settings.socials across all pages
+    const socials = Array.isArray(config && config.socials) ? config.socials : [];
+    if (socials.length > 0) {
+        const socialMatchers = {
+            linkedin: /linkedin\.com/i,
+            x: /(x\.com|twitter\.com)/i,
+            instagram: /instagram\.com/i,
+            facebook: /facebook\.com/i,
+            youtube: /youtube\.com|youtu\.be/i,
+            github: /github\.com/i
+        };
+        html = html.replace(/<a\b([^>]*\bhref=["'])([^"']+)(["'][^>]*)>/gi, (full, pre, href, post) => {
+            const match = socials.find(s => {
+                const id = String(s.id || '').toLowerCase();
+                const rx = socialMatchers[id];
+                return rx ? rx.test(href) : false;
+            });
+            if (!match) return full;
+            const nextHref = match.url ? escapeHtmlAttr(match.url) : href;
+            if (match.visible === false) {
+                return `<a${pre}${nextHref}${post} style="display:none !important;">`;
+            }
+            return `<a${pre}${nextHref}${post}>`;
+        });
+    }
+
     if (pageName === 'index.html' && vis.blog === false) {
         html = html.replace(/<section\b[^>]*\bid=["']blog["'][^>]*>(?:(?!<\/section>)[\s\S])*?<\/section>\s*/gi, '');
     }
