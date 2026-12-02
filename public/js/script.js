@@ -1135,7 +1135,7 @@ async function initContactDetailsHydration() {
         youtube: /youtube\.com|youtu\.be/i,
         github: /github\.com/i
       };
-      document.querySelectorAll('a[aria-label], .site-footer-light a, #contact-social-card a, #careers-connect-card a, #presence .presence-social-card a').forEach(a => {
+      document.querySelectorAll('main a[href], footer a[href]').forEach(a => {
         const href = a.getAttribute('href') || '';
         const aria = (a.getAttribute('aria-label') || '').toLowerCase();
         const match = socials.find(s => {
