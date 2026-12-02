@@ -45,7 +45,7 @@ function getCachedSiteConfig(callback) {
         } catch (_) {}
     }
 
-    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent', 'serviceContent', 'socials')", (err, rows) => {
+    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent', 'serviceContent', 'socials', 'contact')", (err, rows) => {
         try {
             const merged = {
                 general: { ...(fileSettings.general || {}) },
@@ -59,7 +59,8 @@ function getCachedSiteConfig(callback) {
                 },
                 homeContent: { ...(fileSettings.homeContent || {}) },
                 serviceContent: fileSettings.serviceContent || null,
-                socials: Array.isArray(fileSettings.socials) ? fileSettings.socials : []
+                socials: Array.isArray(fileSettings.socials) ? fileSettings.socials : [],
+                contact: { ...(fileSettings.contact || {}) }
             };
 
             if (!err && Array.isArray(rows)) {
@@ -77,6 +78,8 @@ function getCachedSiteConfig(callback) {
                             merged.serviceContent = parsed;
                         } else if (row.key === 'socials' && Array.isArray(parsed)) {
                             merged.socials = parsed;
+                        } else if (row.key === 'contact' && parsed && typeof parsed === 'object') {
+                            merged.contact = { ...merged.contact, ...parsed };
                         }
                     } catch (_) {}
                 });
@@ -217,6 +220,30 @@ function applySiteConfigToHtml(html, pageName, config) {
             }
             return `<a${pre}${nextHref}${post}>`;
         });
+    }
+
+    // 2c. Sync Contact Email, Phone/WhatsApp, Address & Campus across all pages & footers
+    const contact = (config && config.contact) || {};
+    if (contact.email && String(contact.email).trim()) {
+        const safeEmail = escapeHtmlAttr(String(contact.email).trim());
+        html = html.replace(/mailto:ops@jyotsnatech\.com/gi, `mailto:${safeEmail}`);
+        html = html.replace(/ops@jyotsnatech\.com/gi, safeEmail);
+    }
+    if (contact.phone && String(contact.phone).trim()) {
+        const safePhone = escapeHtmlAttr(String(contact.phone).trim());
+        const digits = String(contact.phone).replace(/[^+\d]/g, '');
+        const waDigits = digits.replace(/^\+/, '');
+        html = html.replace(/tel:\+911244893200/gi, `tel:${digits}`);
+        html = html.replace(/https:\/\/wa\.me\/911244893200/gi, `https://wa.me/${waDigits}`);
+        html = html.replace(/\+91\s*\(0124\)\s*489-3200/g, safePhone);
+    }
+    if (contact.address && String(contact.address).trim()) {
+        const safeAddr = escapeHtmlAttr(String(contact.address).trim());
+        html = html.replace(/Office No\. 8\/5, 2nd Floor, BMC Panchadeep Complex, Unit-4, Bhouma Nagar, Bhubaneswar, Odisha 751001, India/g, safeAddr);
+    }
+    if (contact.campus && String(contact.campus).trim()) {
+        const safeCampus = escapeHtmlAttr(String(contact.campus).trim());
+        html = html.replace(/BMC Panchadeep Complex, Bhubaneswar/g, safeCampus);
     }
 
     if (pageName === 'index.html' && vis.blog === false) {
