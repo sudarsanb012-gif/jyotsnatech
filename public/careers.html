@@ -223,26 +223,26 @@
     </section>
 
     <!-- =========================================================================
-         SECTION 2: CAREER OPPORTUNITIES / TALENT POOL PROFILES
+         SECTION 2: CAREER OPPORTUNITIES
          ========================================================================= -->
     <section id="opportunities" class="relative z-10 pt-8 sm:pt-11 pb-12 sm:pb-16 bg-transparent">
-      <div class="max-w-5xl mx-auto px-4 sm:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-7">
+      <div class="max-w-6xl mx-auto px-4 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-8">
           <div class="site-preheading mb-2">
             <span class="site-preheading-dot"></span>
-            <span id="opportunities-preheading" class="site-preheading-text">Career Pathways</span>
+            <span id="opportunities-preheading" class="site-preheading-text">Open Roles</span>
           </div>
           <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
             Career Opportunities
           </h2>
           <p id="opportunities-subtitle" class="text-sm sm:text-base text-slate-600 mt-2.5 leading-relaxed">
-            Checking current openings at Jyotsna Tech Digital Ventures Pvt. Ltd.
+            Explore roles across infrastructure, engineering, growth, and design. Click any role card to view full requirements and apply.
           </p>
         </div>
 
-        <div id="careers-jobs-container" class="space-y-4">
+        <div id="careers-jobs-container">
           <div class="bg-white/95 rounded-2xl border border-slate-200 p-7 text-center text-sm text-slate-500 shadow-xs">
-            Checking opportunities...
+            Loading career opportunities...
           </div>
         </div>
       </div>
@@ -768,7 +768,7 @@
         department: 'Infrastructure',
         employment_type: 'Full-Time',
         location: 'Bhubaneswar / Remote',
-        statusLabel: 'Talent Pool • Not Currently Open',
+        statusLabel: 'Bhubaneswar / Remote',
         isConfirmed: false,
         description: 'Architect and monitor dedicated SMTP/MTA servers, IP warming schedules, DNS authentication, and ISP feedback loops for high-volume senders.',
         requirements: [
@@ -783,7 +783,7 @@
         department: 'Engineering',
         employment_type: 'Full-Time',
         location: 'Bhubaneswar / Remote',
-        statusLabel: 'Talent Pool • Not Currently Open',
+        statusLabel: 'Bhubaneswar / Remote',
         isConfirmed: false,
         description: 'Build responsive corporate web platforms, custom PHP/Node backends, REST APIs, and structured SQL database applications.',
         requirements: [
@@ -798,7 +798,7 @@
         department: 'Growth & Campaigns',
         employment_type: 'Full-Time',
         location: 'Bhubaneswar / Remote',
-        statusLabel: 'Talent Pool • Not Currently Open',
+        statusLabel: 'Bhubaneswar / Remote',
         isConfirmed: false,
         description: 'Plan structured email campaigns, segmentation strategies, drip workflows, and conversion-focused campaign reporting for B2B & SaaS clients.',
         requirements: [
@@ -813,7 +813,7 @@
         department: 'Design',
         employment_type: 'Full-Time',
         location: 'Bhubaneswar / Remote',
-        statusLabel: 'Talent Pool • Not Currently Open',
+        statusLabel: 'Bhubaneswar / Remote',
         isConfirmed: false,
         description: 'Design clean, modern landing pages, responsive email templates, and intuitive dashboard interfaces aligned with brand clarity.',
         requirements: [
@@ -826,6 +826,52 @@
     ];
 
     let renderedRoleItems = [];
+
+    const ROLE_ACCENT_BARS = [
+      'from-blue-600 via-indigo-500 to-sky-400',
+      'from-indigo-600 via-blue-500 to-cyan-400',
+      'from-amber-500 via-orange-400 to-yellow-400',
+      'from-emerald-600 via-teal-500 to-sky-400'
+    ];
+
+    function renderRoleCardHtml(role, idx, showOpenBadge) {
+      const barCls = ROLE_ACCENT_BARS[idx % ROLE_ACCENT_BARS.length];
+      const reqList = Array.isArray(role.requirements) ? role.requirements.slice(0, 2) : [];
+      const reqPreview = reqList.length
+        ? `<ul class="space-y-1.5 pt-2">
+            ${reqList.map(r => `<li class="flex items-start gap-2 text-[11.5px] text-slate-600 leading-snug"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span><span class="line-clamp-1">${escapeCareerHtml(r)}</span></li>`).join('')}
+           </ul>`
+        : '';
+
+      return `
+        <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="cursor-pointer holo-card card-3d hover-lift bg-white/95 rounded-3xl border border-slate-200/90 hover:border-blue-400 overflow-hidden shadow-xs flex flex-col justify-between group">
+          <div class="h-1 w-full bg-gradient-to-r ${barCls}"></div>
+          <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.department)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10.5px] font-semibold">${escapeCareerHtml(role.employment_type || 'Full-Time')}</span>
+                  ${showOpenBadge ? '<span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Open</span>' : ''}
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">${escapeCareerHtml(role.title)}</h3>
+                ${role.description ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 mt-1.5">${escapeCareerHtml(role.description)}</p>` : ''}
+              </div>
+
+              ${reqPreview}
+            </div>
+
+            <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
+              <span>View Requirements &amp; Apply</span>
+              <span class="w-7 h-7 rounded-full bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white flex items-center justify-center transition-colors" aria-hidden="true">→</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function openJobModal(idx) {
       const role = renderedRoleItems[idx];
@@ -840,11 +886,11 @@
       if (badges) {
         const statusCls = role.isConfirmed
           ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-          : 'bg-slate-100 border-slate-200 text-slate-600';
+          : 'bg-slate-100 border-slate-200 text-slate-700';
         badges.innerHTML = `
           <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.department)}</span>
           <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.employment_type || 'Full-Time')}</span>
-          <span class="px-2.5 py-1 rounded-full border ${statusCls} text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.statusLabel || (role.isConfirmed ? 'Open Role' : 'Talent Pool'))}</span>
+          <span class="px-2.5 py-1 rounded-full border ${statusCls} text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.statusLabel || role.location || 'Bhubaneswar / Remote')}</span>
         `;
       }
       if (title) title.textContent = role.title;
@@ -858,7 +904,7 @@
       if (applyBtn) {
         applyBtn.onclick = () => {
           closeJobModal();
-          selectCareerPosition(role.isConfirmed ? role.title : `Open Application (${role.title})`);
+          selectCareerPosition(role.title);
         };
       }
       if (modal) {
@@ -889,52 +935,26 @@
         const data = await res.json();
         const jobs = (data && data.success && Array.isArray(data.jobs)) ? data.jobs : [];
 
+        if (preheadingEl) preheadingEl.textContent = 'Open Roles';
+        if (subtitleEl) {
+          subtitleEl.textContent = 'Explore roles across infrastructure, engineering, growth, and design. Click any role card to view full requirements and apply.';
+        }
+
+        if (jobs.length === 0) {
+          renderedRoleItems = TALENT_POOL_PROFILES;
+          if (select) {
+            const roleOpts = renderedRoleItems.map(r => `<option value="${escapeCareerHtml(r.title)}">${escapeCareerHtml(r.title)} (${escapeCareerHtml(r.department)})</option>`).join('');
+            const openOpt = '<option value="Open Application / General Talent Pool">Open Application / General Talent Pool</option>';
+            select.innerHTML = roleOpts + openOpt;
+          }
+          container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((r, idx) => renderRoleCardHtml(r, idx, false)).join('')}</div>`;
+          return;
+        }
+
         if (select) {
           const openOpt = '<option value="Open Application / General Talent Pool">Open Application / General Talent Pool</option>';
           const jobOpts = jobs.map(j => `<option value="${escapeCareerHtml(j.title)}">${escapeCareerHtml(j.title)} (${escapeCareerHtml(j.department)})</option>`).join('');
           select.innerHTML = jobOpts + openOpt;
-        }
-
-        if (jobs.length === 0) {
-          if (preheadingEl) preheadingEl.textContent = 'Talent Pool Profiles';
-          if (subtitleEl) {
-            subtitleEl.textContent = 'No confirmed immediate openings are active right now. Explore the core role profiles we hire for and click any card to view requirements.';
-          }
-
-          renderedRoleItems = TALENT_POOL_PROFILES;
-          const profileCards = renderedRoleItems.map((role, idx) => `
-            <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="cursor-pointer holo-card card-3d hover-lift bg-white/95 rounded-2xl border border-slate-200/90 hover:border-blue-400 p-6 shadow-xs flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(role.department)}</span>
-                  <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold uppercase tracking-wider">Future Role • Talent Pool</span>
-                </div>
-                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1.5">${escapeCareerHtml(role.title)}</h4>
-                <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escapeCareerHtml(role.description)}</p>
-              </div>
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
-                <span>View Role Requirements</span>
-                <span aria-hidden="true">↗</span>
-              </div>
-            </div>
-          `).join('');
-
-          container.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-50/90 via-white/95 to-blue-50/80 border border-amber-200/80 text-xs text-slate-700 shadow-2xs">
-              <div class="flex items-center gap-2.5 font-semibold text-slate-800">
-                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                <span>Hiring Status: No active confirmed vacancies right now — Talent Pool profiles open for future roles.</span>
-              </div>
-              <a href="#application-form" class="text-blue-600 hover:text-blue-800 font-extrabold uppercase tracking-wider text-[11px] shrink-0">Submit Resume ↓</a>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">${profileCards}</div>
-          `;
-          return;
-        }
-
-        if (preheadingEl) preheadingEl.textContent = 'Open Positions';
-        if (subtitleEl) {
-          subtitleEl.textContent = 'Confirmed roles currently open at Jyotsna Tech Digital Ventures Pvt. Ltd. Click any role to view full requirements and apply.';
         }
 
         renderedRoleItems = jobs.map(j => ({
@@ -944,32 +964,13 @@
           requirements: j.description ? j.description.split(/\n|;/).map(s => s.trim()).filter(Boolean) : []
         }));
 
-        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">` + renderedRoleItems.map((job, idx) => `
-          <div onclick="openJobModal(${idx})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobModal(${idx});}" class="cursor-pointer holo-card card-3d hover-lift bg-white/95 rounded-2xl border border-slate-200/90 hover:border-blue-400 p-6 shadow-xs flex flex-col justify-between gap-4">
-            <div>
-              <div class="flex flex-wrap items-center gap-2 mb-3">
-                <span class="px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(job.department)}</span>
-                <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10.5px] font-bold uppercase tracking-wider">${escapeCareerHtml(job.employment_type || 'Full-Time')}</span>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">Open</span>
-              </div>
-              <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">${escapeCareerHtml(job.title)}</h3>
-              ${job.description ? `<p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escapeCareerHtml(job.description)}</p>` : ''}
-            </div>
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
-              <span>View Requirements &amp; Apply</span>
-              <span aria-hidden="true">↗</span>
-            </div>
-          </div>
-        `).join('') + `</div>`;
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((job, idx) => renderRoleCardHtml(job, idx, true)).join('')}</div>`;
       } catch (e) {
         if (subtitleEl) {
-          subtitleEl.textContent = 'Submit your profile below and our team will connect when an opening aligns.';
+          subtitleEl.textContent = 'Explore roles across engineering, infrastructure, growth, and design or submit your resume below.';
         }
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">
-            Unable to load openings right now. Please use the application form below to submit your resume.
-          </div>
-        `;
+        renderedRoleItems = TALENT_POOL_PROFILES;
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((r, idx) => renderRoleCardHtml(r, idx, false)).join('')}</div>`;
       }
     }
 
