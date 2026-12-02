@@ -109,6 +109,16 @@
                 <span>Jobs</span>
             </button>
 
+            <button class="nav-item" data-section="locations">
+                <span class="material-symbols-outlined">location_on</span>
+                <span>Addresses &amp; Locations</span>
+            </button>
+
+            <button class="nav-item" data-section="socials">
+                <span class="material-symbols-outlined">share</span>
+                <span>Social Media</span>
+            </button>
+
             <p class="sidebar-section-label">System</p>
 
             <button class="nav-item" data-section="settings">
@@ -843,6 +853,90 @@
                 </div>
             </section>
 
+            <!-- SECTION: ADDRESSES & LOCATIONS -->
+            <section class="admin-section" id="sec-locations">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 class="section-title">Addresses &amp; Locations</h2>
+                        <p class="section-subtitle">Manage your office address, campus label, business contact channels, and embedded Google Map across all website pages and footers.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="saveLocationsSettings()">Save Location &amp; Contact</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Primary Office &amp; Contact Details</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Updates sync automatically to Home, Contact Us, Careers, and all page footers.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+                            <div class="admin-input-group" style="grid-column: 1 / -1;">
+                                <label class="admin-label" for="loc-address">Full Office Address</label>
+                                <textarea class="admin-input" id="loc-address" rows="2" placeholder="Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India"></textarea>
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label" for="loc-campus">Campus / Location Label</label>
+                                <input class="admin-input" type="text" id="loc-campus" placeholder="e.g. Cyber City Campus" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label" for="loc-email">Business Email</label>
+                                <input class="admin-input" type="email" id="loc-email" placeholder="ops@jyotsnatech.com" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label" for="loc-phone">Phone / WhatsApp Number</label>
+                                <input class="admin-input" type="text" id="loc-phone" placeholder="+91 (0124) 489-3200" />
+                            </div>
+                            <div class="admin-input-group">
+                                <label class="admin-label" for="loc-hours">Business Hours (Optional)</label>
+                                <input class="admin-input" type="text" id="loc-hours" placeholder="e.g. Mon - Sat, 9:30 AM - 6:30 PM IST" />
+                            </div>
+                            <div class="admin-input-group" style="grid-column: 1 / -1;">
+                                <label class="admin-label" for="loc-map-link">Google Maps Embed URL</label>
+                                <input class="admin-input" type="url" id="loc-map-link" placeholder="https://www.google.com/maps/embed?..." oninput="previewLocationMap()" />
+                                <p style="font-size:11px; color:#64748B; margin-top:4px;">Paste the Google Maps <code>&lt;iframe src=&quot;...&quot;&gt;</code> embed URL.</p>
+                            </div>
+                            <div class="admin-input-group" style="grid-column: 1 / -1; display:flex; align-items:center; gap:12px;">
+                                <label class="toggle-switch" aria-label="Show Embedded Map">
+                                    <input type="checkbox" id="loc-show-map" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span style="font-size:13px; font-weight:600; color:#1E293B;">Display Embedded Google Map on Website</span>
+                            </div>
+                        </div>
+                        <div id="loc-map-preview-box" style="margin-top:16px; border-radius:14px; overflow:hidden; border:1px solid #cbd5e1; height:220px; display:none;">
+                            <iframe id="loc-map-preview-frame" title="Map Preview" style="width:100%; height:100%; border:0;" loading="lazy"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: SOCIAL MEDIA -->
+            <section class="admin-section" id="sec-socials">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 class="section-title">Social Media Links</h2>
+                        <p class="section-subtitle">Manage official social media profiles and visibility across Home, Contact Us, Careers, and all website footers.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="saveSocialsSettings()">Save Social Links</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Official Social Channels</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Toggle visibility or update profile URLs for each social platform.</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="socialsAdminList" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
+                            <div style="color:#64748B; font-size:13px;">Loading social channels...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- SECTION: PROMOTION BAR & POPUP -->
             <section class="admin-section" id="sec-promo">
                 <div class="section-header">
@@ -1545,6 +1639,8 @@
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
                 careers: 'Careers & Recruitment',
+                locations: 'Addresses & Locations',
+                socials: 'Social Media',
                 'home-content': 'Home Content',
                 'service-faqs': 'Services FAQs',
                 promo: 'Promotion Bar & Popup',
@@ -1597,6 +1693,8 @@
             else if (sec === 'testimonials') loadTestimonials();
             else if (sec === 'blog') loadBlog();
             else if (sec === 'careers') loadCareersAdmin();
+            else if (sec === 'locations') loadLocationsSection();
+            else if (sec === 'socials') loadSocialsSection();
             else if (sec === 'promo') loadSettings();
             else if (sec === 'home-content') loadHomeContentSection();
             else if (sec === 'service-faqs') loadServiceFaqs();
@@ -2884,6 +2982,143 @@
                 loadJobLeads();
                 loadCareersAdmin();
                 loadOverview();
+            }
+        }
+
+        // Addresses & Locations Manager
+        const DEFAULT_LOCATION_CONTACT = {
+            address: 'Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India',
+            campus: 'Cyber City Campus',
+            email: 'ops@jyotsnatech.com',
+            phone: '+91 (0124) 489-3200',
+            businessHours: '',
+            mapLink: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14028.98808605151!2d77.0795!3d28.4908!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390d19a4e2efafeb%3A0xb3574c3e80eb8a61!2sDLF%20Cyber%20City%2C%20Gurugram!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin',
+            showMap: true
+        };
+
+        function previewLocationMap() {
+            const url = (document.getElementById('loc-map-link')?.value || '').trim();
+            const show = document.getElementById('loc-show-map')?.checked !== false;
+            const box = document.getElementById('loc-map-preview-box');
+            const frame = document.getElementById('loc-map-preview-frame');
+            if (!box || !frame) return;
+            if (show && /^https:\/\/(www\.)?google\.com\/maps/i.test(url)) {
+                frame.src = url;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        async function loadLocationsSection() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                rawSettings = (data && data.settings) || {};
+                const c = { ...DEFAULT_LOCATION_CONTACT, ...(rawSettings.contact || {}) };
+                document.getElementById('loc-address').value = c.address || '';
+                document.getElementById('loc-campus').value = c.campus || '';
+                document.getElementById('loc-email').value = c.email || '';
+                document.getElementById('loc-phone').value = c.phone || '';
+                document.getElementById('loc-hours').value = c.businessHours || '';
+                document.getElementById('loc-map-link').value = c.mapLink || '';
+                document.getElementById('loc-show-map').checked = c.showMap !== false;
+                previewLocationMap();
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load location settings', 'error');
+            }
+        }
+
+        async function saveLocationsSettings() {
+            try {
+                const nextContact = {
+                    ...(rawSettings.contact || {}),
+                    address: document.getElementById('loc-address').value.trim(),
+                    campus: document.getElementById('loc-campus').value.trim(),
+                    email: document.getElementById('loc-email').value.trim(),
+                    phone: document.getElementById('loc-phone').value.trim(),
+                    businessHours: document.getElementById('loc-hours').value.trim(),
+                    mapLink: document.getElementById('loc-map-link').value.trim(),
+                    showMap: document.getElementById('loc-show-map').checked
+                };
+                const res = await fetch('/api/admin/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contact: nextContact })
+                });
+                if (!res.ok) throw new Error('Failed to save');
+                rawSettings.contact = nextContact;
+                previewLocationMap();
+                showToast('Addresses & location settings saved');
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to save location settings', 'error');
+            }
+        }
+
+        // Social Media Manager
+        const DEFAULT_SOCIAL_CHANNELS = [
+            { id: 'linkedin', label: 'LinkedIn', url: 'https://linkedin.com/company/jyotsnatech', visible: true },
+            { id: 'x', label: 'X / Twitter', url: 'https://x.com/jyotsnatech', visible: true },
+            { id: 'instagram', label: 'Instagram', url: 'https://instagram.com/jyotsnatech', visible: true },
+            { id: 'facebook', label: 'Facebook', url: 'https://facebook.com/jyotsnatech', visible: true },
+            { id: 'youtube', label: 'YouTube', url: 'https://youtube.com/@jyotsnatech', visible: true },
+            { id: 'github', label: 'GitHub', url: 'https://github.com/jyotsnatech', visible: true }
+        ];
+
+        async function loadSocialsSection() {
+            const box = document.getElementById('socialsAdminList');
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                rawSettings = (data && data.settings) || {};
+                const saved = Array.isArray(rawSettings.socials) && rawSettings.socials.length > 0 ? rawSettings.socials : [];
+                const merged = DEFAULT_SOCIAL_CHANNELS.map(def => {
+                    const match = saved.find(s => (s.id || '').toLowerCase() === def.id || (s.label || '').toLowerCase() === def.label.toLowerCase());
+                    return match ? { ...def, ...match } : { ...def };
+                });
+
+                box.innerHTML = merged.map(s => `
+                    <div class="social-admin-item" data-social-id="${escapeHtml(s.id)}" data-social-label="${escapeHtml(s.label)}" style="padding:14px; border:1px solid #cbd5e1; border-radius:14px; background:#f8fafc;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <strong style="font-size:13.5px; color:#0f172a;">${escapeHtml(s.label)}</strong>
+                            <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#475569; cursor:pointer;">
+                                <span>Visible</span>
+                                <span class="toggle-switch">
+                                    <input type="checkbox" class="social-vis-input" ${s.visible !== false ? 'checked' : ''} />
+                                    <span class="toggle-slider"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <input type="url" class="admin-input social-url-input" value="${escapeHtml(s.url || '')}" placeholder="https://..." style="background:#ffffff;" />
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error(e);
+                if (box) box.innerHTML = '<div style="color:#ef4444; font-size:13px;">Failed to load social links.</div>';
+            }
+        }
+
+        async function saveSocialsSettings() {
+            try {
+                const items = [...document.querySelectorAll('#socialsAdminList .social-admin-item')].map(card => ({
+                    id: card.getAttribute('data-social-id'),
+                    label: card.getAttribute('data-social-label'),
+                    url: card.querySelector('.social-url-input').value.trim(),
+                    visible: card.querySelector('.social-vis-input').checked
+                }));
+                const res = await fetch('/api/admin/settings', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ socials: items })
+                });
+                if (!res.ok) throw new Error('Failed to save');
+                rawSettings.socials = items;
+                showToast('Social media links saved');
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to save social media links', 'error');
             }
         }
 

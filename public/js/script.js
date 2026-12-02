@@ -1039,48 +1039,115 @@ function initContactForm() {
 }
 
 async function initContactDetailsHydration() {
-  const emailEl = document.getElementById('verified-contact-email');
-  const phoneEl = document.getElementById('verified-contact-phone');
-  const waEl = document.getElementById('verified-whatsapp-link');
-  const addrEl = document.getElementById('verified-contact-address');
-  const mapWrapper = document.getElementById('verified-map-wrapper');
-  const mapEl = document.getElementById('verified-contact-map');
-  const hoursCard = document.getElementById('verified-hours-card');
-  const hoursEl = document.getElementById('verified-contact-hours');
-  if (!emailEl && !phoneEl && !addrEl) return;
-
   try {
-    const res = await fetch('/api/settings');
+    const res = await fetch('/api/settings', { cache: 'no-store' });
     if (!res.ok) return;
     const data = await res.json();
     const contact = data?.settings?.contact;
-    if (!contact) return;
+    const socials = Array.isArray(data?.settings?.socials) ? data.settings.socials : [];
 
-    if (emailEl && contact.email) {
-      emailEl.textContent = contact.email;
-      emailEl.setAttribute('href', `mailto:${contact.email}`);
-    }
-    if (phoneEl && contact.phone) {
-      phoneEl.textContent = contact.phone;
-      const digits = contact.phone.replace(/[^+\d]/g, '');
-      phoneEl.setAttribute('href', `tel:${digits}`);
-      if (waEl) waEl.setAttribute('href', `https://wa.me/${digits.replace(/^\+/, '')}`);
-    }
-    if (addrEl && contact.address) {
-      addrEl.textContent = contact.address;
-    }
-    if (mapWrapper && mapEl) {
-      if (contact.showMap === false) {
-        mapWrapper.classList.add('hidden');
-      } else if (contact.mapLink && /^https:\/\/(www\.)?google\.com\/maps/i.test(contact.mapLink)) {
-        mapEl.src = contact.mapLink;
-        mapWrapper.classList.remove('hidden');
+    // 1. Contact Page & Global Address / Email / Phone / Map / Hours Hydration
+    if (contact) {
+      const emailEl = document.getElementById('verified-contact-email');
+      const phoneEl = document.getElementById('verified-contact-phone');
+      const waEl = document.getElementById('verified-whatsapp-link');
+      const addrEl = document.getElementById('verified-contact-address');
+      const mapWrapper = document.getElementById('verified-map-wrapper');
+      const mapEl = document.getElementById('verified-contact-map');
+      const hoursCard = document.getElementById('verified-hours-card');
+      const hoursEl = document.getElementById('verified-contact-hours');
+
+      if (emailEl && contact.email) {
+        emailEl.textContent = contact.email;
+        emailEl.setAttribute('href', `mailto:${contact.email}`);
+      }
+      if (phoneEl && contact.phone) {
+        phoneEl.textContent = contact.phone;
+        const digits = contact.phone.replace(/[^+\d]/g, '');
+        phoneEl.setAttribute('href', `tel:${digits}`);
+        if (waEl) waEl.setAttribute('href', `https://wa.me/${digits.replace(/^\+/, '')}`);
+      }
+      if (addrEl && contact.address) {
+        addrEl.textContent = contact.address;
+      }
+      if (mapWrapper && mapEl) {
+        if (contact.showMap === false) {
+          mapWrapper.classList.add('hidden');
+        } else if (contact.mapLink && /^https:\/\/(www\.)?google\.com\/maps/i.test(contact.mapLink)) {
+          mapEl.src = contact.mapLink;
+          mapWrapper.classList.remove('hidden');
+        }
+      }
+      if (hoursCard && hoursEl && contact.businessHours) {
+        hoursEl.textContent = contact.businessHours;
+        hoursCard.classList.remove('hidden');
+        hoursCard.classList.add('flex');
+      }
+
+      // Sync Home #presence section (Address, Campus label, Map)
+      const presenceSec = document.getElementById('presence');
+      if (presenceSec) {
+        if (contact.address) {
+          const presenceAddr = presenceSec.querySelector('.presence-location-card p, .presence-location-card .text-sm.font-bold');
+          if (presenceAddr) presenceAddr.textContent = contact.address;
+        }
+        if (contact.campus) {
+          const campusLabel = presenceSec.querySelector('.presence-map-col .font-mono');
+          if (campusLabel) campusLabel.textContent = contact.campus;
+        }
+        const presenceMap = presenceSec.querySelector('iframe');
+        if (presenceMap) {
+          if (contact.showMap === false) {
+            presenceMap.closest('.presence-map-col')?.classList.add('hidden');
+          } else if (contact.mapLink && /^https:\/\/(www\.)?google\.com\/maps/i.test(contact.mapLink)) {
+            presenceMap.src = contact.mapLink;
+          }
+        }
+      }
+
+      // Sync all mailto: & tel: links across footers and cards
+      if (contact.email) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+          a.setAttribute('href', `mailto:${contact.email}`);
+          const textSpan = a.querySelector('span.truncate, span.font-medium');
+          if (textSpan && /@/.test(textSpan.textContent)) textSpan.textContent = contact.email;
+          else if (/@/.test(a.textContent) && a.children.length === 0) a.textContent = contact.email;
+        });
+      }
+      if (contact.phone) {
+        const digits = contact.phone.replace(/[^+\d]/g, '');
+        document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+          a.setAttribute('href', `tel:${digits}`);
+          const textSpan = a.querySelector('span.font-medium, span:not([aria-hidden])');
+          if (textSpan && /\d/.test(textSpan.textContent)) textSpan.textContent = contact.phone;
+          else if (/\d/.test(a.textContent) && a.children.length === 0) a.textContent = contact.phone;
+        });
       }
     }
-    if (hoursCard && hoursEl && contact.businessHours) {
-      hoursEl.textContent = contact.businessHours;
-      hoursCard.classList.remove('hidden');
-      hoursCard.classList.add('flex');
+
+    // 2. Social Media Links & Visibility Hydration across all pages & footers
+    if (socials.length > 0) {
+      const socialMatchers = {
+        linkedin: /linkedin\.com/i,
+        x: /(x\.com|twitter\.com)/i,
+        instagram: /instagram\.com/i,
+        facebook: /facebook\.com/i,
+        youtube: /youtube\.com|youtu\.be/i,
+        github: /github\.com/i
+      };
+      document.querySelectorAll('a[aria-label], .site-footer-light a, #contact-social-card a, #careers-connect-card a, #presence .presence-social-card a').forEach(a => {
+        const href = a.getAttribute('href') || '';
+        const aria = (a.getAttribute('aria-label') || '').toLowerCase();
+        const match = socials.find(s => {
+          const id = (s.id || '').toLowerCase();
+          if (aria && (aria === id || (id === 'x' && aria.includes('twitter')))) return true;
+          const rx = socialMatchers[id];
+          return rx ? rx.test(href) : false;
+        });
+        if (!match) return;
+        if (match.url) a.setAttribute('href', match.url);
+        a.style.display = match.visible === false ? 'none' : '';
+      });
     }
   } catch (e) {
     // Keep server-rendered defaults if settings fetch fails
