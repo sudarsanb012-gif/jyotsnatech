@@ -44,9 +44,9 @@
                 <span class="nav-item-badge" id="leadsBadge" style="display:none;">0</span>
             </button>
 
-            <button class="nav-item" data-section="newsletter">
-                <span class="material-symbols-outlined">mark_email_read</span>
-                <span>Subscribers</span>
+            <button class="nav-item" data-section="job-leads">
+                <span class="material-symbols-outlined">badge</span>
+                <span>Job Leads</span>
                 <span class="nav-item-badge" id="subscribersAppsBadge" style="display:none;">0</span>
             </button>
 
@@ -256,52 +256,71 @@
                 </div>
             </section>
 
-            <!-- SECTION: SUBSCRIBERS & CAREERS FORM SUBMISSIONS -->
-            <section class="admin-section" id="sec-newsletter">
+            <!-- SECTION: JOB LEADS (CAREER APPLICATIONS) -->
+            <section class="admin-section" id="sec-job-leads">
                 <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
                     <div>
-                        <h2 class="section-title">Subscribers &amp; Career Form Submissions</h2>
-                        <p class="section-subtitle">View candidate applications submitted via the Careers page form alongside newsletter dispatch subscribers.</p>
+                        <h2 class="section-title">Job Leads</h2>
+                        <p class="section-subtitle">View, filter, and review candidate applications &amp; PDF resumes submitted from the Careers page.</p>
                     </div>
-                    <button type="button" class="btn btn-secondary" onclick="loadNewsletter()" style="padding:7px 14px; font-size:12px;">Refresh</button>
+                    <button type="button" class="btn btn-secondary" onclick="loadJobLeads()" style="padding:7px 14px; font-size:12px;">Refresh</button>
                 </div>
 
-                <!-- Careers Form Submissions -->
-                <div class="card" style="margin-bottom:24px;">
+                <!-- Candidate Job Leads & Filters -->
+                <div class="card">
                     <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <div>
-                            <h3 class="card-title">Careers Application Form Submissions</h3>
-                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Every candidate application &amp; PDF resume submitted from <code>/careers</code> appears here.</p>
+                            <h3 class="card-title">Candidate Job Leads</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Every applicant who reaches out via <code>/careers</code> appears here. Use the filters below to look up specific leads.</p>
                         </div>
                         <span class="badge badge-read" id="subscriberAppsCountBadge">0 Total</span>
                     </div>
                     <div class="card-body">
-                        <div id="subscriberCareerAppsList" style="display:flex; flex-direction:column; gap:12px;">
-                            <div style="text-align:center; color:#94A3B8; padding:16px; font-size:13px;">Loading career form submissions...</div>
+                        <!-- Filter Bar -->
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; padding:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:14px; align-items:end;">
+                            <div class="admin-input-group" style="margin-bottom:0; grid-column: span 2 / auto;">
+                                <label class="admin-label" for="jobLeadsSearch" style="font-size:11px; margin-bottom:4px;">Search Job Leads</label>
+                                <input class="admin-input" type="search" id="jobLeadsSearch" oninput="applyJobLeadsFilters()" placeholder="Search name, email, phone, role, or notes..." style="background:#ffffff;" />
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label" for="jobLeadsStatusFilter" style="font-size:11px; margin-bottom:4px;">Status</label>
+                                <select class="admin-input" id="jobLeadsStatusFilter" onchange="applyJobLeadsFilters()" style="background:#ffffff;">
+                                    <option value="">All Statuses</option>
+                                    <option value="new">New</option>
+                                    <option value="reviewed">Reviewed</option>
+                                    <option value="shortlisted">Shortlisted</option>
+                                    <option value="archived">Archived</option>
+                                </select>
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label" for="jobLeadsPositionFilter" style="font-size:11px; margin-bottom:4px;">Applied Role</label>
+                                <select class="admin-input" id="jobLeadsPositionFilter" onchange="applyJobLeadsFilters()" style="background:#ffffff;">
+                                    <option value="">All Roles</option>
+                                </select>
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label" for="jobLeadsExpFilter" style="font-size:11px; margin-bottom:4px;">Experience</label>
+                                <select class="admin-input" id="jobLeadsExpFilter" onchange="applyJobLeadsFilters()" style="background:#ffffff;">
+                                    <option value="">All Experience</option>
+                                </select>
+                            </div>
+                            <div class="admin-input-group" style="margin-bottom:0;">
+                                <label class="admin-label" for="jobLeadsSortFilter" style="font-size:11px; margin-bottom:4px;">Sort By</label>
+                                <select class="admin-input" id="jobLeadsSortFilter" onchange="applyJobLeadsFilters()" style="background:#ffffff;">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="name">Name (A–Z)</option>
+                                </select>
+                            </div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; grid-column: 1 / -1; padding-top:4px; border-top:1px solid #e2e8f0; margin-top:2px;">
+                                <span id="jobLeadsFilterSummary" style="font-size:12px; color:#475569; font-weight:600;">Showing 0 job leads</span>
+                                <button type="button" class="btn btn-secondary" onclick="resetJobLeadsFilters()" style="padding:5px 12px; font-size:11.5px;">Clear Filters</button>
+                            </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Deliverability Dispatch Subscribers -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">Deliverability Dispatch Subscribers</h3>
-                        <p style="font-size:12px; color:#64748B; margin-top:2px;">Engineering subscriber list receiving bi-weekly ISP benchmarks.</p>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Subscriber Email</th>
-                                    <th>Status</th>
-                                    <th>Subscribed At</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="newsletterTableBody">
-                                <tr><td colspan="4" style="text-align:center; color:#94A3B8;">Loading subscribers...</td></tr>
-                            </tbody>
-                        </table>
+                        <div id="subscriberCareerAppsList" style="display:flex; flex-direction:column; gap:12px;">
+                            <div style="text-align:center; color:#94A3B8; padding:16px; font-size:13px;">Loading job leads...</div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -809,10 +828,10 @@
                     <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <div>
                             <h3 class="card-title">Recent Candidate Applications</h3>
-                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Candidate applications &amp; PDF resumes are also synced inside the <strong>Subscribers</strong> section.</p>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Candidate applications &amp; PDF resumes are also synced inside the <strong>Job Leads</strong> section.</p>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <button type="button" class="btn btn-secondary" onclick="switchSection('newsletter')" style="padding:6px 12px; font-size:12px;">Open in Subscribers →</button>
+                            <button type="button" class="btn btn-secondary" onclick="switchSection('job-leads')" style="padding:6px 12px; font-size:12px;">Open in Job Leads →</button>
                             <button type="button" class="btn btn-secondary" onclick="loadCareersAdmin()" style="padding:6px 12px; font-size:12px;">Refresh</button>
                         </div>
                     </div>
@@ -1520,7 +1539,8 @@
                 overview: 'NOC Overview',
                 leads: 'Inbound Leads Inbox',
                 audits: 'Deliverability Audits',
-                newsletter: 'Dispatch Subscribers',
+                'job-leads': 'Job Leads',
+                newsletter: 'Job Leads',
                 team: 'Engineering Leadership',
                 testimonials: 'Client Reviews',
                 blog: 'Technical Guides',
@@ -1572,7 +1592,7 @@
             if (sec === 'overview') loadOverview();
             else if (sec === 'leads') loadLeads();
             else if (sec === 'audits') loadAudits();
-            else if (sec === 'newsletter') loadNewsletter();
+            else if (sec === 'job-leads' || sec === 'newsletter') loadJobLeads();
             else if (sec === 'team') loadTeam();
             else if (sec === 'testimonials') loadTestimonials();
             else if (sec === 'blog') loadBlog();
@@ -1739,16 +1759,31 @@
             loadOverview();
         }
 
-        function renderCareerApplicationsCards(apps) {
+        let adminJobLeadsList = [];
+
+        function renderCareerApplicationsCards(apps, emptyText) {
             if (!apps || apps.length === 0) {
-                return '<div style="text-align:center; color:#64748b; padding:18px; border:1px dashed #cbd5e1; border-radius:12px; font-size:13px;">No career form submissions received yet.</div>';
+                const msg = emptyText || 'No job leads received yet.';
+                return `<div style="text-align:center; color:#64748b; padding:18px; border:1px dashed #cbd5e1; border-radius:12px; font-size:13px;">${escapeHtml(msg)}</div>`;
             }
-            return apps.map(a => `
+            const statusColorMap = {
+                new: { bg: '#dbeafe', color: '#1d4ed8', label: 'New' },
+                reviewed: { bg: '#f1f5f9', color: '#334155', label: 'Reviewed' },
+                shortlisted: { bg: '#dcfce7', color: '#166534', label: 'Shortlisted' },
+                archived: { bg: '#f8fafc', color: '#64748b', label: 'Archived' }
+            };
+            return apps.map(a => {
+                const st = statusColorMap[a.status] || statusColorMap.new;
+                return `
                 <div style="padding:14px 16px; border:1px solid #e2e8f0; border-radius:12px; background:#ffffff;">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
                         <div>
-                            <div style="font-size:14.5px; font-weight:800; color:#0f172a;">${escapeHtml(a.full_name)} <span style="font-weight:600; font-size:12px; color:#2563eb;">— ${escapeHtml(a.position)}</span></div>
-                            <div style="font-size:12px; color:#475569; margin-top:2px;">
+                            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+                                <span style="font-size:14.5px; font-weight:800; color:#0f172a;">${escapeHtml(a.full_name)}</span>
+                                <span style="font-weight:600; font-size:12px; color:#2563eb;">— ${escapeHtml(a.position)}</span>
+                                <span style="font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:${st.bg}; color:${st.color};">${st.label}</span>
+                            </div>
+                            <div style="font-size:12px; color:#475569; margin-top:3px;">
                                 <a href="mailto:${escapeHtml(a.email)}" style="color:#2563eb; text-decoration:none;">${escapeHtml(a.email)}</a> &bull;
                                 <a href="tel:${escapeHtml(a.phone)}" style="color:#0f172a; text-decoration:none;">${escapeHtml(a.phone)}</a> &bull;
                                 Exp: ${escapeHtml(a.experience_level)}
@@ -1773,7 +1808,7 @@
                         <span style="color:#64748b; margin-left:auto;">${escapeHtml(a.created_at || '')}</span>
                     </div>
                 </div>
-            `).join('');
+            `; }).join('');
         }
 
         function syncCareerApplicationsBadges(apps) {
@@ -1792,50 +1827,98 @@
             }
         }
 
-        // 4. Subscribers & Career Form Submissions
-        async function loadNewsletter() {
-            try {
-                const [nRes, aRes] = await Promise.all([
-                    fetch('/api/admin/newsletter'),
-                    fetch('/api/admin/careers/applications')
-                ]);
-                const data = await nRes.json();
-                const aData = await aRes.json();
-                const apps = (aData && aData.applications) || [];
+        function populateJobLeadsFilterOptions(apps) {
+            const posSelect = document.getElementById('jobLeadsPositionFilter');
+            const expSelect = document.getElementById('jobLeadsExpFilter');
+            const list = Array.isArray(apps) ? apps : [];
 
-                const subAppsBox = document.getElementById('subscriberCareerAppsList');
-                if (subAppsBox) subAppsBox.innerHTML = renderCareerApplicationsCards(apps);
-                syncCareerApplicationsBadges(apps);
+            if (posSelect) {
+                const prevPos = posSelect.value;
+                const roles = [...new Set(list.map(a => (a.position || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                posSelect.innerHTML = '<option value="">All Roles</option>' + roles.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+                if (roles.includes(prevPos)) posSelect.value = prevPos;
+            }
 
-                const tbody = document.getElementById('newsletterTableBody');
-                if (data.subscribers && data.subscribers.length > 0) {
-                    tbody.innerHTML = data.subscribers.map(s => `
-                        <tr>
-                            <td><strong>${escapeHtml(s.email)}</strong></td>
-                            <td><span class="badge badge-read">${escapeHtml(s.status)}</span></td>
-                            <td style="font-size:12px; color:#64748B;">${new Date(s.created_at).toLocaleString()}</td>
-                            <td>
-                                <button class="icon-btn danger" onclick="deleteNewsletter(${s.id})" title="Remove">
-                                    <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
-                                </button>
-                            </td>
-                        </tr>
-                    `).join('');
-                } else {
-                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94A3B8;">No newsletter subscribers yet.</td></tr>`;
-                }
-            } catch (e) {
-                console.error(e);
+            if (expSelect) {
+                const prevExp = expSelect.value;
+                const exps = [...new Set(list.map(a => (a.experience_level || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                expSelect.innerHTML = '<option value="">All Experience</option>' + exps.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+                if (exps.includes(prevExp)) expSelect.value = prevExp;
             }
         }
 
-        async function deleteNewsletter(id) {
-            if (!confirm('Remove this subscriber?')) return;
-            await fetch(`/api/admin/newsletter/${id}`, { method: 'DELETE' });
-            showToast('Subscriber removed');
-            loadNewsletter();
-            loadOverview();
+        function applyJobLeadsFilters() {
+            const subAppsBox = document.getElementById('subscriberCareerAppsList');
+            const summaryEl = document.getElementById('jobLeadsFilterSummary');
+            if (!subAppsBox) return;
+
+            const query = (document.getElementById('jobLeadsSearch')?.value || '').trim().toLowerCase();
+            const statusVal = document.getElementById('jobLeadsStatusFilter')?.value || '';
+            const posVal = document.getElementById('jobLeadsPositionFilter')?.value || '';
+            const expVal = document.getElementById('jobLeadsExpFilter')?.value || '';
+            const sortVal = document.getElementById('jobLeadsSortFilter')?.value || 'newest';
+
+            let filtered = adminJobLeadsList.filter(a => {
+                if (statusVal && (a.status || '') !== statusVal) return false;
+                if (posVal && (a.position || '').trim() !== posVal) return false;
+                if (expVal && (a.experience_level || '').trim() !== expVal) return false;
+                if (query) {
+                    const haystack = [a.full_name, a.email, a.phone, a.position, a.experience_level, a.cover_message, a.portfolio_url]
+                        .map(v => (v || '').toLowerCase())
+                        .join(' ');
+                    if (!haystack.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (sortVal === 'oldest') {
+                filtered = [...filtered].sort((a, b) => (a.id || 0) - (b.id || 0));
+            } else if (sortVal === 'name') {
+                filtered = [...filtered].sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
+            }
+
+            const hasFilter = Boolean(query || statusVal || posVal || expVal);
+            if (summaryEl) {
+                summaryEl.textContent = hasFilter
+                    ? `Showing ${filtered.length} of ${adminJobLeadsList.length} job leads`
+                    : `Showing all ${adminJobLeadsList.length} job lead${adminJobLeadsList.length === 1 ? '' : 's'}`;
+            }
+
+            subAppsBox.innerHTML = renderCareerApplicationsCards(
+                filtered,
+                adminJobLeadsList.length > 0 && hasFilter
+                    ? 'No job leads match your current filter criteria.'
+                    : 'No job leads received yet.'
+            );
         }
+
+        function resetJobLeadsFilters() {
+            const ids = ['jobLeadsSearch', 'jobLeadsStatusFilter', 'jobLeadsPositionFilter', 'jobLeadsExpFilter'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const sortEl = document.getElementById('jobLeadsSortFilter');
+            if (sortEl) sortEl.value = 'newest';
+            applyJobLeadsFilters();
+        }
+
+        // 4. Job Leads (Career Form Submissions)
+        async function loadJobLeads() {
+            try {
+                const aRes = await fetch('/api/admin/careers/applications');
+                const aData = await aRes.json();
+                adminJobLeadsList = (aData && aData.applications) || [];
+
+                populateJobLeadsFilterOptions(adminJobLeadsList);
+                applyJobLeadsFilters();
+                syncCareerApplicationsBadges(adminJobLeadsList);
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load job leads', 'error');
+            }
+        }
+        const loadNewsletter = loadJobLeads;
 
         // 5. Services CRUD
         let servicesList = [];
@@ -2601,9 +2684,10 @@
                         `; }).join('');
                 }
 
+                adminJobLeadsList = apps;
                 if (appsBox) appsBox.innerHTML = renderCareerApplicationsCards(apps);
-                const subAppsBox = document.getElementById('subscriberCareerAppsList');
-                if (subAppsBox) subAppsBox.innerHTML = renderCareerApplicationsCards(apps);
+                populateJobLeadsFilterOptions(apps);
+                applyJobLeadsFilters();
                 syncCareerApplicationsBadges(apps);
             } catch (e) {
                 console.error(e);
@@ -2786,8 +2870,9 @@
             });
             if (res.ok) {
                 showToast('Application status updated');
-                loadNewsletter();
+                loadJobLeads();
                 loadCareersAdmin();
+                loadOverview();
             }
         }
 
@@ -2796,8 +2881,9 @@
             const res = await fetch(`/api/admin/careers/applications/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 showToast('Application deleted');
-                loadNewsletter();
+                loadJobLeads();
                 loadCareersAdmin();
+                loadOverview();
             }
         }
 
