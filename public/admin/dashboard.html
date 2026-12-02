@@ -3085,16 +3085,7 @@
 
                 box.innerHTML = merged.map(s => `
                     <div class="social-admin-item" data-social-id="${escapeHtml(s.id)}" data-social-label="${escapeHtml(s.label)}" style="padding:14px; border:1px solid #cbd5e1; border-radius:14px; background:#f8fafc;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                            <strong style="font-size:13.5px; color:#0f172a;">${escapeHtml(s.label)}</strong>
-                            <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#475569; cursor:pointer;">
-                                <span>Visible</span>
-                                <span class="toggle-switch">
-                                    <input type="checkbox" class="social-vis-input" ${s.visible !== false ? 'checked' : ''} />
-                                    <span class="toggle-slider"></span>
-                                </span>
-                            </label>
-                        </div>
+                        <label style="display:block; font-size:13px; font-weight:700; color:#0f172a; margin-bottom:8px;">${escapeHtml(s.label)} URL</label>
                         <input type="url" class="admin-input social-url-input" value="${escapeHtml(s.url || '')}" placeholder="https://..." style="background:#ffffff;" />
                     </div>
                 `).join('');
@@ -3110,7 +3101,7 @@
                     id: card.getAttribute('data-social-id'),
                     label: card.getAttribute('data-social-label'),
                     url: card.querySelector('.social-url-input').value.trim(),
-                    visible: card.querySelector('.social-vis-input').checked
+                    visible: true
                 }));
                 const res = await fetch('/api/admin/settings', {
                     method: 'POST',
