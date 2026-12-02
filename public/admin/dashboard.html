@@ -727,9 +727,9 @@
                                 </div>
                                 <div class="admin-input-group" style="margin-bottom:0;"><label class="admin-label">Location</label><input class="admin-input" type="text" id="car-job-loc" value="Bhubaneswar / Remote" /></div>
                             </div>
-                            <div style="display:grid; grid-template-columns: 1fr; gap:16px; margin-top:16px; margin-bottom:16px;">
+                            <div style="display:grid; grid-template-columns: minmax(0, 1fr); gap:16px; margin-top:16px; margin-bottom:16px; min-width:0; max-width:100%;">
                                 <!-- Section 1: Job Description (Paragraph Word-Style Editor) -->
-                                <div class="admin-input-group" style="margin-bottom:0; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:14px;">
+                                <div class="admin-input-group" style="margin-bottom:0; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:14px; min-width:0; max-width:100%; box-sizing:border-box;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                                         <div>
                                             <label class="admin-label" style="margin-bottom:2px; color:#0f172a;">Job Description (Paragraph Document)</label>
@@ -737,7 +737,7 @@
                                         </div>
                                         <span class="badge badge-read" style="font-size:11px;">Paragraph Editor</span>
                                     </div>
-                                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
+                                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF; min-width:0; max-width:100%; box-sizing:border-box;">
                                         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:7px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
                                             <select onchange="execJobEditorCmd('car-job-desc-editor', 'formatBlock', this.value); this.value='p';" title="Text Style" style="padding:4px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:600; background:#fff; color:#1E293B;">
                                                 <option value="p">Paragraph</option>
@@ -758,13 +758,13 @@
                                             <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'redo')" title="Redo"><span class="material-symbols-outlined" style="font-size:17px;">redo</span></button>
                                             <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'removeFormat')" title="Clear Formatting"><span class="material-symbols-outlined" style="font-size:17px;">format_clear</span></button>
                                         </div>
-                                        <div id="car-job-desc-editor" contenteditable="true" class="job-word-canvas" data-placeholder="Write the role overview and responsibilities in clear paragraphs..." style="min-height:145px; max-height:280px; overflow-y:auto; padding:16px 20px; font-size:14px; line-height:1.7; color:#1E293B; outline:none;"><p><br></p></div>
+                                        <div id="car-job-desc-editor" contenteditable="true" class="job-word-canvas" data-placeholder="Write the role overview and responsibilities in clear paragraphs..." style="width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:145px; max-height:280px; overflow-y:auto; overflow-x:hidden; padding:16px 20px; font-size:14px; line-height:1.7; color:#1E293B; outline:none;"><p><br></p></div>
                                     </div>
                                     <textarea id="car-job-desc" style="display:none;"></textarea>
                                 </div>
 
                                 <!-- Section 2: Key Requirements (Point / Bullet Word-Style Editor) -->
-                                <div class="admin-input-group" style="margin-bottom:0; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:14px;">
+                                <div class="admin-input-group" style="margin-bottom:0; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:14px; min-width:0; max-width:100%; box-sizing:border-box;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                                         <div>
                                             <label class="admin-label" style="margin-bottom:2px; color:#0f172a;">Key Requirements (Points &amp; Qualifications)</label>
@@ -772,7 +772,7 @@
                                         </div>
                                         <span class="badge badge-unread" style="font-size:11px; background:#eff6ff; color:#1d4ed8;">Bullet Point Editor</span>
                                     </div>
-                                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
+                                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF; min-width:0; max-width:100%; box-sizing:border-box;">
                                         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:7px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
                                             <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'insertUnorderedList')" title="Bullet List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_bulleted</span></button>
                                             <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'insertOrderedList')" title="Numbered List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_numbered</span></button>
@@ -789,7 +789,7 @@
                                             <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'redo')" title="Redo"><span class="material-symbols-outlined" style="font-size:17px;">redo</span></button>
                                             <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'removeFormat')" title="Clear Formatting"><span class="material-symbols-outlined" style="font-size:17px;">format_clear</span></button>
                                         </div>
-                                        <div id="car-job-req-editor" contenteditable="true" class="job-word-canvas" data-placeholder="• Strong knowledge of SPF, DKIM, and DMARC..." style="min-height:145px; max-height:280px; overflow-y:auto; padding:16px 20px; font-size:14px; line-height:1.7; color:#1E293B; outline:none;"><ul><li><br></li></ul></div>
+                                        <div id="car-job-req-editor" contenteditable="true" class="job-word-canvas" data-placeholder="• Strong knowledge of SPF, DKIM, and DMARC..." style="width:100%; max-width:100%; min-width:0; box-sizing:border-box; min-height:145px; max-height:280px; overflow-y:auto; overflow-x:hidden; padding:16px 20px; font-size:14px; line-height:1.7; color:#1E293B; outline:none;"><ul><li><br></li></ul></div>
                                     </div>
                                     <textarea id="car-job-req" style="display:none;"></textarea>
                                 </div>
@@ -1390,6 +1390,23 @@
     </div>
     <style>
         @keyframes spinAdminLoader { to { transform: rotate(360deg); } }
+        .job-word-canvas {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            overflow-x: hidden;
+        }
+        .job-word-canvas * {
+            max-width: 100%;
+            box-sizing: border-box;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
         .job-word-canvas p { margin: 0 0 8px 0; }
         .job-word-canvas p:last-child { margin-bottom: 0; }
         .job-word-canvas h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin: 10px 0 6px; }
