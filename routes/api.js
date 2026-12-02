@@ -884,6 +884,17 @@ router.delete('/admin/media/:filename', requireAuth, (req, res) => {
 // CAREERS: PUBLIC & ADMIN ENDPOINTS
 // ==========================================
 
+function sanitizeCareerRichHtml(raw) {
+    let html = String(raw || '').trim();
+    if (!html) return '';
+    // Strip executable or dangerous tags and event/javascript handlers
+    html = html.replace(/<\s*(script|iframe|object|embed|style|link|meta)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, '');
+    html = html.replace(/<\s*(script|iframe|object|embed|style|link|meta)[^>]*\/?>/gi, '');
+    html = html.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    html = html.replace(/href\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'href="#"');
+    return html;
+}
+
 // GET /api/careers/jobs (Public: returns only company-confirmed active roles)
 router.get('/careers/jobs', async (req, res) => {
     try {
@@ -894,7 +905,7 @@ router.get('/careers/jobs', async (req, res) => {
     } catch (_) {}
 
     db.all(
-        'SELECT id, title, department, employment_type, location, description, created_at FROM job_openings WHERE is_active = 1 ORDER BY id DESC',
+        'SELECT id, title, department, employment_type, location, description, requirements, created_at FROM job_openings WHERE is_active = 1 ORDER BY id DESC',
         (err, rows) => {
             if (err) return res.status(500).json({ success: false, error: 'Failed to load job openings' });
             res.json({ success: true, jobs: rows || [] });
@@ -994,18 +1005,19 @@ router.get('/admin/careers/jobs', requireAuth, (req, res) => {
 });
 
 router.post('/admin/careers/jobs', requireAuth, (req, res) => {
-    const { title, department, employment_type, location, description, is_active } = req.body || {};
+    const { title, department, employment_type, location, description, requirements, is_active } = req.body || {};
     if (!title || !String(title).trim() || !department || !String(department).trim()) {
         return res.status(400).json({ success: false, error: 'Role title and department are required' });
     }
     db.run(
-        `INSERT INTO job_openings (title, department, employment_type, location, description, is_active) VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO job_openings (title, department, employment_type, location, description, requirements, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [
             String(title).trim(),
             String(department).trim(),
             String(employment_type || 'Full-Time').trim(),
             String(location || 'Bhubaneswar / Remote').trim(),
-            String(description || '').trim(),
+            sanitizeCareerRichHtml(description || ''),
+            sanitizeCareerRichHtml(requirements || ''),
             is_active === false || is_active === 0 ? 0 : 1
         ],
         function (err) {
@@ -1016,15 +1028,16 @@ router.post('/admin/careers/jobs', requireAuth, (req, res) => {
 });
 
 router.put('/admin/careers/jobs/:id', requireAuth, (req, res) => {
-    const { title, department, employment_type, location, description, is_active } = req.body || {};
+    const { title, department, employment_type, location, description, requirements, is_active } = req.body || {};
     db.run(
-        `UPDATE job_openings SET title = COALESCE(?, title), department = COALESCE(?, department), employment_type = COALESCE(?, employment_type), location = COALESCE(?, location), description = COALESCE(?, description), is_active = COALESCE(?, is_active) WHERE id = ?`,
+        `UPDATE job_openings SET title = COALESCE(?, title), department = COALESCE(?, department), employment_type = COALESCE(?, employment_type), location = COALESCE(?, location), description = COALESCE(?, description), requirements = COALESCE(?, requirements), is_active = COALESCE(?, is_active) WHERE id = ?`,
         [
             title !== undefined ? String(title).trim() : null,
             department !== undefined ? String(department).trim() : null,
             employment_type !== undefined ? String(employment_type).trim() : null,
             location !== undefined ? String(location).trim() : null,
-            description !== undefined ? String(description).trim() : null,
+            description !== undefined ? sanitizeCareerRichHtml(description) : null,
+            requirements !== undefined ? sanitizeCareerRichHtml(requirements) : null,
             is_active !== undefined ? (is_active ? 1 : 0) : null,
             req.params.id
         ],

@@ -741,11 +741,14 @@
         </div>
         <button type="button" id="close-job-modal" aria-label="Close Role Modal" class="text-slate-400 hover:text-slate-900 text-2xl leading-none px-2 cursor-pointer">&times;</button>
       </div>
-      <div class="p-6 max-h-[65vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-        <p id="job-modal-desc" class="text-slate-700"></p>
+      <div class="p-6 max-h-[68vh] overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
         <div>
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">Key Requirements</h4>
-          <ul id="job-modal-reqs" class="space-y-2 list-disc pl-5 text-slate-600"></ul>
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-blue-700 mb-2">Role Description</h4>
+          <div id="job-modal-desc" class="career-rich-prose text-slate-700 space-y-2.5"></div>
+        </div>
+        <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 sm:p-5">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">Key Requirements</h4>
+          <div id="job-modal-reqs" class="career-rich-prose text-slate-700"></div>
         </div>
       </div>
       <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
@@ -778,6 +781,17 @@
     </div>
   </div>
 
+  <style>
+    .career-rich-prose p { margin: 0 0 0.6rem 0; }
+    .career-rich-prose p:last-child { margin-bottom: 0; }
+    .career-rich-prose h3 { font-size: 0.95rem; font-weight: 800; color: #0f172a; margin: 0.75rem 0 0.35rem; }
+    .career-rich-prose h4 { font-size: 0.875rem; font-weight: 700; color: #1e293b; margin: 0.6rem 0 0.25rem; }
+    .career-rich-prose ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .career-rich-prose ol { list-style: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
+    .career-rich-prose li { margin-bottom: 0.4rem; }
+    .career-rich-prose li:last-child { margin-bottom: 0; }
+    .career-rich-prose a { color: #2563eb; text-decoration: underline; }
+  </style>
   <script src="/js/rocket-points.js"></script>
   <script src="/js/holoscan.js"></script>
   <script src="/js/script.js?v=founders_pov_20261127"></script>
@@ -814,13 +828,44 @@
       'from-emerald-600 via-teal-500 to-sky-400'
     ];
 
+    function sanitizeCareerRichHtmlClient(raw) {
+      let html = String(raw || '').trim();
+      if (!html) return '';
+      html = html.replace(/<\s*(script|iframe|object|embed|style|link|meta)[^>]*>[\s\S]*?<\/\s*\1\s*>/gi, '');
+      html = html.replace(/<\s*(script|iframe|object|embed|style|link|meta)[^>]*\/?>/gi, '');
+      html = html.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+      html = html.replace(/href\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'href="#"');
+      return html;
+    }
+
+    function stripCareerHtmlToText(raw) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = sanitizeCareerRichHtmlClient(raw);
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function extractRequirementPoints(reqRaw) {
+      const clean = sanitizeCareerRichHtmlClient(reqRaw);
+      if (!clean) return [];
+      const tmp = document.createElement('div');
+      tmp.innerHTML = clean;
+      const lis = Array.from(tmp.querySelectorAll('li')).map(li => (li.textContent || '').trim()).filter(Boolean);
+      if (lis.length) return lis;
+      const text = (tmp.textContent || tmp.innerText || '').trim();
+      return text.split(/\r?\n|;/).map(s => s.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+    }
+
     function renderRoleCardHtml(role, idx, showOpenBadge) {
       const barCls = ROLE_ACCENT_BARS[idx % ROLE_ACCENT_BARS.length];
-      const reqList = Array.isArray(role.requirements) ? role.requirements.slice(0, 2) : [];
+      const descText = stripCareerHtmlToText(role.description || '');
+      const reqList = Array.isArray(role.reqPoints) ? role.reqPoints.slice(0, 2) : [];
       const reqPreview = reqList.length
-        ? `<ul class="space-y-1.5 pt-2">
-            ${reqList.map(r => `<li class="flex items-start gap-2 text-[11.5px] text-slate-600 leading-snug"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span><span class="line-clamp-1">${escapeCareerHtml(r)}</span></li>`).join('')}
-           </ul>`
+        ? `<div class="pt-2 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Key Requirements</div>
+            <ul class="space-y-1">
+              ${reqList.map(r => `<li class="flex items-start gap-2 text-[11.5px] text-slate-600 leading-snug"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span><span class="line-clamp-1">${escapeCareerHtml(r)}</span></li>`).join('')}
+            </ul>
+           </div>`
         : '';
 
       return `
@@ -838,14 +883,14 @@
 
               <div>
                 <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">${escapeCareerHtml(role.title)}</h3>
-                ${role.description ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 mt-1.5">${escapeCareerHtml(role.description)}</p>` : ''}
+                ${descText ? `<p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 mt-1.5">${escapeCareerHtml(descText)}</p>` : ''}
               </div>
 
               ${reqPreview}
             </div>
 
             <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-600">
-              <span>View Requirements &amp; Apply</span>
+              <span>View Details &amp; Apply</span>
               <span class="w-7 h-7 rounded-full bg-blue-50 group-hover:bg-blue-600 text-blue-600 group-hover:text-white flex items-center justify-center transition-colors" aria-hidden="true">→</span>
             </div>
           </div>
@@ -897,12 +942,26 @@
         `;
       }
       if (title) title.textContent = role.title;
-      if (desc) desc.textContent = role.description || 'Details will be shared during the recruitment discussion.';
+      if (desc) {
+        const cleanDesc = sanitizeCareerRichHtmlClient(role.description || '');
+        if (!cleanDesc) {
+          desc.innerHTML = '<p>Role responsibilities and full details will be shared during the recruitment discussion.</p>';
+        } else if (/<(p|div|h[1-6]|ul|ol)\b/i.test(cleanDesc)) {
+          desc.innerHTML = cleanDesc;
+        } else {
+          desc.innerHTML = cleanDesc.split(/\r?\n/).filter(Boolean).map(p => `<p>${escapeCareerHtml(p)}</p>`).join('');
+        }
+      }
       if (reqs) {
-        const reqList = Array.isArray(role.requirements) && role.requirements.length
-          ? role.requirements
-          : ['Relevant hands-on experience in this domain', 'Strong communication and ownership mindset', 'Submit your PDF resume via the form below'];
-        reqs.innerHTML = reqList.map(r => `<li>${escapeCareerHtml(r)}</li>`).join('');
+        const cleanReq = sanitizeCareerRichHtmlClient(role.requirements || '');
+        if (cleanReq && /<(ul|ol)\b/i.test(cleanReq)) {
+          reqs.innerHTML = cleanReq;
+        } else {
+          const reqList = Array.isArray(role.reqPoints) && role.reqPoints.length
+            ? role.reqPoints
+            : ['Relevant hands-on experience in this domain', 'Strong communication and ownership mindset', 'Submit your PDF resume via the form below'];
+          reqs.innerHTML = `<ul class="list-disc pl-5 space-y-2">${reqList.map(r => `<li>${escapeCareerHtml(r)}</li>`).join('')}</ul>`;
+        }
       }
       if (applyBtn) {
         applyBtn.onclick = () => {
@@ -965,7 +1024,7 @@
           ...j,
           isConfirmed: true,
           statusLabel: j.location || 'Open Role',
-          requirements: j.description ? j.description.split(/\n|;/).map(s => s.trim()).filter(Boolean) : []
+          reqPoints: extractRequirementPoints(j.requirements || '')
         }));
 
         container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${renderedRoleItems.map((job, idx) => renderRoleCardHtml(job, idx, true)).join('')}</div>`;

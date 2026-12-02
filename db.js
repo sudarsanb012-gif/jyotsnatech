@@ -138,6 +138,7 @@ db.serialize(() => {
         employment_type TEXT DEFAULT 'Full-Time',
         location TEXT DEFAULT 'Bhubaneswar / Remote',
         description TEXT,
+        requirements TEXT DEFAULT '',
         is_active INTEGER DEFAULT 1,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
@@ -273,6 +274,7 @@ db.serialize(() => {
     safeAlter('ALTER TABLE newsletter ADD COLUMN consent INTEGER DEFAULT 1');
     safeAlter('ALTER TABLE blog_posts ADD COLUMN image_url TEXT');
     safeAlter('ALTER TABLE blog_posts ADD COLUMN is_featured INTEGER DEFAULT 0');
+    safeAlter("ALTER TABLE job_openings ADD COLUMN requirements TEXT DEFAULT ''");
 
     // Indexes
     db.run(`CREATE INDEX IF NOT EXISTS idx_leads_is_read ON leads(is_read)`);

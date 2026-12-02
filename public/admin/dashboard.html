@@ -727,7 +727,73 @@
                                 </div>
                                 <div class="admin-input-group" style="margin-bottom:0;"><label class="admin-label">Location</label><input class="admin-input" type="text" id="car-job-loc" value="Bhubaneswar / Remote" /></div>
                             </div>
-                            <div class="admin-input-group" style="margin-top:12px;"><label class="admin-label">Description &amp; Requirements (separate points on new lines)</label><textarea class="admin-textarea" id="car-job-desc" style="min-height:76px;" placeholder="Architect and monitor dedicated SMTP infrastructure&#10;Strong command of SPF, DKIM, and DMARC&#10;Experience analyzing bounce logs"></textarea></div>
+                            <div style="display:grid; grid-template-columns: 1fr; gap:16px; margin-top:16px; margin-bottom:16px;">
+                                <!-- Section 1: Job Description (Paragraph Word-Style Editor) -->
+                                <div class="admin-input-group" style="margin-bottom:0; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:14px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                        <div>
+                                            <label class="admin-label" style="margin-bottom:2px; color:#0f172a;">Job Description (Paragraph Document)</label>
+                                            <p style="font-size:11.5px; color:#64748b; margin:0;">Write role overview, daily responsibilities, and mission in structured paragraphs.</p>
+                                        </div>
+                                        <span class="badge badge-read" style="font-size:11px;">Paragraph Editor</span>
+                                    </div>
+                                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
+                                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:7px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+                                            <select onchange="execJobEditorCmd('car-job-desc-editor', 'formatBlock', this.value); this.value='p';" title="Text Style" style="padding:4px 8px; border:1px solid #CBD5E1; border-radius:6px; font-size:12px; font-weight:600; background:#fff; color:#1E293B;">
+                                                <option value="p">Paragraph</option>
+                                                <option value="h3">Section Heading</option>
+                                                <option value="h4">Subheading</option>
+                                            </select>
+                                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'bold')" title="Bold" style="font-weight:800;">B</button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'italic')" title="Italic" style="font-style:italic; font-family:serif;">I</button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'underline')" title="Underline" style="text-decoration:underline;">U</button>
+                                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'justifyLeft')" title="Align Left"><span class="material-symbols-outlined" style="font-size:17px;">format_align_left</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'justifyCenter')" title="Align Center"><span class="material-symbols-outlined" style="font-size:17px;">format_align_center</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'justifyFull')" title="Justify"><span class="material-symbols-outlined" style="font-size:17px;">format_align_justify</span></button>
+                                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                                            <button type="button" class="icon-btn" onclick="insertJobEditorLink('car-job-desc-editor')" title="Insert Link"><span class="material-symbols-outlined" style="font-size:17px;">link</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'undo')" title="Undo"><span class="material-symbols-outlined" style="font-size:17px;">undo</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'redo')" title="Redo"><span class="material-symbols-outlined" style="font-size:17px;">redo</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-desc-editor', 'removeFormat')" title="Clear Formatting"><span class="material-symbols-outlined" style="font-size:17px;">format_clear</span></button>
+                                        </div>
+                                        <div id="car-job-desc-editor" contenteditable="true" class="job-word-canvas" data-placeholder="Write the role overview and responsibilities in clear paragraphs..." style="min-height:145px; max-height:280px; overflow-y:auto; padding:16px 20px; font-size:14px; line-height:1.7; color:#1E293B; outline:none;"><p><br></p></div>
+                                    </div>
+                                    <textarea id="car-job-desc" style="display:none;"></textarea>
+                                </div>
+
+                                <!-- Section 2: Key Requirements (Point / Bullet Word-Style Editor) -->
+                                <div class="admin-input-group" style="margin-bottom:0; background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:14px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                        <div>
+                                            <label class="admin-label" style="margin-bottom:2px; color:#0f172a;">Key Requirements (Points &amp; Qualifications)</label>
+                                            <p style="font-size:11.5px; color:#64748b; margin:0;">Add required skills, tools, and qualifications as structured bullet points.</p>
+                                        </div>
+                                        <span class="badge badge-unread" style="font-size:11px; background:#eff6ff; color:#1d4ed8;">Bullet Point Editor</span>
+                                    </div>
+                                    <div style="border:1px solid #CBD5E1; border-radius:12px; overflow:hidden; background:#FFFFFF;">
+                                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:7px 10px; background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'insertUnorderedList')" title="Bullet List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_bulleted</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'insertOrderedList')" title="Numbered List"><span class="material-symbols-outlined" style="font-size:17px;">format_list_numbered</span></button>
+                                            <button type="button" onclick="addRequirementBulletPoint()" title="Add Bullet Point" style="padding:4px 9px; border:1px solid #bfdbfe; border-radius:6px; font-size:11.5px; font-weight:700; background:#eff6ff; color:#1d4ed8; cursor:pointer;">+ Add Point</button>
+                                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'bold')" title="Bold" style="font-weight:800;">B</button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'italic')" title="Italic" style="font-style:italic; font-family:serif;">I</button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'underline')" title="Underline" style="text-decoration:underline;">U</button>
+                                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'indent')" title="Indent"><span class="material-symbols-outlined" style="font-size:17px;">format_indent_increase</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'outdent')" title="Outdent"><span class="material-symbols-outlined" style="font-size:17px;">format_indent_decrease</span></button>
+                                            <span style="width:1px; height:18px; background:#CBD5E1; margin:0 3px;"></span>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'undo')" title="Undo"><span class="material-symbols-outlined" style="font-size:17px;">undo</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'redo')" title="Redo"><span class="material-symbols-outlined" style="font-size:17px;">redo</span></button>
+                                            <button type="button" class="icon-btn" onclick="execJobEditorCmd('car-job-req-editor', 'removeFormat')" title="Clear Formatting"><span class="material-symbols-outlined" style="font-size:17px;">format_clear</span></button>
+                                        </div>
+                                        <div id="car-job-req-editor" contenteditable="true" class="job-word-canvas" data-placeholder="• Strong knowledge of SPF, DKIM, and DMARC..." style="min-height:145px; max-height:280px; overflow-y:auto; padding:16px 20px; font-size:14px; line-height:1.7; color:#1E293B; outline:none;"><ul><li><br></li></ul></div>
+                                    </div>
+                                    <textarea id="car-job-req" style="display:none;"></textarea>
+                                </div>
+                            </div>
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                                 <button type="submit" id="car-job-submit-btn" class="btn btn-primary" style="padding:9px 18px; font-size:12px;">+ Post Job Opening</button>
                                 <button type="button" id="car-job-cancel-btn" onclick="resetCareerJobForm()" class="btn btn-secondary" style="display:none; padding:9px 16px; font-size:12px;">Cancel Edit</button>
@@ -1322,7 +1388,16 @@
             </div>
         </div>
     </div>
-    <style>@keyframes spinAdminLoader { to { transform: rotate(360deg); } }</style>
+    <style>
+        @keyframes spinAdminLoader { to { transform: rotate(360deg); } }
+        .job-word-canvas p { margin: 0 0 8px 0; }
+        .job-word-canvas p:last-child { margin-bottom: 0; }
+        .job-word-canvas h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin: 10px 0 6px; }
+        .job-word-canvas h4 { font-size: 14.5px; font-weight: 700; color: #1e293b; margin: 8px 0 4px; }
+        .job-word-canvas ul { list-style: disc; padding-left: 22px; margin: 4px 0 8px; }
+        .job-word-canvas ol { list-style: decimal; padding-left: 22px; margin: 4px 0 8px; }
+        .job-word-canvas li { margin-bottom: 4px; }
+    </style>
 
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
@@ -2486,12 +2561,15 @@
                 if (jobsBox) {
                     jobsBox.innerHTML = adminCareerJobsList.length === 0
                         ? '<div style="text-align:center; color:#64748b; padding:18px; border:1px dashed #cbd5e1; border-radius:12px; font-size:13px;">No jobs posted yet — the website currently shows "No Vacancies Right Now". Post a job above to list it live on <code>/careers</code>.</div>'
-                        : adminCareerJobsList.map(j => `
+                        : adminCareerJobsList.map(j => {
+                            const descPreview = stripHtmlToPlainText(j.description || '');
+                            const reqCount = extractJobListItemsPreview(j.requirements || '').length;
+                            return `
                             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; padding:14px 16px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc;">
-                                <div style="max-width:620px;">
+                                <div style="max-width:650px;">
                                     <div style="font-size:14.5px; font-weight:800; color:#0f172a;">${escapeHtml(j.title)}</div>
-                                    <div style="font-size:12px; color:#475569; margin-top:2px;">${escapeHtml(j.department)} &bull; ${escapeHtml(j.employment_type)} &bull; ${escapeHtml(j.location || 'Bhubaneswar / Remote')}</div>
-                                    ${j.description ? `<div style="font-size:12px; color:#64748b; margin-top:6px; white-space:pre-line;">${escapeHtml(j.description)}</div>` : ''}
+                                    <div style="font-size:12px; color:#475569; margin-top:2px;">${escapeHtml(j.department)} &bull; ${escapeHtml(j.employment_type)} &bull; ${escapeHtml(j.location || 'Bhubaneswar / Remote')}${reqCount ? ` &bull; ${reqCount} Requirement Point${reqCount > 1 ? 's' : ''}` : ''}</div>
+                                    ${descPreview ? `<div style="font-size:12px; color:#64748b; margin-top:6px; line-height:1.5;">${escapeHtml(descPreview.slice(0, 180))}${descPreview.length > 180 ? '...' : ''}</div>` : ''}
                                 </div>
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <button type="button" class="btn btn-secondary" onclick="editCareerJob(${j.id})" style="padding:5px 12px; font-size:11.5px;">Edit</button>
@@ -2503,7 +2581,7 @@
                                     </button>
                                 </div>
                             </div>
-                        `).join('');
+                        `; }).join('');
                 }
 
                 if (appsBox) appsBox.innerHTML = renderCareerApplicationsCards(apps);
@@ -2516,6 +2594,72 @@
             }
         }
 
+        function execJobEditorCmd(editorId, cmd, value = null) {
+            const editor = document.getElementById(editorId);
+            if (!editor) return;
+            editor.focus();
+            document.execCommand(cmd, false, value);
+        }
+
+        function insertJobEditorLink(editorId) {
+            const url = prompt('Enter link URL (https://...):');
+            if (url && url.trim()) {
+                execJobEditorCmd(editorId, 'createLink', url.trim());
+            }
+        }
+
+        function addRequirementBulletPoint() {
+            const editor = document.getElementById('car-job-req-editor');
+            if (!editor) return;
+            editor.focus();
+            const hasList = editor.querySelector('ul, ol');
+            if (!hasList) {
+                document.execCommand('insertUnorderedList', false, null);
+                return;
+            }
+            const ul = editor.querySelector('ul') || editor.querySelector('ol');
+            const li = document.createElement('li');
+            li.innerHTML = '<br>';
+            ul.appendChild(li);
+            const range = document.createRange();
+            const sel = window.getSelection();
+            range.setStart(li, 0);
+            range.collapse(true);
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        function stripHtmlToPlainText(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = String(html || '');
+            return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function extractJobListItemsPreview(reqRaw) {
+            const str = String(reqRaw || '').trim();
+            if (!str) return [];
+            const tmp = document.createElement('div');
+            tmp.innerHTML = str;
+            const lis = Array.from(tmp.querySelectorAll('li')).map(li => (li.textContent || '').trim()).filter(Boolean);
+            if (lis.length) return lis;
+            return str.split(/\r?\n|;/).map(s => s.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+        }
+
+        function normalizeJobDescForEditor(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '<p><br></p>';
+            if (/<(p|div|h[1-6]|ul|ol)\b/i.test(s)) return s;
+            return s.split(/\r?\n/).filter(Boolean).map(line => `<p>${escapeHtml(line)}</p>`).join('') || '<p><br></p>';
+        }
+
+        function normalizeJobReqForEditor(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return '<ul><li><br></li></ul>';
+            if (/<(ul|ol)\b/i.test(s)) return s;
+            const lines = s.split(/\r?\n|;/).map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+            return lines.length ? `<ul>${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : '<ul><li><br></li></ul>';
+        }
+
         function editCareerJob(id) {
             const job = adminCareerJobsList.find(j => j.id === id);
             if (!job) return;
@@ -2524,7 +2668,12 @@
             document.getElementById('car-job-dept').value = job.department || '';
             document.getElementById('car-job-type').value = job.employment_type || 'Full-Time';
             document.getElementById('car-job-loc').value = job.location || 'Bhubaneswar / Remote';
+            const descEditor = document.getElementById('car-job-desc-editor');
+            const reqEditor = document.getElementById('car-job-req-editor');
+            if (descEditor) descEditor.innerHTML = normalizeJobDescForEditor(job.description || '');
+            if (reqEditor) reqEditor.innerHTML = normalizeJobReqForEditor(job.requirements || '');
             document.getElementById('car-job-desc').value = job.description || '';
+            document.getElementById('car-job-req').value = job.requirements || '';
             document.getElementById('car-job-active').checked = job.is_active !== 0;
             document.getElementById('car-job-form-heading').textContent = `Edit Job Opening: ${job.title}`;
             document.getElementById('car-job-submit-btn').textContent = 'Save Job Changes';
@@ -2538,6 +2687,12 @@
             document.getElementById('car-job-id').value = '';
             document.getElementById('car-job-loc').value = 'Bhubaneswar / Remote';
             document.getElementById('car-job-active').checked = true;
+            const descEditor = document.getElementById('car-job-desc-editor');
+            const reqEditor = document.getElementById('car-job-req-editor');
+            if (descEditor) descEditor.innerHTML = '<p><br></p>';
+            if (reqEditor) reqEditor.innerHTML = '<ul><li><br></li></ul>';
+            document.getElementById('car-job-desc').value = '';
+            document.getElementById('car-job-req').value = '';
             document.getElementById('car-job-form-heading').textContent = 'Post a New Job Opening';
             document.getElementById('car-job-submit-btn').textContent = '+ Post Job Opening';
             document.getElementById('car-job-cancel-btn').style.display = 'none';
@@ -2546,12 +2701,23 @@
         async function handleSaveCareerJob(e) {
             e.preventDefault();
             const jobId = document.getElementById('car-job-id').value.trim();
+            const descEditor = document.getElementById('car-job-desc-editor');
+            const reqEditor = document.getElementById('car-job-req-editor');
+            const descHtml = descEditor ? descEditor.innerHTML.trim() : '';
+            const reqHtml = reqEditor ? reqEditor.innerHTML.trim() : '';
+            const cleanDesc = stripHtmlToPlainText(descHtml) ? descHtml : '';
+            const cleanReq = stripHtmlToPlainText(reqHtml) ? reqHtml : '';
+
+            document.getElementById('car-job-desc').value = cleanDesc;
+            document.getElementById('car-job-req').value = cleanReq;
+
             const payload = {
                 title: document.getElementById('car-job-title').value.trim(),
                 department: document.getElementById('car-job-dept').value.trim(),
                 employment_type: document.getElementById('car-job-type').value,
                 location: document.getElementById('car-job-loc').value.trim(),
-                description: document.getElementById('car-job-desc').value.trim(),
+                description: cleanDesc,
+                requirements: cleanReq,
                 is_active: document.getElementById('car-job-active').checked ? 1 : 0
             };
             const url = jobId ? `/api/admin/careers/jobs/${jobId}` : '/api/admin/careers/jobs';
