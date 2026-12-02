@@ -50,6 +50,12 @@
                 <span class="nav-item-badge" id="subscribersAppsBadge" style="display:none;">0</span>
             </button>
 
+            <button class="nav-item" data-section="blog-subscribers">
+                <span class="material-symbols-outlined">mark_email_read</span>
+                <span>Blog Subscribers</span>
+                <span class="nav-item-badge" id="blogSubscribersBadge" style="display:none;">0</span>
+            </button>
+
             <p class="sidebar-section-label">Content</p>
 
             <button class="nav-item" data-section="promo">
@@ -331,6 +337,45 @@
                         <div id="subscriberCareerAppsList" style="display:flex; flex-direction:column; gap:12px;">
                             <div style="text-align:center; color:#94A3B8; padding:16px; font-size:13px;">Loading job leads...</div>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: BLOG SUBSCRIBERS -->
+            <section class="admin-section" id="sec-blog-subscribers">
+                <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                    <div>
+                        <h2 class="section-title">Blog Subscribers</h2>
+                        <p class="section-subtitle">View and manage newsletter subscribers signed up from the Blog page.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="loadBlogSubscribers()" style="padding:7px 14px; font-size:12px;">Refresh</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <h3 class="card-title">Subscribed Readers</h3>
+                            <p style="font-size:12px; color:#64748B; margin-top:2px;">Subscribers who opted in to receive technical guides and updates.</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <input class="admin-input" type="search" id="blogSubsSearch" oninput="renderBlogSubscribersTable()" placeholder="Search email..." style="width:220px; padding:6px 10px; font-size:12px;" />
+                            <span class="badge badge-read" id="blogSubscribersCountBadge">0 Total</span>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subscriber Email</th>
+                                    <th>Status</th>
+                                    <th>Subscribed At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blogSubscribersTableBody">
+                                <tr><td colspan="4" style="text-align:center; color:#94A3B8;">Loading subscribers...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
@@ -1634,6 +1679,7 @@
                 leads: 'Inbound Leads Inbox',
                 audits: 'Deliverability Audits',
                 'job-leads': 'Job Leads',
+                'blog-subscribers': 'Blog Subscribers',
                 newsletter: 'Job Leads',
                 team: 'Engineering Leadership',
                 testimonials: 'Client Reviews',
@@ -1689,6 +1735,7 @@
             else if (sec === 'leads') loadLeads();
             else if (sec === 'audits') loadAudits();
             else if (sec === 'job-leads' || sec === 'newsletter') loadJobLeads();
+            else if (sec === 'blog-subscribers') loadBlogSubscribers();
             else if (sec === 'team') loadTeam();
             else if (sec === 'testimonials') loadTestimonials();
             else if (sec === 'blog') loadBlog();
@@ -2017,6 +2064,65 @@
             }
         }
         const loadNewsletter = loadJobLeads;
+
+        // 4b. Blog Subscribers
+        let adminBlogSubscribersList = [];
+
+        function renderBlogSubscribersTable() {
+            const tbody = document.getElementById('blogSubscribersTableBody');
+            if (!tbody) return;
+            const q = (document.getElementById('blogSubsSearch')?.value || '').trim().toLowerCase();
+            const filtered = adminBlogSubscribersList.filter(s => {
+                if (!q) return true;
+                return (s.email || '').toLowerCase().includes(q) || (s.status || '').toLowerCase().includes(q);
+            });
+
+            if (filtered.length > 0) {
+                tbody.innerHTML = filtered.map(s => `
+                    <tr>
+                        <td><strong>${escapeHtml(s.email)}</strong></td>
+                        <td><span class="badge badge-read">${escapeHtml(s.status || 'active')}</span></td>
+                        <td style="font-size:12px; color:#64748B;">${s.created_at ? new Date(s.created_at).toLocaleString() : '—'}</td>
+                        <td>
+                            <button type="button" class="icon-btn danger" onclick="deleteBlogSubscriber(${s.id})" title="Remove subscriber">
+                                <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#94A3B8;">${adminBlogSubscribersList.length > 0 ? 'No subscribers match your search.' : 'No blog subscribers yet.'}</td></tr>`;
+            }
+        }
+
+        async function loadBlogSubscribers() {
+            try {
+                const res = await fetch('/api/admin/newsletter');
+                const data = await res.json();
+                adminBlogSubscribersList = (data && data.subscribers) || [];
+                const countBadge = document.getElementById('blogSubscribersCountBadge');
+                const navBadge = document.getElementById('blogSubscribersBadge');
+                if (countBadge) countBadge.textContent = `${adminBlogSubscribersList.length} Total`;
+                if (navBadge) {
+                    navBadge.style.display = adminBlogSubscribersList.length > 0 ? 'inline-block' : 'none';
+                    navBadge.textContent = adminBlogSubscribersList.length;
+                }
+                renderBlogSubscribersTable();
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to load blog subscribers', 'error');
+            }
+        }
+
+        async function deleteBlogSubscriber(id) {
+            if (!confirm('Remove this blog subscriber?')) return;
+            const res = await fetch(`/api/admin/newsletter/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                showToast('Subscriber removed');
+                loadBlogSubscribers();
+                loadOverview();
+            }
+        }
 
         // 5. Services CRUD
         let servicesList = [];
