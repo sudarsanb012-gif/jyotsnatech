@@ -130,7 +130,7 @@
           "title": "Email Marketing",
           "description": "Enterprise bulk email campaigns, automated drip funnels, subscriber lifecycle nurturing, and precision segmentation delivering unmatched inbox placement and ROI.",
           "footer": "High-Volume Scale",
-          "link": "services.html"
+          "link": "/services"
         },
         {
           "icon": "🎨",
@@ -138,7 +138,7 @@
           "title": "Website Design",
           "description": "High-converting responsive landing pages, conversion rate-optimized brand portals, dynamic lead-capture architecture, and seamless mobile UX designed to turn clicks into buyers.",
           "footer": "Conversion Focused",
-          "link": "services.html"
+          "link": "/services"
         },
         {
           "icon": "💾",
@@ -146,7 +146,7 @@
           "title": "PHP & Database",
           "description": "Custom PHP backend engineering, high-throughput MySQL/PostgreSQL databases, automated mail spooling queues, subscriber synchronization, and resilient API webhooks.",
           "footer": "Custom Engineering",
-          "link": "services.html"
+          "link": "/services"
         },
         {
           "icon": "🌐",
@@ -154,7 +154,7 @@
           "title": "Domain & DNS",
           "description": "Domain registration, authoritative DNS management, SPF records, DKIM 2048-bit keys, DMARC alignment, MX configuration, and reputation warming protocols.",
           "footer": "Reputation & Trust",
-          "link": "services.html"
+          "link": "/services"
         }
       ]
     },

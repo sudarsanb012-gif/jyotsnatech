@@ -245,7 +245,10 @@ function applySiteConfigToHtml(html, pageName, config) {
                 const iconHtml = /^<svg[\s>]/i.test(rawIcon)
                     ? rawIcon.replace(/<svg\b/i, '<svg class="w-7 h-7 shrink-0"')
                     : escapeHtmlAttr(rawIcon);
-                const href = (item.link || '').trim();
+                const rawHref = (item.link || '').trim();
+                const href = rawHref
+                    .replace(/^\/?index\.html(?:#.*)?$/i, (m) => '/' + (m.includes('#') ? m.slice(m.indexOf('#')) : ''))
+                    .replace(/^\/?(about|services|blog|careers|contact)\.html(#.*)?$/i, '/$1$2');
                 const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(item.footer || 'Learn More')}</span><span class="${t.arrow} font-bold">→</span>`;
                 const footerBlock = href
                     ? `<a href="${escapeHtmlAttr(href)}" class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between hover:opacity-80 transition">${footerInner}</a>`
@@ -360,13 +363,26 @@ function escapeHtmlAttr(str) {
         .replace(/"/g, '&quot;');
 }
 
-// Clean Public HTML Routes
-app.get(['/', '/index.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'index.html'));
-app.get(['/about', '/about.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html', 'about'));
-app.get(['/services', '/services.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html', 'services'));
-app.get(['/careers', '/careers.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'careers.html', 'careers'));
-app.get(['/contact', '/contact.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
-app.get(['/blog', '/blog.html'], (req, res) => {
+// Clean Extensionless Public Routes + 301 Redirects away from .html
+function redirectWithQuery(req, res, targetPath) {
+    const qIdx = req.originalUrl.indexOf('?');
+    const qs = qIdx !== -1 ? req.originalUrl.slice(qIdx) : '';
+    return res.redirect(301, targetPath + qs);
+}
+
+app.get('/index.html', (req, res) => redirectWithQuery(req, res, '/'));
+app.get('/about.html', (req, res) => redirectWithQuery(req, res, '/about'));
+app.get('/services.html', (req, res) => redirectWithQuery(req, res, '/services'));
+app.get('/careers.html', (req, res) => redirectWithQuery(req, res, '/careers'));
+app.get('/contact.html', (req, res) => redirectWithQuery(req, res, '/contact'));
+app.get('/blog.html', (req, res) => redirectWithQuery(req, res, '/blog'));
+
+app.get('/', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'index.html'));
+app.get('/about', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html', 'about'));
+app.get('/services', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html', 'services'));
+app.get('/careers', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'careers.html', 'careers'));
+app.get('/contact', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
+app.get('/blog', (req, res) => {
     getCachedSiteConfig((err, config) => {
         if (!isPageVisible(config, 'blog')) {
             return sendPageUnavailable(res);

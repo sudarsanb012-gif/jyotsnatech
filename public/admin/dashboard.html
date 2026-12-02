@@ -99,14 +99,14 @@
                 <span>Blog</span>
             </button>
 
-            <button class="nav-item" data-section="careers">
-                <span class="material-symbols-outlined">work</span>
-                <span>Jobs</span>
-            </button>
-
             <button class="nav-item" data-section="media">
                 <span class="material-symbols-outlined">perm_media</span>
                 <span>Media Library</span>
+            </button>
+
+            <button class="nav-item" data-section="careers">
+                <span class="material-symbols-outlined">work</span>
+                <span>Jobs</span>
             </button>
 
             <p class="sidebar-section-label">System</p>
@@ -2834,7 +2834,7 @@
                     <input class="admin-input hc-pillar-title" type="text" value="${escapeHtml(item.title || '')}" placeholder="Capability Title" style="margin-bottom:8px;" />
                     <textarea class="admin-textarea hc-pillar-desc" style="min-height:64px; margin-bottom:8px;" placeholder="Description">${escapeHtml(item.description || '')}</textarea>
                     <input class="admin-input hc-pillar-footer" type="text" value="${escapeHtml(item.footer || '')}" placeholder="Footer Label" style="margin-bottom:8px;" />
-                    <input class="admin-input hc-pillar-link" type="text" value="${escapeHtml(item.link || '')}" placeholder="Link URL (e.g. services.html)" />
+                    <input class="admin-input hc-pillar-link" type="text" value="${escapeHtml(item.link || '')}" placeholder="Link URL (e.g. /services)" />
                 </div>
             `).join('');
         }
@@ -2842,12 +2842,12 @@
         function addHomePillarCard() {
             collectHomePillarsFromDOM();
             hcPillarsState.push({
-                icon: 'âš¡',
+                icon: '⚡',
                 badge: `Key Pillar 0${hcPillarsState.length + 1}`,
                 title: '',
                 description: '',
                 footer: 'Learn More',
-                link: 'services.html'
+                link: '/services'
             });
             renderHomePillars();
         }
@@ -2901,10 +2901,10 @@
 
                 const pillars = hc.pillars || {};
                 hcPillarsState = Array.isArray(pillars.items) && pillars.items.length ? pillars.items : [
-                    { icon: 'ðŸ“§', badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale', link: 'services.html' },
-                    { icon: 'ðŸŽ¨', badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused', link: 'services.html' },
-                    { icon: 'ðŸ’¾', badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering', link: 'services.html' },
-                    { icon: 'ðŸŒ', badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust', link: 'services.html' }
+                    { icon: 'ðŸ“§', badge: 'Key Pillar 01', title: 'Email Marketing', description: '', footer: 'High-Volume Scale', link: '/services' },
+                    { icon: 'ðŸŽ¨', badge: 'Key Pillar 02', title: 'Website Design', description: '', footer: 'Conversion Focused', link: '/services' },
+                    { icon: 'ðŸ’¾', badge: 'Key Pillar 03', title: 'PHP & Database', description: '', footer: 'Custom Engineering', link: '/services' },
+                    { icon: 'ðŸŒ', badge: 'Key Pillar 04', title: 'Domain & DNS', description: '', footer: 'Reputation & Trust', link: '/services' }
                 ];
                 renderHomePillars();
 
