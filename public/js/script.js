@@ -1146,7 +1146,13 @@ async function initContactDetailsHydration() {
         });
         if (!match) return;
         if (match.url) a.setAttribute('href', match.url);
-        a.style.display = match.visible === false ? 'none' : '';
+        if (match.visible === false) {
+          a.classList.add('hidden');
+          a.style.setProperty('display', 'none', 'important');
+        } else {
+          a.classList.remove('hidden');
+          a.style.removeProperty('display');
+        }
       });
     }
   } catch (e) {
