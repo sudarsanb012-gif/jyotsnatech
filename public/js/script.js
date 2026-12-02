@@ -1435,12 +1435,15 @@ function initTeamSection() {
       link.addEventListener('click', (e) => e.stopPropagation());
     });
 
+    const isHomeMobilePOVDisabled = () => grid.id === 'foundersGridHome' && window.innerWidth <= 768;
+
     let activeScrollY = 0;
     let autoCycleActive = Boolean(autoCycle);
     let currentPOV = 0;
     let autoTimer = null;
 
     const showPOV = (idx) => {
+      if (isHomeMobilePOVDisabled()) return;
       if (idx === 0) {
         pov2.style.display = 'none';
         pov1.style.display = 'block';
