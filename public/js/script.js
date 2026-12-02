@@ -112,18 +112,77 @@ function initSmartNav() {
 }
 
 /* ==========================================================================
-   0.5. Privacy Policy & Terms Modal Controllers
+   0.5. Privacy Policy & Terms Floating Windows (Backed by Standalone Legal HTML)
    ========================================================================== */
-function wireSimpleModal(openSelector, modalId, closeIds) {
+const legalHtmlCache = {};
+
+async function hydrateLegalModalBody(modal, urlPath) {
+  const bodyEl = modal ? modal.querySelector('.legal-modal-body') : null;
+  if (!bodyEl || !urlPath) return;
+
+  if (legalHtmlCache[urlPath]) {
+    bodyEl.innerHTML = legalHtmlCache[urlPath];
+    return;
+  }
+
+  try {
+    const res = await fetch(urlPath, { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const contentEl = doc.getElementById('legal-document-content');
+    if (contentEl && contentEl.innerHTML.trim()) {
+      legalHtmlCache[urlPath] = contentEl.innerHTML;
+      bodyEl.innerHTML = contentEl.innerHTML;
+    }
+  } catch (err) {
+    // Keep pre-rendered summary content intact if network fetch fails
+  }
+}
+
+function buildFloatingLegalModal({ modalId, title, badgeColor, closeBtnId, ackBtnId, urlPath, fallbackHtml }) {
+  let modal = document.getElementById(modalId);
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = modalId;
+    modal.className = 'fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-3 sm:p-4';
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden max-w-2xl w-full shadow-2xl relative border border-blue-200/80" role="dialog" aria-modal="true" aria-labelledby="${modalId}-title">
+      <div class="p-4 sm:p-5 border-b border-slate-200/80 flex items-center justify-between gap-3 bg-gradient-to-r from-blue-50/90 via-white to-indigo-50/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-3 h-3 rounded-full shrink-0" style="background:${badgeColor};"></span>
+          <h3 id="${modalId}-title" class="font-extrabold text-slate-900 text-base sm:text-lg truncate">${title}</h3>
+        </div>
+        <button type="button" id="${closeBtnId}" aria-label="Close ${title}" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
+      </div>
+      <div class="legal-modal-body p-5 sm:p-6 max-h-[68vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        ${fallbackHtml}
+      </div>
+      <div class="p-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 flex-wrap">
+        <a href="${urlPath}" class="legal-fullpage-link text-xs font-bold text-blue-600 hover:text-indigo-700 hover:underline inline-flex items-center gap-1">
+          <span>Open Full Page</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <button type="button" id="${ackBtnId}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs">Close</button>
+      </div>
+    </div>
+  `;
+  return modal;
+}
+
+function wireSimpleModal(openSelector, modalId, closeIds, urlPath = '') {
   const modal = document.getElementById(modalId);
   if (!modal) return;
 
-  const openButtons = document.querySelectorAll(openSelector);
   const open = (e) => {
     if (e) e.preventDefault();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
+    if (urlPath) hydrateLegalModalBody(modal, urlPath);
   };
   const close = () => {
     modal.classList.add('hidden');
@@ -131,7 +190,10 @@ function wireSimpleModal(openSelector, modalId, closeIds) {
     document.body.style.overflow = '';
   };
 
-  openButtons.forEach(btn => btn.addEventListener('click', open));
+  document.querySelectorAll(openSelector).forEach(btn => {
+    if (btn.classList.contains('legal-fullpage-link')) return;
+    btn.addEventListener('click', open);
+  });
   closeIds.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('click', close);
@@ -145,8 +207,34 @@ function wireSimpleModal(openSelector, modalId, closeIds) {
 }
 
 function initPrivacyModal() {
-  wireSimpleModal('#open-privacy-btn, .open-privacy-trigger', 'privacy-modal', ['close-privacy-modal', 'ack-privacy-modal']);
-  wireSimpleModal('#open-terms-btn, .open-terms-trigger', 'terms-modal', ['close-terms-modal', 'ack-terms-modal']);
+  buildFloatingLegalModal({
+    modalId: 'privacy-modal',
+    title: 'Jyotsna Tech Privacy Policy',
+    badgeColor: '#3e55b1',
+    closeBtnId: 'close-privacy-modal',
+    ackBtnId: 'ack-privacy-modal',
+    urlPath: '/privacy-policy',
+    fallbackHtml: `
+      <p class="font-semibold text-slate-800">Effective Date: January 1, 2026 &bull; Jyotsna Tech Digital Ventures Pvt. Ltd.</p>
+      <p>We collect only the information necessary to review project enquiries, provision email delivery infrastructure, build requested web solutions, and evaluate career applications. Subscriber lists, domain credentials, and candidate records are never sold or leased to third parties.</p>
+    `
+  });
+
+  buildFloatingLegalModal({
+    modalId: 'terms-modal',
+    title: 'Terms & Conditions',
+    badgeColor: '#4b57aa',
+    closeBtnId: 'close-terms-modal',
+    ackBtnId: 'ack-terms-modal',
+    urlPath: '/terms-and-conditions',
+    fallbackHtml: `
+      <p class="font-semibold text-slate-800">Service Scope &amp; Acceptable Communication</p>
+      <p>All bulk email, SMTP infrastructure, web engineering, and consulting services provided by Jyotsna Tech Digital Ventures Pvt. Ltd. support permission-based communication compliant with applicable anti-spam regulations and ISP sender standards.</p>
+    `
+  });
+
+  wireSimpleModal('#open-privacy-btn, .open-privacy-trigger, footer a[href="/privacy-policy"]', 'privacy-modal', ['close-privacy-modal', 'ack-privacy-modal'], '/privacy-policy');
+  wireSimpleModal('#open-terms-btn, .open-terms-trigger, footer a[href="/terms-and-conditions"]', 'terms-modal', ['close-terms-modal', 'ack-terms-modal'], '/terms-and-conditions');
 }
 
 /* ==========================================================================

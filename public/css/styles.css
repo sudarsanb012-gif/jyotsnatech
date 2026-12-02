@@ -1704,6 +1704,24 @@ section.bg-transparent .map-container {
     gap: 0.75rem !important;
   }
 
+  .site-footer-light .border-t > div:last-child {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px 12px !important;
+    width: 100%;
+    white-space: normal !important;
+  }
+
+  .site-footer-light .border-t .open-privacy-trigger,
+  .site-footer-light .border-t .open-terms-trigger,
+  .site-footer-light .border-t a[href="/privacy-policy"],
+  .site-footer-light .border-t a[href="/terms-and-conditions"] {
+    display: inline-flex !important;
+    align-items: center;
+  }
+
   /* Center Get Proposal button in mobile footer Connect block */
   .site-footer-light .grid > div:last-child .pt-1,
   .site-footer-light .grid > div:last-child > a[href*="contact"] {

@@ -343,7 +343,7 @@ function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
         const baseUrl = `${protocol}://${host}`;
 
         // Update canonical URLs to current host
-        html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|careers|$))/g, baseUrl);
+        html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|careers|privacy-policy|terms-and-conditions|$))/g, baseUrl);
 
         if (pageName !== 'coming-soon.html' && pageName !== 'maintenance.html') {
             html = applySiteConfigToHtml(html, pageName, config);
@@ -376,12 +376,16 @@ app.get('/services.html', (req, res) => redirectWithQuery(req, res, '/services')
 app.get('/careers.html', (req, res) => redirectWithQuery(req, res, '/careers'));
 app.get('/contact.html', (req, res) => redirectWithQuery(req, res, '/contact'));
 app.get('/blog.html', (req, res) => redirectWithQuery(req, res, '/blog'));
+app.get(['/privacy-policy.html', '/privacy.html', '/privacy'], (req, res) => redirectWithQuery(req, res, '/privacy-policy'));
+app.get(['/terms-and-conditions.html', '/terms.html', '/terms'], (req, res) => redirectWithQuery(req, res, '/terms-and-conditions'));
 
 app.get('/', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'index.html'));
 app.get('/about', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html', 'about'));
 app.get('/services', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html', 'services'));
 app.get('/careers', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'careers.html', 'careers'));
 app.get('/contact', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
+app.get('/privacy-policy', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'privacy-policy.html'));
+app.get('/terms-and-conditions', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'terms-and-conditions.html'));
 app.get('/blog', (req, res) => {
     getCachedSiteConfig((err, config) => {
         if (!isPageVisible(config, 'blog')) {
@@ -480,6 +484,7 @@ app.get('/sitemap.xml', (req, res) => {
         if (isPageVisible(config, 'careers')) staticPages.push('careers');
         if (isPageVisible(config, 'contact')) staticPages.push('contact');
         if (isPageVisible(config, 'blog')) staticPages.push('blog');
+        staticPages.push('privacy-policy', 'terms-and-conditions');
 
         staticPages.forEach(p => {
             const loc = p ? `${baseUrl}/${p}` : `${baseUrl}/`;
