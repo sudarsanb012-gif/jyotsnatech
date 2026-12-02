@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollSpy();
   initReelModal();
   initCaseStudyModals();
+  initServiceDetailsModals();
   initHeroAurora();
   initGalleryLoadMore();
   initScrollEffects();
@@ -2170,6 +2171,324 @@ function initCaseStudyModals() {
   });
 
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+  });
+}
+
+/* ==========================================================================
+   12b. Services Page Detailed Floating Modals (Excludes Core Overview Cards)
+   ========================================================================== */
+function initServiceDetailsModals() {
+  const sectionConfigs = [
+    { id: 'email-solutions', category: 'Email Marketing & Delivery', accentText: 'text-blue-600', accentBadge: 'bg-blue-50 text-blue-700 border-blue-200', accentBox: 'bg-blue-50/70 border-blue-200/80' },
+    { id: 'web-development', category: 'Website Design & Development', accentText: 'text-indigo-600', accentBadge: 'bg-indigo-50 text-indigo-700 border-indigo-200', accentBox: 'bg-indigo-50/70 border-indigo-200/80' },
+    { id: 'php-database', category: 'PHP & Database Solutions', accentText: 'text-sky-600', accentBadge: 'bg-sky-50 text-sky-700 border-sky-200', accentBox: 'bg-sky-50/70 border-sky-200/80' },
+    { id: 'infrastructure', category: 'Domain & Hosting Management', accentText: 'text-emerald-700', accentBadge: 'bg-emerald-50 text-emerald-700 border-emerald-200', accentBox: 'bg-emerald-50/70 border-emerald-200/80' }
+  ];
+
+  const targetSections = sectionConfigs
+    .map(cfg => ({ cfg, el: document.getElementById(cfg.id) }))
+    .filter(item => item.el);
+
+  if (targetSections.length === 0) return;
+
+  const serviceDetailsMap = {
+    'Bulk Email Marketing': {
+      about: 'End-to-end bulk email campaign execution engineered for high-volume permission-based outreach without sacrificing sender reputation or inbox placement.',
+      help: [
+        'Plan structured send schedules, audience throttling, and ISP-friendly batching for large campaigns.',
+        'Eliminate spam triggers in headers, subject lines, and HTML markup before dispatch.',
+        'Monitor bounce handling, unsubscribes, and complaint feedback loops automatically.',
+        'Scale promotional, announcement, and retention broadcasts reliably across growing subscriber lists.'
+      ]
+    },
+    'SMTP & Email Delivery Services': {
+      about: 'Dedicated SMTP relay infrastructure and tuned MTA routing designed to dispatch transactional and bulk mail rapidly with consistent mailbox acceptance.',
+      help: [
+        'Configure custom SMTP clusters, relay hosts, and TLS-encrypted submission endpoints.',
+        'Optimize connection concurrency, retry backoffs, and queue routing across Gmail, Outlook, and Yahoo.',
+        'Separate transactional OTP/receipt traffic from marketing streams to protect critical mail.',
+        'Provide real-time delivery logs, bounce diagnostics, and operational SLA monitoring.'
+      ]
+    },
+    'Email Marketing Automation': {
+      about: 'Behavior-driven automated email journeys that engage prospects and customers at the right lifecycle moment without manual follow-up bottlenecks.',
+      help: [
+        'Design welcome sequences, onboarding drips, renewal reminders, and re-engagement flows.',
+        'Connect website forms, CRM events, and database actions to automated trigger queues.',
+        'Personalize send timing and conditional branches based on recipient interactions.',
+        'Audit automation health regularly to keep conversion rates high and list fatigue low.'
+      ]
+    },
+    'Email Campaign Design & Content Creation': {
+      about: 'Responsive, high-clarity email templates and persuasive copywriting crafted to render cleanly across desktop, mobile, and dark-mode clients.',
+      help: [
+        'Build modular HTML email templates tested across Gmail, Apple Mail, and Outlook.',
+        'Maintain healthy image-to-text ratios and accessible typography so messages pass spam filters.',
+        'Write focused subject lines, preheaders, and CTA blocks aligned with campaign goals.',
+        'Include compliant unsubscribe footers, physical business details, and brand styling.'
+      ]
+    },
+    'Email List Management & Segmentation': {
+      about: 'Disciplined contact hygiene, permission verification, and behavioral segmentation so every send targets engaged, valid recipients.',
+      help: [
+        'Remove invalid addresses, syntax errors, role accounts, and chronic hard bounces.',
+        'Segment subscribers by engagement recency, lifecycle stage, purchase history, or interest.',
+        'Implement double opt-in and automated sunset policies for unengaged contacts.',
+        'Reduce bounce and spam-complaint rates to preserve strong domain reputation.'
+      ]
+    },
+    'Email Deliverability Management': {
+      about: 'Proactive inbox placement engineering focused on keeping your domain and IP reputation trusted by major mailbox providers.',
+      help: [
+        'Diagnose why campaigns land in Spam or Promotions tabs and pinpoint authentication or content gaps.',
+        'Track Postmaster Tools, SNDS signals, blocklist status, and ISP deferral codes.',
+        'Guide structured volume warmups after domain changes, migrations, or new infrastructure launches.',
+        'Deliver practical remediation plans for bounced, throttled, or filtered email streams.'
+      ]
+    },
+    'SPF, DKIM & DMARC Configuration': {
+      about: 'Cryptographic domain authentication setup that proves message legitimacy to receiving mail servers and shields your brand from spoofing.',
+      help: [
+        'Audit and flatten bloated SPF TXT records so lookups remain under RFC limits.',
+        'Generate and publish 2048-bit DKIM signing keys across every authorized sending platform.',
+        'Deploy DMARC policies progressively from monitoring (p=none) toward enforcement (quarantine/reject).',
+        'Verify aligned Return-Path/rDNS records and BIMI readiness for stronger brand trust.'
+      ]
+    },
+    'Dedicated IP & SMTP IP Rotation': {
+      about: 'Isolated sending IP environments and controlled IP rotation strategies tailored for organizations dispatching high daily email volumes.',
+      help: [
+        'Provision clean dedicated IPs with proper PTR/rDNS and forward-confirmed hostnames.',
+        'Execute gradual multi-week warmup schedules matched to daily volume and engagement.',
+        'Configure balanced pool rotation rules so no single IP hits sudden ISP rate thresholds.',
+        'Isolate high-risk or cold streams from core transactional IPs.'
+      ]
+    },
+    'Email Analytics & Reporting': {
+      about: 'Clear operational visibility into delivery health, inbox engagement, bounce classifications, and conversion outcomes after every campaign.',
+      help: [
+        'Track delivered counts, soft vs. hard bounce breakdowns, and ISP-level acceptance rates.',
+        'Measure opens, link clicks, unsubscribes, and campaign ROI without guesswork.',
+        'Spot engagement drops early by mailbox domain (Gmail, Outlook, Yahoo, custom corporate).',
+        'Turn campaign telemetry into actionable improvements for subject lines, timing, and segmentation.'
+      ]
+    },
+    'Custom Business Website Design': {
+      about: 'Tailored, conversion-focused web interfaces designed around your brand identity, trust credibility, and customer clarity.',
+      help: [
+        'Craft bespoke page layouts structured around your services, value proposition, and buyer journey.',
+        'Establish cohesive typography, color hierarchy, and clean interactive visual polish.',
+        'Optimize above-the-fold messaging and lead-capture pathways to drive higher enquiries.',
+        'Avoid bloated generic templates with lightweight, brand-specific UI engineering.'
+      ]
+    },
+    'Responsive Multi-Device Development': {
+      about: 'Mobile-first frontend implementation ensuring seamless usability, crisp readability, and zero layout breakage across phones, tablets, and desktops.',
+      help: [
+        'Engineer fluid CSS Grid and Flexbox layouts tuned for 360px mobile screens through 4K displays.',
+        'Design touch-friendly navigation drawers, interactive cards, modals, and forms for mobile users.',
+        'Eliminate horizontal overflow, clipped text, and awkward spacing across browser engines.',
+        'Validate cross-device interaction speed and visual consistency before deployment.'
+      ]
+    },
+    'SEO-Friendly Structure & Speed': {
+      about: 'Clean semantic HTML architecture, fast page loads, and technical SEO foundations built so search engines crawl and rank your business accurately.',
+      help: [
+        'Implement semantic headings, clean extensionless URLs, canonical tags, and XML sitemaps.',
+        'Structure OpenGraph and JSON-LD Schema metadata for richer search and social previews.',
+        'Minimize render-blocking scripts and optimize assets for fast Core Web Vitals.',
+        'Maintain crawlable internal linking across service, blog, career, and contact pages.'
+      ]
+    },
+    'Custom PHP Development': {
+      about: 'Reliable, maintainable server-side PHP engineering built for custom business logic, form processing, integrations, and dynamic web platforms.',
+      help: [
+        'Develop clean, modular PHP endpoints for enquiry workflows, portals, and business automations.',
+        'Implement strict server-side validation, prepared statements, CSRF/spam protection, and clean error handling.',
+        'Integrate third-party REST APIs, email relays, CRM webhooks, and payment/notification pipelines.',
+        'Refactor legacy PHP scripts for modern PHP versions, security hardening, and faster execution.'
+      ]
+    },
+    'Database Integration & Architecture': {
+      about: 'Well-structured relational database schemas (MySQL / PostgreSQL / SQLite) built for data integrity, fast queries, and smooth reporting.',
+      help: [
+        'Design normalized tables, foreign-key relationships, and proper indexing for high-traffic queries.',
+        'Connect websites, admin dashboards, and subscriber queues cleanly without sync bottlenecks.',
+        'Establish safe backup routines, migration scripts, and clean query tuning.',
+        'Resolve slow queries, duplicate records, or broken CRM/web form data pipelines.'
+      ]
+    },
+    'Backend Systems & Custom Web Apps': {
+      about: 'Purpose-built internal dashboards, client portals, and administrative systems tailored around your exact operational workflows.',
+      help: [
+        'Build role-based admin dashboards to manage leads, content, careers, and system configurations.',
+        'Create custom workflow tools with real-time filtering, status tracking, and CSV/Excel exports.',
+        'Secure authentication flows using hashed credentials, signed tokens, and protected admin APIs.',
+        'Maintain clean backend architecture that scales smoothly as team and client operations grow.'
+      ]
+    },
+    'Domain Registration & DNS Setup': {
+      about: 'Complete domain lifecycle coordination and precision DNS administration so websites, mail servers, and verification records resolve reliably.',
+      help: [
+        'Configure A, AAAA, CNAME, MX, TXT, SPF, DKIM, DMARC, and custom subdomains cleanly.',
+        'Coordinate domain transfers, registrar locks, WHOIS privacy, and renewal reminders.',
+        'Audit existing DNS zones to eliminate conflicting records or broken mail routing.',
+        'Minimize propagation downtime during server, email, or website migrations.'
+      ]
+    },
+    'Website Hosting & Server Configuration': {
+      about: 'Dependable hosting provisioning and server tuning engineered for uptime, fast response times, and predictable traffic handling.',
+      help: [
+        'Select and configure VPS, cloud, or managed hosting environments matched to workload needs.',
+        'Set up Node.js/PHP runtimes, reverse proxies, compression, caching headers, and firewall rules.',
+        'Execute smooth website deployments and zero-downtime updates with Git/CI workflows.',
+        'Monitor server resource utilization, disk usage, and uptime alerts proactively.'
+      ]
+    },
+    'SSL Setup & Ongoing Technical Support': {
+      about: 'End-to-end HTTPS encryption setup, automated certificate renewals, and responsive technical care keeping your site safe and up to date.',
+      help: [
+        'Provision and automate SSL/TLS certificates across root domains and subdomains.',
+        'Enforce secure HTTPS redirects and resolve mixed-content or browser trust warnings.',
+        'Handle ongoing updates, bug fixes, dependency patches, and content/UI adjustments.',
+        'Provide direct engineering assistance whenever technical issues or scaling needs arise.'
+      ]
+    }
+  };
+
+  let modal = document.getElementById('service-detail-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'service-detail-modal';
+    modal.className = 'fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-3 sm:p-4';
+    modal.innerHTML = `
+      <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden max-w-2xl w-full shadow-2xl relative border border-blue-200/90" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
+        <div class="p-4 sm:p-6 border-b border-slate-200/80 flex items-start justify-between gap-3 bg-gradient-to-r from-blue-50/90 via-white to-indigo-50/80">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div id="svc-modal-icon" class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+              <span id="svc-modal-category" class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border mb-1.5">Service Overview</span>
+              <h3 id="svc-modal-title" class="font-extrabold text-slate-900 text-lg sm:text-xl leading-snug">Service Details</h3>
+            </div>
+          </div>
+          <button type="button" id="close-service-modal" aria-label="Close Service Window" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
+        </div>
+        <div id="svc-modal-body" class="p-5 sm:p-6 max-h-[68vh] overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 leading-relaxed"></div>
+        <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 flex-wrap">
+          <button type="button" id="cancel-service-modal" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer transition">Close</button>
+          <a href="/contact#proposal-form" class="holo-btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider">
+            <span>Request This Service</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  const closeModal = () => {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  };
+
+  const openServiceModal = (card, cfg) => {
+    const titleEl = card.querySelector('h3');
+    const summaryEl = card.querySelector('p');
+    const iconBox = card.querySelector('.w-11.h-11');
+    const title = titleEl ? titleEl.textContent.trim() : 'Service';
+    const shortSummary = summaryEl ? summaryEl.textContent.trim() : '';
+    const detail = serviceDetailsMap[title] || {
+      about: shortSummary || 'Structured engineering and operational delivery tailored to your business workflow.',
+      help: [
+        'Audit your current architecture, workflow requirements, and technical bottlenecks.',
+        'Configure and implement reliable systems aligned with industry best practices.',
+        'Provide clear documentation, monitoring, and ongoing engineering support.'
+      ]
+    };
+
+    const modalTitle = document.getElementById('svc-modal-title');
+    const modalCat = document.getElementById('svc-modal-category');
+    const modalIcon = document.getElementById('svc-modal-icon');
+    const modalBody = document.getElementById('svc-modal-body');
+
+    if (modalTitle) modalTitle.textContent = title;
+    if (modalCat) {
+      modalCat.textContent = cfg.category;
+      modalCat.className = `inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border mb-1.5 ${cfg.accentBadge}`;
+    }
+    if (modalIcon && iconBox) {
+      modalIcon.className = iconBox.className;
+      modalIcon.innerHTML = iconBox.innerHTML;
+    }
+
+    if (modalBody) {
+      modalBody.innerHTML = `
+        <div class="space-y-2">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-900">About This Service</h4>
+          <p class="text-slate-700 leading-relaxed">${escapeHtmlText(detail.about)}</p>
+          ${shortSummary && detail.about !== shortSummary ? `<p class="text-xs text-slate-500 leading-relaxed">${escapeHtmlText(shortSummary)}</p>` : ''}
+        </div>
+        <div class="rounded-2xl border p-4 sm:p-5 ${cfg.accentBox}">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 mb-3">How We Can Help</h4>
+          <ul class="space-y-2.5">
+            ${detail.help.map(point => `
+              <li class="flex items-start gap-2.5 text-slate-700">
+                <span class="w-5 h-5 rounded-md bg-white border border-slate-200/80 ${cfg.accentText} flex items-center justify-center shrink-0 mt-0.5 font-bold text-[11px]">✓</span>
+                <span>${escapeHtmlText(point)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  };
+
+  targetSections.forEach(({ cfg, el }) => {
+    const gridCards = el.querySelectorAll('.grid > div');
+    gridCards.forEach(card => {
+      if (card.dataset.svcModalBound === '1') return;
+      card.dataset.svcModalBound = '1';
+      card.classList.add('cursor-pointer', 'focus:outline-none', 'focus-visible:ring-2', 'focus-visible:ring-blue-600');
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+
+      const titleText = (card.querySelector('h3') && card.querySelector('h3').textContent.trim()) || 'service';
+      card.setAttribute('aria-label', `Open details for ${titleText}`);
+
+      if (!card.querySelector('.svc-card-more-cta')) {
+        const footerBar = document.createElement('div');
+        footerBar.className = `svc-card-more-cta pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-xs font-bold font-mono ${cfg.accentText}`;
+        footerBar.innerHTML = `<span>About &amp; How We Help</span><span aria-hidden="true" class="group-hover:translate-x-1 transition-transform">→</span>`;
+        card.appendChild(footerBar);
+      }
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        openServiceModal(card, cfg);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openServiceModal(card, cfg);
+        }
+      });
+    });
+  });
+
+  ['close-service-modal', 'cancel-service-modal'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', closeModal);
+  });
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
