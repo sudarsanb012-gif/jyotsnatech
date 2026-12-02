@@ -255,10 +255,10 @@
       <div class="section-orb w-80 h-80 bg-blue-300/20 -top-24 -left-24" data-parallax-speed="36"></div>
       <div class="section-orb w-72 h-72 bg-amber-200/25 -bottom-24 -right-20" data-parallax-speed="-32"></div>
 
-      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start relative z-10">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch relative z-10">
 
-        <!-- Left Column: Recruitment Contact & Official Channels (5 cols) -->
-        <div class="lg:col-span-5 space-y-6">
+        <!-- Left Column: Recruitment Contact, Checklist & Official Channels (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-5">
           <div>
             <div class="site-preheading mb-3">
               <span class="site-preheading-dot"></span>
@@ -304,6 +304,31 @@
                 </div>
                 <p class="text-xs text-slate-500 mt-1">Full-time on-site, hybrid, and remote-capable workflows</p>
               </div>
+            </div>
+
+            <!-- Application Checklist Card (Balances Left & Right Column Heights) -->
+            <div id="careers-checklist-card" class="holo-card card-3d hover-lift p-5 rounded-2xl bg-gradient-to-br from-[#EEF3FF]/90 via-white to-[#FFFBEB]/70 border border-blue-200/80 shadow-xs space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="site-preheading">
+                  <span class="site-preheading-dot"></span>
+                  <span class="site-preheading-text">Application Checklist</span>
+                </div>
+                <span class="text-[11px] font-mono text-emerald-700 font-semibold">Before You Submit</span>
+              </div>
+              <ul class="space-y-2.5 text-xs text-slate-600">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+                  <span><strong class="text-slate-800">Updated PDF Resume:</strong> Keep formatting clean and under 5 MB.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+                  <span><strong class="text-slate-800">Work Samples &amp; Links:</strong> Attach live projects, GitHub, or portfolio links.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 font-bold">✓</span>
+                  <span><strong class="text-slate-800">Short Cover Note:</strong> Highlight your core strengths and preferred role focus.</span>
+                </li>
+              </ul>
             </div>
 
             <!-- Social Media & Official Channels Card -->
@@ -355,8 +380,8 @@
         </div>
 
         <!-- Right Column: Elevated Application Form Card (7 cols) -->
-        <div class="lg:col-span-7">
-          <div class="holo-card bg-white/95 backdrop-blur-md rounded-3xl border border-blue-200/80 p-7 sm:p-10 shadow-xl relative overflow-hidden">
+        <div class="lg:col-span-7 flex">
+          <div class="holo-card w-full flex flex-col justify-between bg-white/95 backdrop-blur-md rounded-3xl border border-blue-200/80 p-7 sm:p-10 shadow-xl relative overflow-hidden">
             <div class="pb-6 border-b border-slate-200/80 mb-6">
               <div class="site-preheading mb-2">
                 <span class="site-preheading-dot"></span>
