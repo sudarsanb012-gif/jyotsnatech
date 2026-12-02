@@ -1116,7 +1116,7 @@ async function initContactDetailsHydration() {
       }
       if (contact.phone) {
         const digits = contact.phone.replace(/[^+\d]/g, '');
-        document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+        document.querySelectorAll('a[href^="tel:"]:not(.card-external-link)').forEach(a => {
           a.setAttribute('href', `tel:${digits}`);
           const textSpan = a.querySelector('span.font-medium, span:not([aria-hidden])');
           if (textSpan && /\d/.test(textSpan.textContent)) textSpan.textContent = contact.phone;
