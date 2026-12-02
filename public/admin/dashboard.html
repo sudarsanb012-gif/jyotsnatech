@@ -3047,7 +3047,11 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ contact: nextContact })
                 });
-                if (!res.ok) throw new Error('Failed to save');
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || 'Failed to save');
+                }
+                if (typeof rawSettings !== 'object' || !rawSettings) rawSettings = {};
                 rawSettings.contact = nextContact;
                 previewLocationMap();
                 showToast('Addresses & location settings saved');
@@ -3113,7 +3117,11 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ socials: items })
                 });
-                if (!res.ok) throw new Error('Failed to save');
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error || 'Failed to save');
+                }
+                if (typeof rawSettings !== 'object' || !rawSettings) rawSettings = {};
                 rawSettings.socials = items;
                 showToast('Social media links saved');
             } catch (e) {
