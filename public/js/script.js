@@ -39,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initEmailCategoryFilter();
   initContactDetailsHydration();
   initBlogPage();
+  initHomeBlogSection();
   initArticlePage();
   initTeamSection();
   initPromoBannerAndPopup();
@@ -1269,6 +1270,40 @@ function formatPublishedDate(dateStr) {
   const parsed = new Date(normalized);
   if (Number.isNaN(parsed.getTime())) return String(dateStr);
   return parsed.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function initHomeBlogSection() {
+  const homeGrid = document.getElementById('home-blog-grid');
+  if (!homeGrid) return;
+
+  fetch('/api/blog', { cache: 'no-store' })
+    .then(res => res.json())
+    .then(data => {
+      const posts = (data && data.posts) || [];
+      const homePosts = posts.filter(p => Number(p.show_on_home) === 1);
+      if (homePosts.length === 0) return;
+
+      const badgeStyles = [
+        'text-brand-blue bg-blue-50',
+        'text-amber-600 bg-amber-50',
+        'text-sky-600 bg-sky-50'
+      ];
+
+      homeGrid.innerHTML = homePosts.map((p, idx) => {
+        const href = `/blog/${encodeURIComponent(p.slug)}`;
+        const dateLabel = formatPublishedDate(p.created_at);
+        const badgeCls = badgeStyles[idx % badgeStyles.length];
+        return `
+          <a href="${href}" class="holo-card card-3d bg-gray-50 rounded-2xl p-6 border border-gray-100 hover-lift block transition-all group">
+            <span class="text-[10px] font-bold uppercase ${badgeCls} px-2.5 py-1 rounded-full">${escapeHtmlText(p.tag || 'Insights')}</span>
+            <h3 class="font-bold text-slate-900 text-base mt-3 group-hover:text-blue-600 transition-colors">${escapeHtmlText(p.title)}</h3>
+            <p class="text-xs text-gray-500 mt-2 leading-relaxed">${escapeHtmlText(p.excerpt || '')}</p>
+            <div class="text-[11px] text-gray-400 mt-4">${escapeHtmlText(p.read_time || '5 min read')}${dateLabel ? ` • ${escapeHtmlText(dateLabel)}` : ''}</div>
+          </a>
+        `;
+      }).join('');
+    })
+    .catch(() => {});
 }
 
 function initBlogPage() {

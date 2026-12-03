@@ -274,6 +274,7 @@ db.serialize(() => {
     safeAlter('ALTER TABLE newsletter ADD COLUMN consent INTEGER DEFAULT 1');
     safeAlter('ALTER TABLE blog_posts ADD COLUMN image_url TEXT');
     safeAlter('ALTER TABLE blog_posts ADD COLUMN is_featured INTEGER DEFAULT 0');
+    safeAlter('ALTER TABLE blog_posts ADD COLUMN show_on_home INTEGER DEFAULT 0');
     safeAlter("ALTER TABLE job_openings ADD COLUMN requirements TEXT DEFAULT ''");
 
     // Indexes

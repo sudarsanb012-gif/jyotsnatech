@@ -2632,6 +2632,7 @@
                             <td><span class="badge ${b.published ? 'badge-read' : 'badge-unread'}">${b.published ? 'Published' : 'Draft'}</span></td>
                             <td>
                                 <div class="action-btn-group">
+                                    <button type="button" class="btn btn-secondary" onclick="toggleBlogHome(${b.id}, ${b.show_on_home ? 0 : 1})" title="${b.show_on_home ? 'Remove from Home Page' : 'Show on Home Page'}" style="padding:4px 10px; font-size:11px; color:${b.show_on_home ? '#166534' : '#475569'}; background:${b.show_on_home ? '#dcfce7' : '#f8fafc'}; border-color:${b.show_on_home ? '#bbf7d0' : '#cbd5e1'};">${b.show_on_home ? 'On Home ✓' : 'Show on Home'}</button>
                                     <button class="icon-btn" onclick="editBlog(${b.id})" title="Edit">
                                         <span class="material-symbols-outlined" style="font-size:18px;">edit</span>
                                     </button>
@@ -2647,6 +2648,25 @@
                 }
             } catch (e) {
                 console.error(e);
+            }
+        }
+
+        async function toggleBlogHome(id, nextState) {
+            try {
+                const res = await fetch(`/api/admin/blog/${id}/home`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ show_on_home: nextState })
+                });
+                if (res.ok) {
+                    showToast(nextState ? 'Added to Home Page Latest Articles' : 'Removed from Home Page');
+                    loadBlog();
+                } else {
+                    showToast('Failed to update Home Page status', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('Failed to update Home Page status', 'error');
             }
         }
 

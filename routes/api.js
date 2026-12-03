@@ -203,7 +203,7 @@ router.get('/blog', (req, res) => {
     const categoryQ = (req.query.category || '').trim().toLowerCase();
 
     db.all(
-        'SELECT id, title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published, created_at FROM blog_posts WHERE published = 1 ORDER BY id DESC',
+        'SELECT id, title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, show_on_home, published, created_at FROM blog_posts WHERE published = 1 ORDER BY id DESC',
         (err, rows) => {
             if (err) return res.status(500).json({ success: false, error: 'Database error' });
             let posts = rows || [];
@@ -643,7 +643,7 @@ router.get('/admin/blog', requireAuth, (req, res) => {
 });
 
 router.post('/admin/blog', requireAuth, (req, res) => {
-    let { title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published } = req.body;
+    let { title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, show_on_home, published } = req.body;
     if (!title) return res.status(400).json({ success: false, error: 'Title is required' });
 
     if (!slug) {
@@ -651,10 +651,11 @@ router.post('/admin/blog', requireAuth, (req, res) => {
     }
 
     const featuredFlag = is_featured ? 1 : 0;
+    const homeFlag = show_on_home ? 1 : 0;
     const insertPost = () => {
         db.run(
-            `INSERT INTO blog_posts (title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [title, slug, excerpt || '', content || '', author || 'Jyotsna Tech', tag || 'Email Marketing', read_time || '5 min read', image_url || '', featuredFlag, published ? 1 : 0],
+            `INSERT INTO blog_posts (title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, show_on_home, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [title, slug, excerpt || '', content || '', author || 'Jyotsna Tech', tag || 'Email Marketing', read_time || '5 min read', image_url || '', featuredFlag, homeFlag, published ? 1 : 0],
             function (err) {
                 if (err) {
                     if (err.message && err.message.includes('UNIQUE constraint failed: blog_posts.slug')) {
@@ -675,12 +676,13 @@ router.post('/admin/blog', requireAuth, (req, res) => {
 });
 
 router.put('/admin/blog/:id', requireAuth, (req, res) => {
-    const { title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, published } = req.body;
+    const { title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, show_on_home, published } = req.body;
     const featuredFlag = is_featured ? 1 : 0;
+    const homeFlag = show_on_home ? 1 : 0;
     const updatePost = () => {
         db.run(
-            `UPDATE blog_posts SET title = ?, slug = ?, excerpt = ?, content = ?, author = ?, tag = ?, read_time = ?, image_url = ?, is_featured = ?, published = ? WHERE id = ?`,
-            [title, slug, excerpt, content, author, tag, read_time, image_url || '', featuredFlag, published ? 1 : 0, req.params.id],
+            `UPDATE blog_posts SET title = ?, slug = ?, excerpt = ?, content = ?, author = ?, tag = ?, read_time = ?, image_url = ?, is_featured = ?, show_on_home = ?, published = ? WHERE id = ?`,
+            [title, slug, excerpt, content, author, tag, read_time, image_url || '', featuredFlag, homeFlag, published ? 1 : 0, req.params.id],
             function (err) {
                 if (err) return res.status(500).json({ success: false, error: 'Database error' });
                 res.json({ success: true, message: 'Article updated' });
@@ -693,6 +695,14 @@ router.put('/admin/blog/:id', requireAuth, (req, res) => {
     } else {
         updatePost();
     }
+});
+
+router.patch('/admin/blog/:id/home', requireAuth, (req, res) => {
+    const homeFlag = req.body && req.body.show_on_home ? 1 : 0;
+    db.run('UPDATE blog_posts SET show_on_home = ? WHERE id = ?', [homeFlag, req.params.id], function (err) {
+        if (err) return res.status(500).json({ success: false, error: 'Database error' });
+        res.json({ success: true, show_on_home: homeFlag });
+    });
 });
 
 router.delete('/admin/blog/:id', requireAuth, (req, res) => {
