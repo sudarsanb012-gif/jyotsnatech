@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jyotsna Tech | Infrastructure NOC Dashboard</title>
+    <title>Jyotsna Tech | Admin Dashboard</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="stylesheet" href="admin.css?v=fix_layout_20261124">
@@ -24,7 +24,7 @@
                 <div class="sidebar-brand-name">
                     <span>Jyotsna</span><span class="brand-tech">Tech</span>
                 </div>
-                <div class="sidebar-brand-sub">
+                <div class="sidebar-brand-sub" style="display:none;">
                     <span class="sidebar-live-dot"></span>
                     <span>NOC Console</span>
                 </div>
@@ -163,13 +163,13 @@
     <div class="main-content">
         <header class="topbar">
             <div>
-                <div class="topbar-page-title" id="topbarTitle">NOC Overview</div>
+                <div class="topbar-page-title" id="topbarTitle">Dashboard Overview</div>
                 <div class="topbar-breadcrumb">Jyotsna Tech / Admin / <span id="topbarBreadcrumb">Overview</span></div>
             </div>
             <div class="topbar-right">
                 <div class="topbar-status">
                     <span style="width:7px; height:7px; border-radius:50%; background:#10B981;"></span>
-                    Telemetry Online
+                    System Online
                 </div>
                 <button class="icon-btn" onclick="refreshCurrentSection()" title="Reload data">
                     <span class="material-symbols-outlined">refresh</span>
@@ -183,7 +183,7 @@
             <section class="admin-section active" id="sec-overview">
                 <div class="section-header">
                     <div>
-                        <h2 class="section-title">Telemetry &amp; Operations Center</h2>
+                        <h2 class="section-title">Operations Overview</h2>
                         <p class="section-subtitle">Real-time inbound inquiries, domain deliverability requests, and service health.</p>
                     </div>
                 </div>
@@ -1727,7 +1727,7 @@
             if (sec) sec.classList.add('active');
 
             const titleMap = {
-                overview: 'NOC Overview',
+                overview: 'Dashboard Overview',
                 leads: 'Inbound Leads Inbox',
                 audits: 'Deliverability Audits',
                 'job-leads': 'Job Leads',
@@ -1742,7 +1742,7 @@
                 'home-content': 'Home Content',
                 'service-faqs': 'Services FAQs',
                 promo: 'Promotion Bar & Popup',
-                settings: 'System Telemetry',
+                settings: 'System Settings',
                 account: 'Account Security'
             };
             document.getElementById('topbarTitle').textContent = titleMap[secId] || 'Dashboard';
@@ -1753,7 +1753,7 @@
 
         function refreshCurrentSection() {
             loadSectionData(currentSection);
-            showToast('Refreshed data telemetry');
+            showToast('Data refreshed');
         }
 
         // Auth Check
