@@ -279,7 +279,13 @@
                         <h2 class="section-title">Job Leads</h2>
                         <p class="section-subtitle">View, filter, and review candidate applications &amp; PDF resumes submitted from the Careers page.</p>
                     </div>
-                    <button type="button" class="btn btn-secondary" onclick="loadJobLeads()" style="padding:7px 14px; font-size:12px;">Refresh</button>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" onclick="exportJobLeadsExcel()" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; font-size:12px;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">download</span>
+                            <span>Export to Excel</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="loadJobLeads()" style="padding:7px 14px; font-size:12px;">Refresh</button>
+                    </div>
                 </div>
 
                 <!-- Candidate Job Leads & Filters -->
@@ -1533,6 +1539,37 @@
         </div>
     </div>
 
+    <!-- MODAL: Job Lead Detail View (Short Note + PDF Resume) -->
+    <div class="modal-overlay" id="jobLeadViewModal">
+        <div class="modal-card" style="max-width:640px; max-height:90vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+                <div>
+                    <h3 class="card-title" style="margin:0;">Candidate Application Details</h3>
+                    <p id="job-lead-view-date" style="font-size:12px; color:#64748B; margin-top:4px;"></p>
+                </div>
+                <span id="job-lead-view-status" class="badge badge-unread">New</span>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px; padding:14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;">
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Candidate Name</div><div id="job-lead-view-name" style="font-size:14px; font-weight:700; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Email</div><div id="job-lead-view-email" style="font-size:14px; color:#2563EB; margin-top:2px; word-break:break-all;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Phone</div><div id="job-lead-view-phone" style="font-size:14px; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Applied Role</div><div id="job-lead-view-role" style="font-size:14px; font-weight:600; color:#0F172A; margin-top:2px;"></div></div>
+                <div><div style="font-size:11px; font-weight:700; color:#64748B; text-transform:uppercase;">Experience Level</div><div id="job-lead-view-exp" style="font-size:14px; color:#0F172A; margin-top:2px;"></div></div>
+            </div>
+            <div class="admin-input-group">
+                <label class="admin-label">Short Cover Note</label>
+                <div id="job-lead-view-note" style="padding:12px 14px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; font-size:14px; line-height:1.65; color:#334155; white-space:pre-wrap; min-height:80px;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:18px;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <a id="job-lead-view-resume" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none; display:none;">View PDF Resume ↗</a>
+                    <a id="job-lead-view-portfolio" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration:none; display:none;">LinkedIn / Portfolio ↗</a>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="closeModals()">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Non-Blocking Upload & Network Status Notification (Bottom-Right) -->
     <div id="adminProgressPopup" style="display:none; position:fixed; bottom:24px; right:24px; z-index:9999; max-width:340px; width:calc(100vw - 32px); pointer-events:none; transform:translate3d(0,0,0); transition:transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease; will-change:transform, opacity;">
         <div style="background:#0f172a; color:#f8fafc; border-radius:14px; padding:14px 16px; box-shadow:0 16px 36px -8px rgba(15,23,42,0.45); border:1px solid rgba(96,165,250,0.28); display:flex; align-items:center; gap:12px;">
@@ -1917,43 +1954,99 @@
                 shortlisted: { bg: '#dcfce7', color: '#166534', label: 'Shortlisted' },
                 archived: { bg: '#f8fafc', color: '#64748b', label: 'Archived' }
             };
-            return apps.map(a => {
+            const rowsHtml = apps.map(a => {
                 const st = statusColorMap[a.status] || statusColorMap.new;
                 return `
-                <div style="padding:14px 16px; border:1px solid #e2e8f0; border-radius:12px; background:#ffffff;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
-                        <div>
-                            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
-                                <span style="font-size:14.5px; font-weight:800; color:#0f172a;">${escapeHtml(a.full_name)}</span>
-                                <span style="font-weight:600; font-size:12px; color:#2563eb;">— ${escapeHtml(a.position)}</span>
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                 <span style="font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:${st.bg}; color:${st.color};">${st.label}</span>
+                                <select onchange="updateCareerAppStatus(${a.id}, this.value)" class="admin-input" style="padding:4px 8px; font-size:11.5px; width:auto;" aria-label="Status">
+                                    <option value="new" ${a.status === 'new' ? 'selected' : ''}>New</option>
+                                    <option value="reviewed" ${a.status === 'reviewed' ? 'selected' : ''}>Reviewed</option>
+                                    <option value="shortlisted" ${a.status === 'shortlisted' ? 'selected' : ''}>Shortlisted</option>
+                                    <option value="archived" ${a.status === 'archived' ? 'selected' : ''}>Archived</option>
+                                </select>
                             </div>
-                            <div style="font-size:12px; color:#475569; margin-top:3px;">
-                                <a href="mailto:${escapeHtml(a.email)}" style="color:#2563eb; text-decoration:none;">${escapeHtml(a.email)}</a> &bull;
-                                <a href="tel:${escapeHtml(a.phone)}" style="color:#0f172a; text-decoration:none;">${escapeHtml(a.phone)}</a> &bull;
-                                Exp: ${escapeHtml(a.experience_level)}
+                        </td>
+                        <td><strong>${escapeHtml(a.full_name)}</strong></td>
+                        <td>
+                            <div style="font-size:12px;">
+                                <a href="mailto:${escapeHtml(a.email)}" style="color:#2563EB; text-decoration:none; display:block;">${escapeHtml(a.email)}</a>
+                                <a href="tel:${escapeHtml(a.phone)}" style="color:#475569; text-decoration:none; font-size:11.5px;">${escapeHtml(a.phone)}</a>
                             </div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <select onchange="updateCareerAppStatus(${a.id}, this.value)" class="admin-input" style="padding:5px 10px; font-size:12px; width:auto;">
-                                <option value="new" ${a.status === 'new' ? 'selected' : ''}>New</option>
-                                <option value="reviewed" ${a.status === 'reviewed' ? 'selected' : ''}>Reviewed</option>
-                                <option value="shortlisted" ${a.status === 'shortlisted' ? 'selected' : ''}>Shortlisted</option>
-                                <option value="archived" ${a.status === 'archived' ? 'selected' : ''}>Archived</option>
-                            </select>
-                            <button type="button" class="icon-btn danger" onclick="deleteCareerApp(${a.id})" title="Delete application">
-                                <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
-                            </button>
-                        </div>
-                    </div>
-                    <p style="font-size:12.5px; color:#334155; line-height:1.55; margin:6px 0 10px; background:#f8fafc; padding:10px 12px; border-radius:8px;">${escapeHtml(a.cover_message)}</p>
-                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px;">
-                        ${a.resume_url ? `<a href="${escapeHtml(a.resume_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 12px; font-size:11.5px; text-decoration:none;">View PDF Resume (${escapeHtml(a.resume_filename || 'resume.pdf')}) ↗</a>` : ''}
-                        ${a.portfolio_url ? `<a href="${escapeHtml(a.portfolio_url)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb; font-weight:600; text-decoration:none;">LinkedIn / Portfolio ↗</a>` : ''}
-                        <span style="color:#64748b; margin-left:auto;">${escapeHtml(a.created_at || '')}</span>
-                    </div>
+                        </td>
+                        <td style="font-size:12.5px; font-weight:600; color:#1e3a8a;">${escapeHtml(a.position)}</td>
+                        <td style="font-size:12px; color:#475569;">${escapeHtml(a.experience_level || '—')}</td>
+                        <td style="font-size:12px; color:#64748B; white-space:nowrap;">${escapeHtml(a.created_at || '')}</td>
+                        <td>
+                            <div class="action-btn-group">
+                                <button type="button" class="icon-btn" onclick="viewJobLead(${a.id})" title="View Short Note & PDF Resume">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">visibility</span>
+                                </button>
+                                <button type="button" class="icon-btn danger" onclick="deleteCareerApp(${a.id})" title="Delete application">
+                                    <span class="material-symbols-outlined" style="font-size:18px;">delete</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            return `
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Candidate</th>
+                                <th>Contact</th>
+                                <th>Applied Role</th>
+                                <th>Experience</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
                 </div>
-            `; }).join('');
+            `;
+        }
+
+        function viewJobLead(id) {
+            const a = adminJobLeadsList.find(x => x.id === id);
+            if (!a) return;
+            document.getElementById('job-lead-view-name').textContent = a.full_name || '—';
+            document.getElementById('job-lead-view-email').textContent = a.email || '—';
+            document.getElementById('job-lead-view-phone').textContent = a.phone || '—';
+            document.getElementById('job-lead-view-role').textContent = a.position || '—';
+            document.getElementById('job-lead-view-exp').textContent = a.experience_level || '—';
+            document.getElementById('job-lead-view-note').textContent = a.cover_message || 'No short note provided.';
+            document.getElementById('job-lead-view-date').textContent = a.created_at ? 'Submitted: ' + a.created_at : '';
+
+            const statusEl = document.getElementById('job-lead-view-status');
+            const labelMap = { new: 'New', reviewed: 'Reviewed', shortlisted: 'Shortlisted', archived: 'Archived' };
+            statusEl.textContent = labelMap[a.status] || 'New';
+            statusEl.className = 'badge ' + (a.status === 'new' ? 'badge-unread' : 'badge-read');
+
+            const resumeBtn = document.getElementById('job-lead-view-resume');
+            if (a.resume_url) {
+                resumeBtn.href = a.resume_url;
+                resumeBtn.textContent = `View PDF Resume (${a.resume_filename || 'resume.pdf'}) ↗`;
+                resumeBtn.style.display = 'inline-flex';
+            } else {
+                resumeBtn.style.display = 'none';
+            }
+
+            const portBtn = document.getElementById('job-lead-view-portfolio');
+            if (a.portfolio_url) {
+                portBtn.href = a.portfolio_url;
+                portBtn.style.display = 'inline-flex';
+            } else {
+                portBtn.style.display = 'none';
+            }
+
+            document.getElementById('jobLeadViewModal').classList.add('active');
         }
 
         function syncCareerApplicationsBadges(apps) {
@@ -1992,11 +2085,7 @@
             }
         }
 
-        function applyJobLeadsFilters() {
-            const subAppsBox = document.getElementById('subscriberCareerAppsList');
-            const summaryEl = document.getElementById('jobLeadsFilterSummary');
-            if (!subAppsBox) return;
-
+        function getFilteredJobLeads() {
             const query = (document.getElementById('jobLeadsSearch')?.value || '').trim().toLowerCase();
             const statusVal = document.getElementById('jobLeadsStatusFilter')?.value || '';
             const posVal = document.getElementById('jobLeadsPositionFilter')?.value || '';
@@ -2022,7 +2111,51 @@
                 filtered = [...filtered].sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
             }
 
-            const hasFilter = Boolean(query || statusVal || posVal || expVal);
+            return { filtered, hasFilter: Boolean(query || statusVal || posVal || expVal) };
+        }
+
+        function exportJobLeadsExcel() {
+            const { filtered } = getFilteredJobLeads();
+            if (!filtered || filtered.length === 0) {
+                showToast('No job leads to export for the current filter', 'error');
+                return;
+            }
+            const csvCell = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+            const headers = ['ID', 'Status', 'Full Name', 'Email', 'Phone', 'Applied Role', 'Experience Level', 'Portfolio URL', 'Resume Filename', 'Resume URL', 'Short Cover Note', 'Submitted At'];
+            const rows = filtered.map(a => [
+                a.id || '',
+                a.status || 'new',
+                a.full_name || '',
+                a.email || '',
+                a.phone || '',
+                a.position || '',
+                a.experience_level || '',
+                a.portfolio_url || '',
+                a.resume_filename || '',
+                a.resume_url ? (window.location.origin + a.resume_url) : '',
+                a.cover_message || '',
+                a.created_at || ''
+            ].map(csvCell).join(','));
+
+            const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `jyotsnatech-job-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${filtered.length} job lead${filtered.length === 1 ? '' : 's'} to Excel`);
+        }
+
+        function applyJobLeadsFilters() {
+            const subAppsBox = document.getElementById('subscriberCareerAppsList');
+            const summaryEl = document.getElementById('jobLeadsFilterSummary');
+            if (!subAppsBox) return;
+
+            const { filtered, hasFilter } = getFilteredJobLeads();
             if (summaryEl) {
                 summaryEl.textContent = hasFilter
                     ? `Showing ${filtered.length} of ${adminJobLeadsList.length} job leads`
