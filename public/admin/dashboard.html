@@ -1570,6 +1570,21 @@
         </div>
     </div>
 
+    <!-- MODAL: Custom Admin Warning & Delete Confirmation -->
+    <div class="modal-overlay" id="adminConfirmModal" style="z-index: 9998;">
+        <div class="modal-card" style="max-width:440px; text-align:center; padding:28px 24px;">
+            <div style="width:54px; height:54px; border-radius:9999px; background:#FEE2E2; color:#DC2626; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; border:1px solid #FECACA;">
+                <span class="material-symbols-outlined" style="font-size:28px;">warning</span>
+            </div>
+            <h3 id="admin-confirm-title" class="card-title" style="margin:0 0 8px; font-size:18px; color:#0F172A;">Confirm Deletion</h3>
+            <p id="admin-confirm-message" style="font-size:13.5px; color:#475569; line-height:1.55; margin:0 0 22px;">Are you sure you want to permanently delete this item? This action cannot be undone.</p>
+            <div style="display:flex; justify-content:center; gap:10px;">
+                <button type="button" id="admin-confirm-cancel" class="btn btn-secondary" style="min-width:110px;">Cancel</button>
+                <button type="button" id="admin-confirm-ok" class="btn" style="min-width:120px; background:#DC2626; color:#FFFFFF; border:1px solid #B91C1C; font-weight:700;">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Non-Blocking Upload & Network Status Notification (Bottom-Right) -->
     <div id="adminProgressPopup" style="display:none; position:fixed; bottom:24px; right:24px; z-index:9999; max-width:340px; width:calc(100vw - 32px); pointer-events:none; transform:translate3d(0,0,0); transition:transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease; will-change:transform, opacity;">
         <div style="background:#0f172a; color:#f8fafc; border-radius:14px; padding:14px 16px; box-shadow:0 16px 36px -8px rgba(15,23,42,0.45); border:1px solid rgba(96,165,250,0.28); display:flex; align-items:center; gap:12px;">
@@ -1842,7 +1857,7 @@
             try {
                 const res = await fetch('/api/admin/leads/export');
                 if (!res.ok) {
-                    alert('Failed to export leads. Please make sure you are logged in.');
+                    showToast('Action failed. Please try again.', 'error');
                     return;
                 }
                 const blob = await res.blob();
@@ -1856,7 +1871,7 @@
                 URL.revokeObjectURL(url);
             } catch (e) {
                 console.error(e);
-                alert('Unable to export leads right now.');
+                showToast('Action failed. Please try again.', 'error');
             }
         }
 
@@ -1934,7 +1949,7 @@
         }
 
         async function deleteLead(id) {
-            if (!confirm('Permanently delete this inquiry?')) return;
+            if (!(await showConfirmModal())) return;
             await fetch(`/api/admin/leads/${id}`, { method: 'DELETE' });
             showToast('Lead deleted');
             loadLeads();
@@ -2248,7 +2263,7 @@
         }
 
         async function deleteBlogSubscriber(id) {
-            if (!confirm('Remove this blog subscriber?')) return;
+            if (!(await showConfirmModal())) return;
             const res = await fetch(`/api/admin/newsletter/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 showToast('Subscriber removed');
@@ -2340,7 +2355,7 @@
         }
 
         async function deleteService(id) {
-            if (!confirm('Delete this service?')) return;
+            if (!(await showConfirmModal())) return;
             await fetch(`/api/admin/services/${id}`, { method: 'DELETE' });
             showToast('Service deleted');
             loadServices();
@@ -2456,7 +2471,7 @@
         }
 
         async function deleteTeam(id) {
-            if (!confirm('Delete this team member?')) return;
+            if (!(await showConfirmModal())) return;
             await fetch(`/api/admin/team/${id}`, { method: 'DELETE' });
             showToast('Team member removed');
             loadTeam();
@@ -2524,11 +2539,11 @@
                     document.getElementById('test-image').value = data.url;
                     showToast('Author photo uploaded');
                 } else {
-                    alert(data.error || 'Photo upload failed');
+                    showToast('Action failed. Please try again.', 'error');
                 }
             } catch (err) {
                 console.error(err);
-                alert('Failed to upload photo');
+                showToast('Action failed. Please try again.', 'error');
             } finally {
                 input.value = '';
             }
@@ -2570,7 +2585,7 @@
             const author_image = document.getElementById('test-image').value.trim();
             const quoteHtml = document.getElementById('test-editor').innerHTML.trim();
             if (!quoteHtml || quoteHtml === '<br>') {
-                alert('Please enter a review quote.');
+                showToast('Action failed. Please try again.', 'error');
                 return;
             }
             document.getElementById('test-quote').value = quoteHtml;
@@ -2593,7 +2608,7 @@
         }
 
         async function deleteTestimonial(id) {
-            if (!confirm('Delete this client review?')) return;
+            if (!(await showConfirmModal())) return;
             await fetch(`/api/admin/testimonials/${id}`, { method: 'DELETE' });
             showToast('Review removed');
             loadTestimonials();
@@ -2675,11 +2690,11 @@
                     execBlogCmd('insertHTML', html);
                     showToast('Image uploaded and inserted');
                 } else {
-                    alert(data.error || 'Image upload failed');
+                    showToast('Action failed. Please try again.', 'error');
                 }
             } catch (err) {
                 console.error(err);
-                alert('Failed to upload image');
+                showToast('Action failed. Please try again.', 'error');
             } finally {
                 input.value = '';
             }
@@ -2697,11 +2712,11 @@
                     document.getElementById('blog-image').value = data.url;
                     showToast('Cover image uploaded');
                 } else {
-                    alert(data.error || 'Cover upload failed');
+                    showToast('Action failed. Please try again.', 'error');
                 }
             } catch (err) {
                 console.error(err);
-                alert('Failed to upload cover image');
+                showToast('Action failed. Please try again.', 'error');
             } finally {
                 input.value = '';
             }
@@ -2795,7 +2810,7 @@
         }
 
         async function deleteBlog(id) {
-            if (!confirm('Delete this guide?')) return;
+            if (!(await showConfirmModal())) return;
             await fetch(`/api/admin/blog/${id}`, { method: 'DELETE' });
             showToast('Guide deleted');
             loadBlog();
@@ -3188,7 +3203,7 @@
         }
 
         async function deleteCareerJob(id) {
-            if (!confirm('Delete this job opening?')) return;
+            if (!(await showConfirmModal())) return;
             const res = await fetch(`/api/admin/careers/jobs/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 if (String(document.getElementById('car-job-id').value) === String(id)) {
@@ -3214,7 +3229,7 @@
         }
 
         async function deleteCareerApp(id) {
-            if (!confirm('Delete this application and its uploaded resume?')) return;
+            if (!(await showConfirmModal())) return;
             const res = await fetch(`/api/admin/careers/applications/${id}`, { method: 'DELETE' });
             if (res.ok) {
                 showToast('Application deleted');
@@ -3925,7 +3940,7 @@
         }
 
         async function deleteMediaFile(filename) {
-            if (!confirm(`Delete ${filename} from server?`)) return;
+            if (!(await showConfirmModal())) return;
             const res = await fetch(`/api/admin/media/${encodeURIComponent(filename)}`, { method: 'DELETE' });
             if (res.ok) {
                 showToast('Image deleted');
@@ -4167,6 +4182,37 @@
         }
 
         // Utilities
+        function showConfirmModal(message, title = 'Confirm Deletion', confirmText = 'Yes, Delete') {
+          return new Promise((resolve) => {
+            const modal = document.getElementById('adminConfirmModal');
+            const titleEl = document.getElementById('admin-confirm-title');
+            const msgEl = document.getElementById('admin-confirm-message');
+            const okBtn = document.getElementById('admin-confirm-ok');
+            const cancelBtn = document.getElementById('admin-confirm-cancel');
+            if (!modal || !okBtn || !cancelBtn) return resolve(false);
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = message;
+            okBtn.textContent = confirmText;
+            const cleanup = (result) => {
+              modal.classList.remove('active');
+              okBtn.removeEventListener('click', onOk);
+              cancelBtn.removeEventListener('click', onCancel);
+              modal.removeEventListener('click', onBackdrop);
+              document.removeEventListener('keydown', onEsc);
+              resolve(result);
+            };
+            const onOk = () => cleanup(true);
+            const onCancel = () => cleanup(false);
+            const onBackdrop = (e) => { if (e.target === modal) cleanup(false); };
+            const onEsc = (e) => { if (e.key === 'Escape') cleanup(false); };
+            okBtn.addEventListener('click', onOk);
+            cancelBtn.addEventListener('click', onCancel);
+            modal.addEventListener('click', onBackdrop);
+            document.addEventListener('keydown', onEsc);
+            modal.classList.add('active');
+          });
+        }
+
         function closeModals() {
             document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
         }
