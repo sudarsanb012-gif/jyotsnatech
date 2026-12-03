@@ -1755,9 +1755,41 @@ section.bg-transparent .map-container {
   }
 
   section .rounded-3xl,
-  section .holo-card {
-    border-radius: 20px !important;
-    padding: 20px !important;
+  section .holo-card,
+  section .card-3d,
+  section .grid > a.rounded-2xl,
+  section .grid > div.rounded-2xl {
+    border-radius: 18px !important;
+    padding: 16px 18px !important;
+    max-width: 340px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    text-align: center !important;
+  }
+
+  section .holo-card .flex.items-center.justify-between,
+  section .card-3d .flex.items-center.justify-between,
+  section .grid > a.rounded-2xl .flex.items-center.justify-between,
+  section .grid > div.rounded-2xl .flex.items-center.justify-between {
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+
+  section .holo-card .w-11.h-11,
+  section .holo-card .w-12.h-12,
+  section .holo-card .w-14.h-14,
+  section .card-3d .w-11.h-11,
+  section .card-3d .w-12.h-12,
+  section .card-3d .w-14.h-14 {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  section form,
+  section form *,
+  section .faq-trigger,
+  section .faq-content {
+    text-align: left !important;
   }
 
   section iframe {
