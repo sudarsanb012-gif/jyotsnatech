@@ -202,43 +202,9 @@ button {
 .brand-logo-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem; /* Sleek tight spacing (~5.5px) */
+  gap: 0.35rem;
   text-decoration: none;
   user-select: none;
-}
-
-.brand-logo-text {
-  font-family: 'Outfit', 'Space Grotesk', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  display: inline-flex;
-  align-items: baseline;
-}
-
-.brand-logo-text .logo-name {
-  color: #0F172A;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  transition: color 0.25s ease;
-}
-
-.brand-logo-text .logo-tech {
-  color: #3e55b1;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  transition: color 0.25s ease, filter 0.25s ease;
-}
-
-.brand-logo-lockup:hover .brand-logo-text .logo-name {
-  color: #1a1b22;
-}
-
-.brand-logo-lockup:hover .brand-logo-text .logo-tech {
-  color: #263e9a;
-  filter: drop-shadow(0 0 10px rgba(62, 85, 177, 0.35));
 }
 
 /* Blueprint Grid & Micro-Dot Matrix (Stable Background) */
