@@ -600,6 +600,12 @@ const staticCacheOptions = {
     maxAge: '1h',
     etag: true,
     setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.webmanifest')) {
+            res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        }
+        if (filePath.endsWith('sw.js') && filePath.includes('admin')) {
+            res.setHeader('Service-Worker-Allowed', '/admin/');
+        }
         if (filePath.endsWith('.html') || filePath.includes('admin')) {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
             res.setHeader('Pragma', 'no-cache');

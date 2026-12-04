@@ -5,7 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jyotsna Tech | Admin Dashboard</title>
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#3e55b1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="JT Admin">
     <link rel="icon" href="/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/admin/icon-192.png">
+    <link rel="manifest" href="/admin/manifest.webmanifest">
     <link rel="stylesheet" href="admin.css?v=fix_layout_20261124">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -156,6 +162,10 @@
                 <div class="topbar-breadcrumb">Jyotsna Tech / Admin / <span id="topbarBreadcrumb">Overview</span></div>
             </div>
             <div class="topbar-right">
+                <button type="button" class="btn btn-secondary admin-install-trigger" onclick="window.triggerAdminAppInstall()" style="display:none; align-items:center; gap:6px; padding:6px 12px; font-size:12px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">install_mobile</span>
+                    <span>Install App</span>
+                </button>
                 <div class="topbar-status">
                     <span style="width:7px; height:7px; border-radius:50%; background:#10B981;"></span>
                     System Online
@@ -4244,5 +4254,6 @@
         // Initialize
         checkAuth();
     </script>
+    <script src="/admin/pwa-guard.js"></script>
 </body>
 </html>

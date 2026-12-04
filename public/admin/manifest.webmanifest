@@ -1,0 +1,26 @@
+{
+  "id": "/admin/",
+  "name": "Jyotsna Tech Admin",
+  "short_name": "JT Admin",
+  "description": "Jyotsna Tech Digital Ventures Administrative Control Panel",
+  "start_url": "/admin/login",
+  "scope": "/admin/",
+  "display": "standalone",
+  "orientation": "landscape-primary",
+  "background_color": "#f4f2fd",
+  "theme_color": "#3e55b1",
+  "icons": [
+    {
+      "src": "/admin/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/admin/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
