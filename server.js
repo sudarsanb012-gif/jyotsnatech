@@ -398,8 +398,8 @@ function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
         const host = req.get('host');
         const baseUrl = `${protocol}://${host}`;
 
-        // Update canonical URLs to current host
-        html = html.replace(/https?:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?(?=\/(?:about|services|contact|blog|careers|privacy-policy|terms-and-conditions|$))/g, baseUrl);
+        // Update canonical, OG & JSON-LD URLs to current host
+        html = html.replace(/https:\/\/jyotsnatech\.com/g, baseUrl);
 
         if (pageName !== 'coming-soon.html' && pageName !== 'maintenance.html') {
             html = applySiteConfigToHtml(html, pageName, config);
@@ -524,6 +524,14 @@ app.get('/blog/:slug', (req, res) => {
 });
 app.get(['/coming-soon', '/coming-soon.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'coming-soon.html'));
 app.get(['/maintenance', '/maintenance.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'maintenance.html'));
+
+// Dynamic robots.txt pointing to active domain sitemap
+app.get('/robots.txt', (req, res) => {
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+    const baseUrl = `${protocol}://${req.get('host')}`;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.send(`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
+});
 
 // Sitemap.xml endpoint
 app.get('/sitemap.xml', (req, res) => {
