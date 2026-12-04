@@ -82,6 +82,12 @@ if (process.env.TURSO_DATABASE_URL) {
     const dbPath = path.join(__dirname, 'database.sqlite');
     let nativeSqlite = null;
     try {
+        const origEmitWarning = process.emitWarning;
+        process.emitWarning = function (warning, ...args) {
+            const msg = typeof warning === 'string' ? warning : (warning && warning.message) || '';
+            if (msg.includes('SQLite is an experimental feature')) return;
+            return origEmitWarning.call(this, warning, ...args);
+        };
         nativeSqlite = require('node:sqlite');
     } catch (_) {
         nativeSqlite = null;
