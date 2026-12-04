@@ -1497,7 +1497,7 @@ function initArticlePage() {
   const coverWrap = document.getElementById('article-cover-wrap');
   if (coverWrap) {
     const coverSrc = coverWrap.dataset.cover || '';
-    if (coverSrc && !coverSrc.endsWith('/logo-mark.png')) {
+    if (coverSrc && !coverSrc.endsWith('/logo.webp') && !coverSrc.endsWith('/logo-mark.png')) {
       coverWrap.classList.remove('hidden');
     }
   }

@@ -1,4 +1,4 @@
-const ADMIN_CACHE = 'jt-admin-v1';
+const ADMIN_CACHE = 'jt-admin-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

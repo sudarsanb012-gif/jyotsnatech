@@ -31,44 +31,28 @@
   },
   "socials": [
     {
-      "name": "LinkedIn",
-      "url": "https://linkedin.com/company/jyotsnatech",
-      "icon": "linkedin",
-      "handle": "@jyotsnatech",
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/company/test-updated",
       "visible": true
     },
     {
-      "name": "X / Twitter",
-      "url": "https://x.com/jyotsnatech",
-      "icon": "x",
-      "handle": "@jyotsnatech",
-      "visible": true
-    },
-    {
-      "name": "GitHub",
+      "id": "github",
+      "label": "GitHub",
       "url": "https://github.com/jyotsnatech",
-      "icon": "github",
-      "handle": "jyotsnatech",
-      "visible": true
-    },
-    {
-      "name": "YouTube",
-      "url": "https://youtube.com/@jyotsnatech",
-      "icon": "youtube",
-      "handle": "@jyotsnatech",
-      "visible": true
+      "visible": false
     }
   ],
   "contact": {
-    "address": "Office No. 8/5, 2nd Floor, BMC Panchadeep Complex, Unit-4, Bhouma Nagar, Bhubaneswar, Odisha 751001, India",
+    "address": "Test Office 123, Bhubaneswar",
     "campus": "BMC Panchadeep Complex, Bhubaneswar",
     "coords": "20.2830, 85.8390",
     "mapLink": "https://www.google.com/maps?q=JYOTSNATECH+DIGITALVENTURES+PRIVATE+LIMITED,+BMC+Panchadeep+Complex,+Unit-4,+Bhouma+Nagar,+Bhubaneswar,+Odisha+751001&output=embed",
     "showMap": true,
     "zoom": 15,
     "markerLabel": "Jyotsna Tech Engineering HQ",
-    "email": "ops@jyotsnatech.com",
-    "phone": "+91 (0124) 489-3200",
+    "email": "hr-test@jyotsnatech.com",
+    "phone": "+91 98765 43210",
     "nocPhone": "+91 (0124) 489-3299 (24/7 SRE NOC)"
   },
   "contactFormConfig": {
@@ -115,12 +99,30 @@
   "homeContent": {
     "partners": {
       "items": [
-        { "name": "PAYTIME", "subtitle": "Fintech OTP & Mail" },
-        { "name": "OCEANIC", "subtitle": "SaaS Lifecycle" },
-        { "name": "PAPERPLANE", "subtitle": "Growth CRM Drips" },
-        { "name": "LEAF & CO", "subtitle": "E-Commerce Bulk" },
-        { "name": "NORTHERN", "subtitle": "B2B Outbound" },
-        { "name": "HIVE DIGITAL", "subtitle": "Web3 Platform" }
+        {
+          "name": "PAYTIME",
+          "subtitle": "Fintech OTP & Mail"
+        },
+        {
+          "name": "OCEANIC",
+          "subtitle": "SaaS Lifecycle"
+        },
+        {
+          "name": "PAPERPLANE",
+          "subtitle": "Growth CRM Drips"
+        },
+        {
+          "name": "LEAF & CO",
+          "subtitle": "E-Commerce Bulk"
+        },
+        {
+          "name": "NORTHERN",
+          "subtitle": "B2B Outbound"
+        },
+        {
+          "name": "HIVE DIGITAL",
+          "subtitle": "Web3 Platform"
+        }
       ]
     },
     "pillars": {

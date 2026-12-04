@@ -477,7 +477,7 @@ app.get('/blog/:slug', (req, res) => {
             const host = req.get('host');
             const baseUrl = `${protocol}://${host}`;
             const articleUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
-            const rawImage = post.image_url ? (post.image_url.startsWith('http') ? post.image_url : `${baseUrl}${post.image_url.startsWith('/') ? '' : '/'}${post.image_url}`) : `${baseUrl}/logo-mark.png`;
+            const rawImage = post.image_url ? (post.image_url.startsWith('http') ? post.image_url : `${baseUrl}${post.image_url.startsWith('/') ? '' : '/'}${post.image_url}`) : `${baseUrl}/logo.webp`;
             const publishedIso = post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toISOString() : '';
 
             const articleSchema = {
@@ -488,7 +488,7 @@ app.get('/blog/:slug', (req, res) => {
                 image: [rawImage],
                 datePublished: publishedIso || undefined,
                 author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures' },
-                publisher: { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo-mark.png` } },
+                publisher: { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` } },
                 mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl }
             };
             const breadcrumbSchema = {
