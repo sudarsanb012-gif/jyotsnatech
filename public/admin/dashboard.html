@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 </head>
-<body class="admin-layout">
+<body class="admin-layout" style="opacity:0; transition:opacity 0.2s ease;">
 
     <!-- Sidebar -->
     <aside class="sidebar">
@@ -1653,6 +1653,7 @@
         // Automatically show loader only when a fetch takes > 2500ms (genuine long network delay) or during file uploads
         const _origFetch = window.fetch;
         window.fetch = async function(...args) {
+            const reqUrl = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
             const isUpload = args[1] && args[1].body instanceof FormData;
             if (isUpload) {
                 showProgressPopup('Uploading File...', 'Saving image securely to server.');
@@ -1663,7 +1664,22 @@
                 }, 2500);
             }
             try {
-                return await _origFetch.apply(this, args);
+                const res = await _origFetch.apply(this, args);
+                if (
+                    res &&
+                    res.status === 401 &&
+                    reqUrl.includes('/api/admin/') &&
+                    !reqUrl.includes('/api/admin/logout') &&
+                    !reqUrl.includes('/api/admin/tab-close')
+                ) {
+                    let reason = '';
+                    try {
+                        const errData = await res.clone().json();
+                        if (errData && errData.code === 'SESSION_INACTIVE') reason = 'inactive';
+                    } catch (_) {}
+                    redirectToLogin(reason);
+                }
+                return res;
             } finally {
                 hideProgressPopup();
             }
@@ -1688,9 +1704,108 @@
                 }
             }, 1200);
         }, true);
-        // State
+        // State & Session Lifecycle Constants
+        const TAB_SESSION_KEY = 'jt_admin_tab_active';
+        const LAST_ACTIVITY_KEY = 'jt_admin_last_activity';
+        const INACTIVITY_LIMIT_MS = 15 * 60 * 1000; // 15 minutes
+        const HEARTBEAT_INTERVAL_MS = 2 * 60 * 1000; // Heartbeat every 2 minutes while user is active
+
         let currentSection = 'overview';
         let currentUser = null;
+        let isLoggingOut = false;
+        let lastActivityAt = Date.now();
+        let lastHeartbeatAt = Date.now();
+        let lastActivityRecordAt = 0;
+        let inactivityTimer = null;
+        let monitorsStarted = false;
+
+        function clearTabSessionState() {
+            sessionStorage.removeItem(TAB_SESSION_KEY);
+            sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+        }
+
+        function redirectToLogin(reason = '') {
+            if (isLoggingOut) return;
+            isLoggingOut = true;
+            if (inactivityTimer) {
+                clearInterval(inactivityTimer);
+                inactivityTimer = null;
+            }
+            clearTabSessionState();
+            const target = reason ? ('/admin/login?reason=' + encodeURIComponent(reason)) : '/admin/login';
+            window.location.replace(target);
+        }
+
+        function recordUserActivity() {
+            if (isLoggingOut) return;
+            const now = Date.now();
+            if (now - lastActivityRecordAt < 1000) return;
+            lastActivityRecordAt = now;
+            lastActivityAt = now;
+            sessionStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+        }
+
+        async function checkInactivityAndSync() {
+            if (isLoggingOut) return;
+            const now = Date.now();
+            const storedActivity = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+            const effectiveLastActivity = Math.max(lastActivityAt, storedActivity);
+
+            if (now - effectiveLastActivity >= INACTIVITY_LIMIT_MS) {
+                await handleLogout('inactive');
+                return;
+            }
+
+            if (lastActivityAt > lastHeartbeatAt && (now - lastHeartbeatAt >= HEARTBEAT_INTERVAL_MS)) {
+                lastHeartbeatAt = now;
+                try {
+                    const hbRes = await _origFetch('/api/admin/heartbeat', {
+                        method: 'POST',
+                        credentials: 'same-origin'
+                    });
+                    if (hbRes.status === 401) {
+                        let reason = '';
+                        try {
+                            const errData = await hbRes.json();
+                            if (errData && errData.code === 'SESSION_INACTIVE') reason = 'inactive';
+                        } catch (_) {}
+                        redirectToLogin(reason);
+                    }
+                } catch (_) {}
+            }
+        }
+
+        function sendTabCloseSignal() {
+            if (isLoggingOut || !currentUser) return;
+            const payload = JSON.stringify({ sessionId: currentUser.sessionId || '' });
+            if (navigator.sendBeacon) {
+                const sent = navigator.sendBeacon('/api/admin/tab-close', new Blob([payload], { type: 'application/json' }));
+                if (sent) return;
+            }
+            try {
+                _origFetch('/api/admin/tab-close', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    keepalive: true,
+                    body: payload
+                });
+            } catch (_) {}
+        }
+
+        function startSessionMonitors() {
+            if (monitorsStarted) return;
+            monitorsStarted = true;
+            ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click', 'pointerdown'].forEach(evt => {
+                window.addEventListener(evt, recordUserActivity, { passive: true, capture: true });
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) checkInactivityAndSync();
+            });
+            window.addEventListener('focus', checkInactivityAndSync);
+            window.addEventListener('pagehide', sendTabCloseSignal);
+            inactivityTimer = setInterval(checkInactivityAndSync, 5000);
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
@@ -1753,27 +1868,55 @@
 
         // Auth Check
         async function checkAuth() {
+            const tabSession = sessionStorage.getItem(TAB_SESSION_KEY);
+            if (!tabSession) {
+                try { await _origFetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' }); } catch (_) {}
+                redirectToLogin();
+                return;
+            }
+
+            const storedActivity = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+            if (storedActivity && (Date.now() - storedActivity >= INACTIVITY_LIMIT_MS)) {
+                await handleLogout('inactive');
+                return;
+            }
+
             try {
-                const res = await fetch('/api/admin/check-auth');
+                const res = await _origFetch('/api/admin/check-auth', { credentials: 'same-origin' });
                 const data = await res.json();
                 if (!data.authenticated) {
-                    window.location.href = '/admin/login';
+                    redirectToLogin(data.code === 'SESSION_INACTIVE' ? 'inactive' : '');
                     return;
                 }
                 currentUser = data.user;
+                sessionStorage.setItem(TAB_SESSION_KEY, currentUser.sessionId || tabSession);
+                lastActivityAt = Date.now();
+                lastHeartbeatAt = lastActivityAt;
+                sessionStorage.setItem(LAST_ACTIVITY_KEY, String(lastActivityAt));
+                document.body.style.opacity = '1';
+                startSessionMonitors();
                 document.getElementById('userName').textContent = currentUser.name || 'Administrator';
                 document.getElementById('userAvatar').textContent = (currentUser.name || 'A')[0].toUpperCase();
                 document.getElementById('acc-name').value = currentUser.name || '';
                 document.getElementById('acc-email').value = currentUser.email || '';
                 loadSectionData('overview');
             } catch (e) {
-                window.location.href = '/admin/login';
+                redirectToLogin();
             }
         }
 
-        async function handleLogout() {
-            await fetch('/api/admin/logout', { method: 'POST' });
-            window.location.href = '/admin/login';
+        async function handleLogout(reason = '') {
+            if (isLoggingOut) return;
+            isLoggingOut = true;
+            if (inactivityTimer) {
+                clearInterval(inactivityTimer);
+                inactivityTimer = null;
+            }
+            clearTabSessionState();
+            try {
+                await _origFetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (_) {}
+            window.location.replace(reason ? ('/admin/login?reason=' + encodeURIComponent(reason)) : '/admin/login');
         }
 
         // Load Section Data

@@ -1,4 +1,4 @@
-const ADMIN_CACHE = 'jt-admin-v3';
+const ADMIN_CACHE = 'jt-admin-v4';
 const PRECACHE_URLS = [
   '/admin/login',
   '/admin/dashboard',

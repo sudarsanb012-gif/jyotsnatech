@@ -79,18 +79,124 @@ if (process.env.TURSO_DATABASE_URL) {
         on(event, fn) {}
     };
 } else {
-    const sqlite3 = require('sqlite3').verbose();
     const dbPath = path.join(__dirname, 'database.sqlite');
-    db = new sqlite3.Database(dbPath);
-    db.on('error', (err) => {
-        console.error('Database error:', err.message || err);
-    });
+    let nativeSqlite = null;
+    try {
+        nativeSqlite = require('node:sqlite');
+    } catch (_) {
+        nativeSqlite = null;
+    }
+
+    if (nativeSqlite && typeof nativeSqlite.DatabaseSync === 'function') {
+        const nativeDb = new nativeSqlite.DatabaseSync(dbPath);
+
+        const normalizeParams = (params) => {
+            if (params === undefined || params === null) return [];
+            const arr = Array.isArray(params) ? params : [params];
+            return arr.map((val) => {
+                if (val === undefined || val === null) return null;
+                if (typeof val === 'boolean') return val ? 1 : 0;
+                return val;
+            });
+        };
+
+        const toPlainRow = (row) => (row && typeof row === 'object' ? { ...row } : row);
+
+        db = {
+            get(sql, params, callback) {
+                if (typeof params === 'function') {
+                    callback = params;
+                    params = [];
+                }
+                const args = normalizeParams(params);
+                try {
+                    const row = nativeDb.prepare(sql).get(...args);
+                    if (callback) callback(null, row ? toPlainRow(row) : undefined);
+                } catch (err) {
+                    if (callback) callback(err);
+                    else console.error('SQLite get error:', err.message || err);
+                }
+            },
+            all(sql, params, callback) {
+                if (typeof params === 'function') {
+                    callback = params;
+                    params = [];
+                }
+                const args = normalizeParams(params);
+                try {
+                    const rows = nativeDb.prepare(sql).all(...args);
+                    const plainRows = Array.isArray(rows) ? rows.map(toPlainRow) : [];
+                    if (callback) callback(null, plainRows);
+                } catch (err) {
+                    if (callback) callback(err, []);
+                    else console.error('SQLite all error:', err.message || err);
+                }
+            },
+            run(sql, params, callback) {
+                if (typeof params === 'function') {
+                    callback = params;
+                    params = [];
+                }
+                const args = normalizeParams(params);
+                try {
+                    const info = nativeDb.prepare(sql).run(...args);
+                    const ctx = {
+                        lastID: Number((info && info.lastInsertRowid) || 0),
+                        changes: Number((info && info.changes) || 0)
+                    };
+                    if (callback) callback.call(ctx, null);
+                } catch (err) {
+                    if (callback) callback.call({ lastID: 0, changes: 0 }, err);
+                    else if (!err.message || !err.message.includes('duplicate column name')) {
+                        console.error('SQLite run error:', err.message || err);
+                    }
+                }
+            },
+            prepare(sql) {
+                const stmt = nativeDb.prepare(sql);
+                return {
+                    run(params, callback) {
+                        if (typeof params === 'function') {
+                            callback = params;
+                            params = [];
+                        }
+                        const args = normalizeParams(params);
+                        try {
+                            const info = stmt.run(...args);
+                            const ctx = {
+                                lastID: Number((info && info.lastInsertRowid) || 0),
+                                changes: Number((info && info.changes) || 0)
+                            };
+                            if (callback) callback.call(ctx, null);
+                        } catch (err) {
+                            if (callback) callback.call({ lastID: 0, changes: 0 }, err);
+                            else console.error('SQLite prepare.run error:', err.message || err);
+                        }
+                    },
+                    finalize(callback) {
+                        if (callback) callback(null);
+                    }
+                };
+            },
+            serialize(fn) {
+                if (fn) fn();
+            },
+            on(event, fn) {}
+        };
+    } else {
+        const sqlite3 = require('sqlite3').verbose();
+        db = new sqlite3.Database(dbPath);
+        db.on('error', (err) => {
+            console.error('Database error:', err.message || err);
+        });
+    }
 }
 
 // Initialize schema & performance pragmas
 db.serialize(() => {
     // Fast Pragmas for local SQLite
     if (!process.env.TURSO_DATABASE_URL) {
+        db.run("PRAGMA busy_timeout = 5000;");
         db.run("PRAGMA journal_mode = WAL;");
         db.run("PRAGMA synchronous = NORMAL;");
         db.run("PRAGMA temp_store = MEMORY;");

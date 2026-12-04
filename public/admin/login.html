@@ -116,16 +116,40 @@
     <script>
     document.addEventListener('DOMContentLoaded', async () => {
         const page = document.getElementById('loginPage');
+        const alertBox = document.getElementById('loginAlert');
+        const TAB_SESSION_KEY = 'jt_admin_tab_active';
+        const LAST_ACTIVITY_KEY = 'jt_admin_last_activity';
 
-        // Check if already authenticated
-        try {
-            const res = await fetch('/api/admin/check-auth', { credentials: 'same-origin' });
-            const data = await res.json();
-            if (data.authenticated) {
-                window.location.replace('/admin/dashboard');
-                return;
-            }
-        } catch (_) {}
+        const urlParams = new URLSearchParams(window.location.search);
+        const logoutReason = urlParams.get('reason');
+        if (logoutReason === 'inactive') {
+            alertBox.textContent = 'You were automatically logged out after 15 minutes of inactivity. Please sign in again.';
+            alertBox.className = 'login-alert error';
+            alertBox.style.display = 'block';
+        } else if (logoutReason === 'closed') {
+            alertBox.textContent = 'Your previous session ended when the tab was closed. Please sign in again.';
+            alertBox.className = 'login-alert error';
+            alertBox.style.display = 'block';
+        }
+
+        // Enforce strict per-tab authentication: opening a new tab or reopening after closing does NOT reuse an old session
+        const hasTabSession = Boolean(sessionStorage.getItem(TAB_SESSION_KEY));
+        if (!hasTabSession) {
+            try {
+                await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (_) {}
+        } else {
+            try {
+                const res = await fetch('/api/admin/check-auth', { credentials: 'same-origin' });
+                const data = await res.json();
+                if (data.authenticated) {
+                    window.location.replace('/admin/dashboard');
+                    return;
+                }
+            } catch (_) {}
+            sessionStorage.removeItem(TAB_SESSION_KEY);
+            sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+        }
 
         page.style.opacity = '1';
 
@@ -136,7 +160,6 @@
         const toggleIcon = document.getElementById('toggleIcon');
         const submitBtn = document.getElementById('loginSubmitBtn');
         const btnText = document.getElementById('loginBtnText');
-        const alertBox = document.getElementById('loginAlert');
 
         // Toggle password
         toggleBtn.addEventListener('click', () => {
@@ -173,6 +196,8 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    sessionStorage.setItem(TAB_SESSION_KEY, (data.user && data.user.sessionId) || '1');
+                    sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
                     btnText.textContent = 'Access Granted. Redirecting...';
                     window.location.replace('/admin/dashboard');
                 } else {

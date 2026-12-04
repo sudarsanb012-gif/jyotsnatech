@@ -6,6 +6,140 @@ const db = require('../db');
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'jyotsna_tech_super_secret_production_key_998811';
+const INACTIVITY_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes
+const TAB_CLOSE_GRACE_MS = 5000; // Distinguish browser refresh from closing tab
+
+const activeSessions = new Map(); // sessionId -> { status, lastSeenMs, lastDbSyncMs }
+const pendingCloseTimers = new Map(); // sessionId -> Timeout
+
+function parseDbTimestamp(ts) {
+    if (!ts) return 0;
+    const str = String(ts).trim();
+    const normalized = str.includes('T') ? str : str.replace(' ', 'T') + 'Z';
+    const ms = Date.parse(normalized);
+    return Number.isFinite(ms) ? ms : 0;
+}
+
+function getCookieOptions() {
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/'
+    };
+}
+
+function extractToken(req) {
+    let token = req.cookies ? req.cookies.admin_token : null;
+    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+        token = req.headers.authorization.split(' ')[1];
+    }
+    return token;
+}
+
+function cancelPendingClose(sessionId) {
+    if (!sessionId) return;
+    const timer = pendingCloseTimers.get(sessionId);
+    if (timer) {
+        clearTimeout(timer);
+        pendingCloseTimers.delete(sessionId);
+    }
+}
+
+function revokeSession(sessionId) {
+    if (!sessionId) return;
+    cancelPendingClose(sessionId);
+    activeSessions.set(sessionId, {
+        status: 'logged_out',
+        lastSeenMs: Date.now(),
+        lastDbSyncMs: Date.now()
+    });
+    db.run(
+        `UPDATE account_activity
+         SET status = 'logged_out', logged_out_at = COALESCE(logged_out_at, CURRENT_TIMESTAMP)
+         WHERE session_id = ? AND status != 'logged_out'`,
+        [sessionId],
+        (err) => {
+            if (err) console.error('Failed to revoke session:', err.message);
+        }
+    );
+}
+
+function scheduleTabCloseRevoke(sessionId) {
+    if (!sessionId) return;
+    cancelPendingClose(sessionId);
+    const timer = setTimeout(() => {
+        pendingCloseTimers.delete(sessionId);
+        revokeSession(sessionId);
+    }, TAB_CLOSE_GRACE_MS);
+    if (typeof timer.unref === 'function') timer.unref();
+    pendingCloseTimers.set(sessionId, timer);
+}
+
+function validateSession(sessionId, touchActivity, callback) {
+    if (!sessionId) return callback({ valid: false, reason: 'invalid' });
+    if (touchActivity) {
+        cancelPendingClose(sessionId);
+    }
+
+    const now = Date.now();
+    const cached = activeSessions.get(sessionId);
+    if (cached) {
+        if (cached.status !== 'active') {
+            return callback({ valid: false, reason: 'logged_out' });
+        }
+        if (now - cached.lastSeenMs > INACTIVITY_TIMEOUT_MS) {
+            revokeSession(sessionId);
+            return callback({ valid: false, reason: 'inactivity' });
+        }
+        if (touchActivity) {
+            cached.lastSeenMs = now;
+            if (now - (cached.lastDbSyncMs || 0) >= 15000) {
+                cached.lastDbSyncMs = now;
+                db.run(`UPDATE account_activity SET last_seen_at = CURRENT_TIMESTAMP WHERE session_id = ?`, [sessionId]);
+            }
+        }
+        return callback({ valid: true, lastSeenMs: cached.lastSeenMs });
+    }
+
+    db.get(
+        `SELECT status, last_seen_at, logged_in_at FROM account_activity WHERE session_id = ? ORDER BY id DESC LIMIT 1`,
+        [sessionId],
+        (err, row) => {
+            if (err || !row || row.status !== 'active') {
+                activeSessions.set(sessionId, { status: 'logged_out', lastSeenMs: 0, lastDbSyncMs: now });
+                return callback({ valid: false, reason: 'logged_out' });
+            }
+
+            const lastSeenMs = parseDbTimestamp(row.last_seen_at || row.logged_in_at);
+            if (!lastSeenMs || (now - lastSeenMs > INACTIVITY_TIMEOUT_MS)) {
+                revokeSession(sessionId);
+                return callback({ valid: false, reason: 'inactivity' });
+            }
+
+            const entry = {
+                status: 'active',
+                lastSeenMs: touchActivity ? now : lastSeenMs,
+                lastDbSyncMs: now
+            };
+            activeSessions.set(sessionId, entry);
+            if (touchActivity) {
+                db.run(`UPDATE account_activity SET last_seen_at = CURRENT_TIMESTAMP WHERE session_id = ?`, [sessionId]);
+            }
+            return callback({ valid: true, lastSeenMs: entry.lastSeenMs });
+        }
+    );
+}
+
+const inactivitySweepTimer = setInterval(() => {
+    const now = Date.now();
+    for (const [sid, info] of activeSessions.entries()) {
+        if (info.status === 'active' && (now - info.lastSeenMs > INACTIVITY_TIMEOUT_MS)) {
+            revokeSession(sid);
+        }
+    }
+}, 60 * 1000);
+if (typeof inactivitySweepTimer.unref === 'function') inactivitySweepTimer.unref();
 
 function getClientIp(req) {
     const forwarded = req.headers['x-forwarded-for'];
@@ -54,34 +188,51 @@ function parseUserAgent(uaString) {
 }
 
 function setAuthCookie(res, token) {
-    res.cookie('admin_token', token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
-        maxAge: 24 * 60 * 60 * 1000 // 1 day
-    });
+    // Session-only cookie (no maxAge/expires) so it never persists across full browser restarts
+    res.cookie('admin_token', token, getCookieOptions());
+}
+
+function clearAuthCookie(res) {
+    res.clearCookie('admin_token', getCookieOptions());
+    res.clearCookie('admin_token');
 }
 
 // Middleware to protect routes
 const requireAuth = (req, res, next) => {
-    let token = req.cookies ? req.cookies.admin_token : null;
-
-    // Also check Authorization header for flexibility
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
+    const token = extractToken(req);
 
     if (!token) {
-        return res.status(401).json({ success: false, error: 'Unauthorized: No token provided' });
+        return res.status(401).json({ success: false, error: 'Unauthorized: No token provided', code: 'NO_TOKEN' });
     }
 
+    let decoded;
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
+        decoded = jwt.verify(token, JWT_SECRET);
+    } catch (err) {
+        clearAuthCookie(res);
+        return res.status(401).json({ success: false, error: 'Unauthorized: Invalid or expired token', code: 'TOKEN_INVALID' });
+    }
+
+    if (!decoded || !decoded.sessionId) {
+        clearAuthCookie(res);
+        return res.status(401).json({ success: false, error: 'Unauthorized: Invalid session', code: 'SESSION_INVALID' });
+    }
+
+    validateSession(decoded.sessionId, true, (result) => {
+        if (!result.valid) {
+            clearAuthCookie(res);
+            const isInactive = result.reason === 'inactivity';
+            return res.status(401).json({
+                success: false,
+                error: isInactive
+                    ? 'Session expired after 15 minutes of inactivity. Please sign in again.'
+                    : 'Unauthorized: Session has been logged out',
+                code: isInactive ? 'SESSION_INACTIVE' : 'SESSION_REVOKED'
+            });
+        }
         req.user = decoded;
         next();
-    } catch (err) {
-        return res.status(401).json({ success: false, error: 'Unauthorized: Invalid or expired token' });
-    }
+    });
 };
 
 // POST /api/admin/login
@@ -102,6 +253,13 @@ router.post('/login', (req, res) => {
         const sessionId = crypto.randomBytes(16).toString('hex');
         const deviceInfo = parseUserAgent(req.headers['user-agent']);
         const clientIp = getClientIp(req);
+        const now = Date.now();
+
+        activeSessions.set(sessionId, {
+            status: 'active',
+            lastSeenMs: now,
+            lastDbSyncMs: now
+        });
 
         // Log login activity
         db.run(
@@ -117,7 +275,7 @@ router.post('/login', (req, res) => {
         const token = jwt.sign(
             { id: user.id, email: user.email, name: user.name, sessionId },
             JWT_SECRET,
-            { expiresIn: '1d' }
+            { expiresIn: '12h' }
         );
 
         setAuthCookie(res, token);
@@ -125,6 +283,7 @@ router.post('/login', (req, res) => {
         res.json({
             success: true,
             token,
+            inactivityTimeoutMs: INACTIVITY_TIMEOUT_MS,
             user: { id: user.id, email: user.email, name: user.name, sessionId }
         });
     });
@@ -132,45 +291,76 @@ router.post('/login', (req, res) => {
 
 // POST /api/admin/logout
 router.post('/logout', (req, res) => {
-    let token = req.cookies ? req.cookies.admin_token : null;
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
+    const token = extractToken(req);
 
     if (token) {
         try {
-            const decoded = jwt.verify(token, JWT_SECRET);
+            const decoded = jwt.verify(token, JWT_SECRET, { ignoreExpiration: true });
             if (decoded && decoded.sessionId) {
-                db.run(
-                    `UPDATE account_activity SET status = 'logged_out', logged_out_at = CURRENT_TIMESTAMP WHERE session_id = ?`,
-                    [decoded.sessionId]
-                );
+                revokeSession(decoded.sessionId);
             }
         } catch (_) {}
     }
 
-    res.clearCookie('admin_token');
+    clearAuthCookie(res);
     res.json({ success: true, message: 'Logged out successfully' });
+});
+
+// POST /api/admin/tab-close (Triggered on tab/window pagehide; auto-revokes if not reloaded within grace window)
+router.post('/tab-close', (req, res) => {
+    const token = extractToken(req);
+    if (token) {
+        try {
+            const decoded = jwt.verify(token, JWT_SECRET, { ignoreExpiration: true });
+            if (decoded && decoded.sessionId) {
+                scheduleTabCloseRevoke(decoded.sessionId);
+            }
+        } catch (_) {}
+    }
+    res.status(200).json({ success: true });
+});
+
+// POST /api/admin/heartbeat (Keeps active session alive while user interacts within 15 min)
+router.post('/heartbeat', requireAuth, (req, res) => {
+    res.json({
+        success: true,
+        sessionId: req.user.sessionId,
+        inactivityTimeoutMs: INACTIVITY_TIMEOUT_MS
+    });
 });
 
 // GET /api/admin/check-auth
 router.get('/check-auth', (req, res) => {
-    let token = req.cookies ? req.cookies.admin_token : null;
-    if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-        token = req.headers.authorization.split(' ')[1];
-    }
+    const token = extractToken(req);
+    if (!token) return res.json({ authenticated: false, code: 'NO_TOKEN' });
 
-    if (!token) return res.json({ authenticated: false });
-
+    let decoded;
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        if (decoded && decoded.sessionId) {
-            db.run(`UPDATE account_activity SET last_seen_at = CURRENT_TIMESTAMP WHERE session_id = ?`, [decoded.sessionId]);
-        }
-        res.json({ authenticated: true, user: decoded });
+        decoded = jwt.verify(token, JWT_SECRET);
     } catch (err) {
-        res.json({ authenticated: false });
+        clearAuthCookie(res);
+        return res.json({ authenticated: false, code: 'TOKEN_INVALID' });
     }
+
+    if (!decoded || !decoded.sessionId) {
+        clearAuthCookie(res);
+        return res.json({ authenticated: false, code: 'SESSION_INVALID' });
+    }
+
+    validateSession(decoded.sessionId, true, (result) => {
+        if (!result.valid) {
+            clearAuthCookie(res);
+            return res.json({
+                authenticated: false,
+                code: result.reason === 'inactivity' ? 'SESSION_INACTIVE' : 'SESSION_REVOKED'
+            });
+        }
+        res.json({
+            authenticated: true,
+            user: decoded,
+            inactivityTimeoutMs: INACTIVITY_TIMEOUT_MS
+        });
+    });
 });
 
 // PUT /api/admin/account (Change credentials & password with old password verification)
@@ -289,39 +479,45 @@ router.put('/account', requireAuth, (req, res) => {
 router.get('/account/activity', requireAuth, (req, res) => {
     const userId = req.user.id;
     const currentSessionId = req.user.sessionId || null;
+    const cutoffUtc = new Date(Date.now() - INACTIVITY_TIMEOUT_MS).toISOString().slice(0, 19).replace('T', ' ');
 
-    if (currentSessionId) {
-        db.run(`UPDATE account_activity SET last_seen_at = CURRENT_TIMESTAMP WHERE session_id = ?`, [currentSessionId]);
-    }
+    // Automatically mark any other session idle for > 15 minutes as logged out
+    db.run(
+        `UPDATE account_activity
+         SET status = 'logged_out', logged_out_at = COALESCE(logged_out_at, CURRENT_TIMESTAMP)
+         WHERE user_id = ? AND status = 'active' AND session_id != ? AND COALESCE(last_seen_at, logged_in_at) < ?`,
+        [userId, currentSessionId || '', cutoffUtc],
+        () => {
+            db.all(
+                `SELECT id, email, session_id, device_name, browser, os, device_type, ip_address, status, logged_in_at, last_seen_at, logged_out_at
+                 FROM account_activity
+                 WHERE user_id = ?
+                 ORDER BY logged_in_at DESC, id DESC
+                 LIMIT 25`,
+                [userId],
+                (err, rows) => {
+                    if (err) {
+                        return res.status(500).json({ success: false, error: 'Failed to load account activity' });
+                    }
 
-    db.all(
-        `SELECT id, email, session_id, device_name, browser, os, device_type, ip_address, status, logged_in_at, last_seen_at, logged_out_at
-         FROM account_activity
-         WHERE user_id = ?
-         ORDER BY logged_in_at DESC, id DESC
-         LIMIT 25`,
-        [userId],
-        (err, rows) => {
-            if (err) {
-                return res.status(500).json({ success: false, error: 'Failed to load account activity' });
-            }
+                    const activity = (rows || []).map(row => ({
+                        id: row.id,
+                        email: row.email,
+                        device_name: row.device_name || 'Unknown Device',
+                        browser: row.browser || 'Unknown Browser',
+                        os: row.os || 'Unknown OS',
+                        device_type: row.device_type || 'Desktop',
+                        ip_address: row.ip_address || 'Unknown',
+                        status: row.status || 'active',
+                        isCurrent: Boolean(currentSessionId && row.session_id === currentSessionId),
+                        logged_in_at: row.logged_in_at,
+                        last_seen_at: row.last_seen_at,
+                        logged_out_at: row.logged_out_at
+                    }));
 
-            const activity = (rows || []).map(row => ({
-                id: row.id,
-                email: row.email,
-                device_name: row.device_name || 'Unknown Device',
-                browser: row.browser || 'Unknown Browser',
-                os: row.os || 'Unknown OS',
-                device_type: row.device_type || 'Desktop',
-                ip_address: row.ip_address || 'Unknown',
-                status: row.status || 'active',
-                isCurrent: Boolean(currentSessionId && row.session_id === currentSessionId),
-                logged_in_at: row.logged_in_at,
-                last_seen_at: row.last_seen_at,
-                logged_out_at: row.logged_out_at
-            }));
-
-            res.json({ success: true, activity });
+                    res.json({ success: true, activity });
+                }
+            );
         }
     );
 });
