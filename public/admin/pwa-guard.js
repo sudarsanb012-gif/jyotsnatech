@@ -1,9 +1,7 @@
 (function () {
-  // Register Service Worker strictly scoped to /admin/ so the browser handles native PWA installability
+  // Register Service Worker strictly scoped to /admin/ immediately for native browser PWA installability
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(() => {});
-    });
+    navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(() => {});
   }
 
   let rotateModalEl = null;
