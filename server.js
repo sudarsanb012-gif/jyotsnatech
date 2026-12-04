@@ -570,13 +570,21 @@ app.get('/sitemap.xml', (req, res) => {
     });
 });
 
-// Favicon routes
+// Favicon routes (no-cache so updated icons appear immediately without flashing old cached icons)
 app.get(['/favicon.ico', '/favicon.png'], (req, res) => {
-    const iconPath = path.join(__dirname, 'public', 'favicon.png');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const targetFile = req.path.endsWith('.ico') ? 'favicon.ico' : 'favicon.png';
+    const iconPath = path.join(__dirname, 'public', targetFile);
     if (fs.existsSync(iconPath)) {
         return res.sendFile(iconPath);
     }
-    res.sendFile(path.join(__dirname, 'favicon.png'));
+    const fallbackPath = path.join(__dirname, 'public', 'favicon.png');
+    if (fs.existsSync(fallbackPath)) {
+        return res.sendFile(fallbackPath);
+    }
+    res.status(404).end();
 });
 
 // Admin Panel Routes
@@ -606,7 +614,7 @@ const staticCacheOptions = {
         if (filePath.endsWith('sw.js') && filePath.includes('admin')) {
             res.setHeader('Service-Worker-Allowed', '/admin/');
         }
-        if (filePath.endsWith('.html') || filePath.includes('admin')) {
+        if (filePath.endsWith('.html') || filePath.includes('admin') || /favicon|icon-(192|512)\.png/i.test(filePath)) {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
             res.setHeader('Pragma', 'no-cache');
             res.setHeader('Expires', '0');
