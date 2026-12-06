@@ -51,69 +51,14 @@
   ]
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Unified Tailwind Configuration (Exact Match with Home Page & About Page) -->
-  <script data-purpose="tailwind-config">
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            blue: {
-              50: '#f4f2fd',
-              100: '#dde1ff',
-              200: '#b8c4ff',
-              300: '#99a5fe',
-              400: '#586ecc',
-              500: '#4157b4',
-              600: '#3e55b1', /* AS Creates Signature Indigo */
-              700: '#263e9a', /* AS Creates Deep Indigo */
-              800: '#1a1b2e', /* AS Creates Dark Obsidian Navy */
-              900: '#10111f',
-              950: '#06070d'
-            },
-            obsidian: '#1a1b22',
-            surface: '#fbf8ff',
-            'surface-card': '#f4f2fd',
-            accent: {
-              pink: '#ff5b7f',
-              orange: '#ff6b00',
-              amber: '#f59e0b',
-              cyan: '#00f0ff',
-              purple: '#8b5cf6',
-            },
-            brand: {
-              yellow: '#ffb703',
-              'yellow-dark': '#d97706',
-              'yellow-light': '#fef3c7',
-              'yellow-soft': '#fffdf0',
-              blue: '#3e55b1',
-              'blue-dark': '#263e9a',
-              'blue-light': '#b8c4ff',
-              'blue-soft': '#f4f2fd',
-              coral: '#ff5b7f',
-              'coral-hover': '#e83e6b',
-              dark: '#1a1b22',
-              navy: '#1a1b2e'
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Syne"', 'sans-serif'],
-            mono: ['"Space Grotesk"', 'monospace'],
-            cursive: ['"Caveat"', 'cursive'],
-            handwriting: ['"Caveat"', 'cursive']
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="ard" href="/.well-known/ard.json"/>
+  <link rel="stylesheet" href="/css/tailwind.min.css?v=20261204"/>
 
   <!-- Google Fonts: Syne, Plus Jakarta Sans, Space Grotesk, Outfit, Caveat -->
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/></noscript>
 
   <!-- Shared Master Hologram 3D & Architectural Surface Styles -->
   <link rel="stylesheet" href="/css/styles.css?v=mobile_refined_20261204"/>
@@ -172,7 +117,7 @@
       
       <!-- Brand Logo Lockup -->
       <a class="brand-logo-lockup group cursor-pointer" href="/">
-        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" fetchpriority="high"/>
         </a>
 
       <!-- Desktop Navigation -->
@@ -226,7 +171,7 @@
       <div>
         <div class="flex items-center justify-between pb-6 border-b border-slate-100">
           <a class="brand-logo-lockup cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <button id="mobile-menu-close" aria-label="Close Mobile Menu" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -985,7 +930,7 @@
         <!-- Brand, Status & Social Media (4 cols) -->
         <div class="lg:col-span-4 space-y-3">
           <a class="brand-logo-lockup group cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <p class="text-xs text-slate-600 max-w-sm leading-relaxed">
             Jyotsna Tech Digital Ventures unites strategic email marketing, automation, custom web development, and dependable digital infrastructure.
@@ -1018,10 +963,10 @@
 
         <!-- Services (3 cols) -->
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Services</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group"><span class="text-blue-600 group-hover:translate-x-0.5 transition-transform">›</span>Email Marketing</a></li>
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group"><span class="text-blue-600 group-hover:translate-x-0.5 transition-transform">›</span>SMTP &amp; Deliverability</a></li>
@@ -1033,10 +978,10 @@
 
         <!-- Company (2 cols) -->
         <div class="lg:col-span-2 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
             <span>Company</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/" class="hover:text-blue-600 transition-colors">Home</a></li>
             <li><a href="/services" class="text-blue-600 font-semibold">Services</a></li>
@@ -1049,10 +994,10 @@
 
         <!-- Direct Contact & HQ (3 cols) -->
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             <span>Connect</span>
-          </h4>
+          </h2>
           <div class="space-y-2 text-xs">
             <a href="mailto:ops@jyotsnatech.com" class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-200/70 shadow-xs hover:border-blue-500 text-slate-700 hover:text-blue-700 transition">
               <span class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -1139,8 +1084,6 @@
   </div>
 
   <!-- Master Engine Scripts (Same Visual & 3D Interaction System as Home & About Pages) -->
-  <script src="/js/rocket-points.js"></script>
-  <script src="/js/holoscan.js"></script>
-  <script src="/js/script.js?v=socials_sync_20261203"></script>
+<script defer src="/js/script.js?v=perf_20261204"></script>
 </body>
 </html>

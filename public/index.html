@@ -68,69 +68,14 @@
   }
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Tailwind Configuration -->
-  <script data-purpose="tailwind-config">
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            blue: {
-              50: '#f4f2fd',
-              100: '#dde1ff',
-              200: '#b8c4ff',
-              300: '#99a5fe',
-              400: '#586ecc',
-              500: '#4157b4',
-              600: '#3e55b1', /* AS Creates Signature Indigo */
-              700: '#263e9a', /* AS Creates Deep Indigo */
-              800: '#1a1b2e', /* AS Creates Dark Obsidian Navy */
-              900: '#10111f',
-              950: '#06070d'
-            },
-            obsidian: '#1a1b22',
-            surface: '#fbf8ff',
-            'surface-card': '#f4f2fd',
-            accent: {
-              pink: '#ff5b7f',
-              orange: '#ff6b00',
-              amber: '#f59e0b',
-              cyan: '#00f0ff',
-              purple: '#8b5cf6',
-            },
-            brand: {
-              yellow: '#ffb703',
-              'yellow-dark': '#d97706',
-              'yellow-light': '#fef3c7',
-              'yellow-soft': '#fffdf0',
-              blue: '#3e55b1',
-              'blue-dark': '#263e9a',
-              'blue-light': '#b8c4ff',
-              'blue-soft': '#f4f2fd',
-              coral: '#ff5b7f',
-              'coral-hover': '#e83e6b',
-              dark: '#1a1b22',
-              navy: '#1a1b2e'
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Syne"', 'sans-serif'],
-            mono: ['"Space Grotesk"', 'monospace'],
-            cursive: ['"Caveat"', 'cursive'],
-            handwriting: ['"Caveat"', 'cursive']
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="ard" href="/.well-known/ard.json"/>
+  <link rel="stylesheet" href="/css/tailwind.min.css?v=20261204"/>
 
   <!-- Google Fonts: Syne, Plus Jakarta Sans, Space Grotesk, Outfit, Caveat -->
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/></noscript>
 
   <!-- Core Custom Styles (Includes Master Hologram 3D System) -->
   <link rel="stylesheet" href="/css/styles.css?v=mobile_refined_20261204"/>
@@ -172,11 +117,11 @@
       
       <!-- Brand Logo: Emblem + Side Dual-Tone Typography (No space between Jyotsna and Tech, sleek emblem lockup) -->
       <a class="brand-logo-lockup group cursor-pointer" href="/">
-        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" fetchpriority="high"/>
         </a>
 
       <!-- Desktop Nav Links with Royal Blue & Amber Underline Glow (Home, Services, About Us, Blog, Contact Us) -->
-      <nav class="desktop-nav hidden md:flex items-center space-x-5 text-xs font-semibold uppercase tracking-widest text-slate-700">
+      <nav class="desktop-nav hidden md:flex items-center space-x-5 text-xs font-semibold uppercase tracking-widest text-slate-700" aria-label="Primary Navigation">
         <a class="desktop-nav-link relative py-1.5 hover:text-blue-600 transition-colors duration-200 group font-bold text-blue-600" href="/">
           Home
           <span class="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-600 via-sky-500 to-amber-500 transition-all duration-300"></span>
@@ -228,10 +173,10 @@
       <div>
         <div class="flex items-center justify-between pb-6 border-b border-slate-100">
           <a class="brand-logo-lockup cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
-          <button id="mobile-menu-close" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button id="mobile-menu-close" type="button" aria-label="Close mobile menu" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
+            <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </button>
@@ -254,6 +199,8 @@
     </div>
   </div>
   <!-- END: Mobile Menu Drawer -->
+
+  <main id="main-content">
 
   <!-- =========================================================================
        SECTION 1: HERO VIEWPORT (Centered Typography + Scattered Interactive 3D Elements)
@@ -638,7 +585,7 @@
             <div class="relative w-full aspect-video rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950 border border-blue-200/70 shadow-2xl flex flex-col justify-between">
               
               <!-- Background 16:9 Image -->
-              <img src="/images/screen.png" alt="Jyotsna Tech NOC Console Preview" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-95 transition duration-700 ease-out" />
+              <img src="/images/screen.png" alt="Jyotsna Tech NOC Console Preview" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 group-hover:opacity-95 transition duration-700 ease-out" loading="lazy" decoding="async" />
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-slate-950/60 pointer-events-none"></div>
 
               <!-- Top Bar of 16:9 Player -->
@@ -865,7 +812,7 @@
                 LM
               </div>
               <div>
-                <h4 class="text-xs font-bold text-slate-900">Linda Miller</h4>
+                <h3 class="text-xs font-bold text-slate-900">Linda Miller</h3>
                 <p class="text-[11px] text-gray-400">COO of Paytime</p>
                 <div class="text-amber-400 text-xs mt-0.5 tracking-wide" aria-label="5 out of 5 stars">★★★★★</div>
               </div>
@@ -885,7 +832,7 @@
                 DK
               </div>
               <div>
-                <h4 class="text-xs font-bold text-slate-900">Daniel Kim</h4>
+                <h3 class="text-xs font-bold text-slate-900">Daniel Kim</h3>
                 <p class="text-[11px] text-gray-400">CEO, Northland Studio</p>
                 <div class="text-amber-400 text-xs mt-0.5 tracking-wide" aria-label="5 out of 5 stars">★★★★★</div>
               </div>
@@ -938,7 +885,7 @@
         <!-- Row 1: Item 1 -->
         <div class="gallery-card group">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80" alt="Cloud Data Center" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80" alt="Cloud Data Center" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Data Center</span>
@@ -953,7 +900,7 @@
         <!-- Row 1: Item 2 -->
         <div class="gallery-card group">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80" alt="Telemetry Operations NOC" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80" alt="Telemetry Operations NOC" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Monitoring</span>
@@ -968,7 +915,7 @@
         <!-- Row 1: Item 3 -->
         <div class="gallery-card group">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1522071823991-b9671e9d7fbe?auto=format&fit=crop&w=800&q=80" alt="SRE Engineering Lab" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1522071823991-b9671e9d7fbe?auto=format&fit=crop&w=800&q=80" alt="SRE Engineering Lab" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Engineering</span>
@@ -983,7 +930,7 @@
         <!-- Row 1: Item 4 -->
         <div class="gallery-card group">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" alt="Modern Headquarters" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" alt="Modern Headquarters" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Workplace</span>
@@ -998,7 +945,7 @@
         <!-- Row 2: Item 5 (Initially Hidden) -->
         <div class="gallery-card group home-gallery-hidden hidden">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" alt="Cryptography Lab" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" alt="Cryptography Lab" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Security</span>
@@ -1013,7 +960,7 @@
         <!-- Row 2: Item 6 (Initially Hidden) -->
         <div class="gallery-card group home-gallery-hidden hidden">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80" alt="Deliverability Sprint" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80" alt="Deliverability Sprint" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Protocols</span>
@@ -1028,7 +975,7 @@
         <!-- Row 2: Item 7 (Initially Hidden) -->
         <div class="gallery-card group home-gallery-hidden hidden">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="Hardware Deployment" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="Hardware Deployment" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Network</span>
@@ -1043,7 +990,7 @@
         <!-- Row 2: Item 8 (Initially Hidden) -->
         <div class="gallery-card group home-gallery-hidden hidden">
           <div class="aspect-[16/11] overflow-hidden relative">
-            <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80" alt="Global Summit" class="w-full h-full object-cover"/>
+            <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80" alt="Global Summit" class="w-full h-full object-cover" loading="lazy" decoding="async"/>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
             <div class="absolute top-3 left-3">
               <span class="px-2 py-0.5 rounded-lg bg-black/50 backdrop-blur-md text-white text-[10px] font-mono font-bold border border-white/20">Ecosystem</span>
@@ -1278,7 +1225,7 @@
 
       <!-- Strictly 2 founders in this row with central expandable POV showdown (zero photos) -->
       <div id="foundersGridHome" class="founders-grid">
-        <article class="founder-square-card founder-card-primary overflow-hidden" data-website="https://jyotsnatechdigitalventures.com/" tabindex="0" role="link" aria-label="Visit Sudarsan Behera website">
+        <article class="founder-square-card founder-card-primary overflow-hidden" data-website="https://jyotsnatechdigitalventures.com/">
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-500"></div>
           <div>
             <div class="flex items-center justify-between gap-2 mb-3.5">
@@ -1295,7 +1242,7 @@
               <span class="text-blue-500 text-[11px]" aria-hidden="true">☎</span>
               <span>+91 7008054220</span>
             </a>
-            <span class="text-slate-300 text-xs font-bold" aria-hidden="true">↗</span>
+            <a href="https://jyotsnatechdigitalventures.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Sudarsan Behera website" class="card-external-link text-slate-400 hover:text-blue-600 text-xs font-bold transition-colors"><span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
@@ -1314,7 +1261,7 @@
           </div>
         </div>
 
-        <article class="founder-square-card founder-card-secondary overflow-hidden" data-website="https://jyotsnatechdigitalventures.com/" tabindex="0" role="link" aria-label="Visit Samir Kumar Behera website">
+        <article class="founder-square-card founder-card-secondary overflow-hidden" data-website="https://jyotsnatechdigitalventures.com/">
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-600 via-blue-500 to-violet-500"></div>
           <div>
             <div class="flex items-center justify-between gap-2 mb-3.5">
@@ -1331,7 +1278,7 @@
               <span class="text-blue-500 text-[11px]" aria-hidden="true">☎</span>
               <span>+91 9040903066</span>
             </a>
-            <span class="text-slate-300 text-xs font-bold" aria-hidden="true">↗</span>
+            <a href="https://jyotsnatechdigitalventures.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Samir Kumar Behera website" class="card-external-link text-slate-400 hover:text-blue-600 text-xs font-bold transition-colors"><span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>
@@ -1386,6 +1333,8 @@
     </div>
   </section>
 
+  </main>
+
   <!-- =========================================================================
        SECTION 13: COMPREHENSIVE FOOTER
        ========================================================================= -->
@@ -1403,7 +1352,7 @@
         <!-- Brand, Status & Social Media (4 cols) -->
         <div class="lg:col-span-4 space-y-3">
           <a class="brand-logo-lockup group cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <p class="text-xs text-slate-600 max-w-sm leading-relaxed">
             Jyotsna Tech Digital Ventures unites strategic email marketing, automation, custom web development, and dependable digital infrastructure.
@@ -1436,10 +1385,10 @@
 
         <!-- Services (3 cols) -->
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Services</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group"><span class="text-blue-600 group-hover:translate-x-0.5 transition-transform">›</span>Email Marketing</a></li>
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group"><span class="text-blue-600 group-hover:translate-x-0.5 transition-transform">›</span>SMTP &amp; Deliverability</a></li>
@@ -1451,10 +1400,10 @@
 
         <!-- Company (2 cols) -->
         <div class="lg:col-span-2 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
             <span>Company</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/" class="text-blue-600 font-semibold">Home</a></li>
             <li><a href="/services" class="hover:text-blue-600 transition-colors">Services</a></li>
@@ -1467,10 +1416,10 @@
 
         <!-- Direct Contact & HQ (3 cols) -->
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             <span>Connect</span>
-          </h4>
+          </h2>
           <div class="space-y-2 text-xs">
             <a href="mailto:ops@jyotsnatech.com" class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-200/70 shadow-xs hover:border-blue-500 text-slate-700 hover:text-blue-700 transition">
               <span class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -1521,30 +1470,30 @@
        ========================================================================= -->
 
   <!-- MODAL: Privacy Policy -->
-  <div id="privacy-modal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+  <div id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl overflow-hidden max-w-xl w-full shadow-2xl relative border border-gray-100">
       <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-blue-50/70">
         <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-blue-600"></span>
-          <h3 class="font-bold text-slate-900 text-lg">Jyotsnatech Privacy Policy</h3>
+          <span class="w-3 h-3 rounded-full bg-blue-600" aria-hidden="true"></span>
+          <h3 id="privacy-modal-title" class="font-bold text-slate-900 text-lg">Jyotsnatech Privacy Policy</h3>
         </div>
-        <button id="close-privacy-modal" class="text-gray-400 hover:text-slate-900 text-2xl leading-none px-2 cursor-pointer">&times;</button>
+        <button id="close-privacy-modal" type="button" aria-label="Close privacy policy modal" class="text-gray-400 hover:text-slate-900 text-2xl leading-none px-2 cursor-pointer">&times;</button>
       </div>
       <div class="p-6 max-h-[70vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
         <p class="font-semibold text-slate-800">Effective Date: January 1, 2025</p>
         <p>At Jyotsnatech, we take your email subscriber data, sender reputation, and marketing infrastructure security with the utmost seriousness. This Privacy Policy details how we protect, store, and utilize data across our deliverability audits, SMTP clusters, and marketing campaigns.</p>
         
-        <h4 class="font-bold text-slate-800 text-sm pt-2">1. Information We Collect</h4>
+        <h2 class="font-bold text-slate-800 text-sm pt-2">1. Information We Collect</h2>
         <p>We only collect information necessary to deliver bulk email campaigns, SMTP server routing, deliverability audits, and marketing infrastructure services. This includes company details, sending domain records, work emails, and sending metrics shared during deliverability audits.</p>
         
-        <h4 class="font-bold text-slate-800 text-sm pt-2">2. Data Security &amp; Encryption</h4>
+        <h2 class="font-bold text-slate-800 text-sm pt-2">2. Data Security &amp; Encryption</h2>
         <p>All client email telemetry, SMTP authentication credentials, and subscriber databases transmitted via our systems are secured using industry-standard TLS 1.3 encryption and stored in SOC2-compliant enterprise cloud environments.</p>
 
-        <h4 class="font-bold text-slate-800 text-sm pt-2">3. Zero Third-Party List Selling</h4>
+        <h2 class="font-bold text-slate-800 text-sm pt-2">3. Zero Third-Party List Selling</h2>
         <p>We do not sell, rent, or lease your subscriber lists, email databases, or audit reports to third parties. Subscriber databases remain strictly confidential and proprietary to your business.</p>
       </div>
       <div class="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
-        <button id="ack-privacy-modal" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">
+        <button id="ack-privacy-modal" type="button" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer">
           I Understand &amp; Agree
         </button>
       </div>
@@ -1552,20 +1501,20 @@
   </div>
 
   <!-- MODAL: Video Reel -->
-  <div id="reel-modal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+  <div id="reel-modal" role="dialog" aria-modal="true" aria-labelledby="reel-modal-title" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
     <div class="bg-slate-900 rounded-3xl overflow-hidden max-w-2xl w-full shadow-2xl relative border border-slate-700">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-red-500"></span>
-          <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
-          <span class="w-3 h-3 rounded-full bg-green-500"></span>
-          <span class="text-xs text-slate-300 font-semibold ml-2">Jyotsnatech Infrastructure Showreel</span>
+          <span class="w-3 h-3 rounded-full bg-red-500" aria-hidden="true"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-500" aria-hidden="true"></span>
+          <span class="w-3 h-3 rounded-full bg-green-500" aria-hidden="true"></span>
+          <span id="reel-modal-title" class="text-xs text-slate-300 font-semibold ml-2">Jyotsnatech Infrastructure Showreel</span>
         </div>
-        <button id="close-reel-modal" class="text-slate-400 hover:text-white text-xl leading-none px-2">&times;</button>
+        <button id="close-reel-modal" type="button" aria-label="Close video reel modal" class="text-slate-400 hover:text-white text-xl leading-none px-2">&times;</button>
       </div>
       <!-- HOME_REEL_BODY_START -->
       <div class="p-8 text-center bg-gradient-to-b from-slate-900 to-slate-950 flex flex-col items-center justify-center min-h-[300px]">
-        <div class="w-16 h-16 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-2xl font-bold mb-4 shadow-lg animate-pulse">
+        <div class="w-16 h-16 rounded-full bg-amber-400 text-slate-900 flex items-center justify-center text-2xl font-bold mb-4 shadow-lg animate-pulse" aria-hidden="true">
           ▶
         </div>
         <h3 class="text-xl font-bold text-white mb-2">High-Velocity Email Infrastructure Reel</h3>
@@ -1578,11 +1527,11 @@
   </div>
 
   <!-- MODAL: Case Study Details -->
-  <div id="case-study-modal" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+  <div id="case-study-modal" role="dialog" aria-modal="true" aria-labelledby="case-modal-title" class="fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl overflow-hidden max-w-lg w-full shadow-2xl relative border border-gray-100">
       <div class="p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50">
         <h3 id="case-modal-title" class="font-bold text-slate-900 text-lg">Case Study Details</h3>
-        <button id="close-case-modal" class="text-gray-400 hover:text-slate-900 text-2xl leading-none px-2">&times;</button>
+        <button id="close-case-modal" type="button" aria-label="Close case study modal" class="text-gray-400 hover:text-slate-900 text-2xl leading-none px-2">&times;</button>
       </div>
       <div id="case-modal-body" class="p-6">
         <!-- Content dynamically injected by script.js -->
@@ -1593,8 +1542,6 @@
   <!-- =========================================================================
        SCRIPTS: Rocket Points Data Matrix + HoloScan Particle Engine + Main Engine
        ========================================================================= -->
-  <script src="/js/rocket-points.js"></script>
-  <script src="/js/holoscan.js"></script>
-  <script src="/js/script.js?v=home_blog_20261203"></script>
+<script defer src="/js/script.js?v=perf_20261204"></script>
 </body>
 </html>

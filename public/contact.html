@@ -40,59 +40,13 @@
   ]
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Unified Tailwind Configuration -->
-  <script data-purpose="tailwind-config">
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            blue: {
-              50: '#f4f2fd',
-              100: '#dde1ff',
-              200: '#b8c4ff',
-              300: '#99a5fe',
-              400: '#586ecc',
-              500: '#4157b4',
-              600: '#3e55b1',
-              700: '#263e9a',
-              800: '#1a1b2e',
-              900: '#10111f',
-              950: '#06070d'
-            },
-            obsidian: '#1a1b22',
-            surface: '#fbf8ff',
-            'surface-card': '#f4f2fd',
-            brand: {
-              yellow: '#ffb703',
-              'yellow-dark': '#d97706',
-              'yellow-light': '#fef3c7',
-              blue: '#3e55b1',
-              'blue-dark': '#263e9a',
-              'blue-light': '#b8c4ff',
-              'blue-soft': '#f4f2fd',
-              coral: '#ff5b7f',
-              dark: '#1a1b22',
-              navy: '#1a1b2e'
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Syne"', 'sans-serif'],
-            mono: ['"Space Grotesk"', 'monospace'],
-            cursive: ['"Caveat"', 'cursive'],
-            handwriting: ['"Caveat"', 'cursive']
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="ard" href="/.well-known/ard.json"/>
+  <link rel="stylesheet" href="/css/tailwind.min.css?v=20261204"/>
 
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=mobile_refined_20261204"/>
 </head>
 <body class="font-sans text-slate-800 bg-[#FAF9F5] antialiased selection:bg-blue-600 selection:text-white relative">
@@ -116,7 +70,7 @@
   <header id="main-header" class="fixed top-0 left-0 right-0 w-full z-50 bg-transparent border-b border-transparent transition-all duration-300 transform translate-y-0 shadow-none">
     <div class="w-full max-w-[1680px] mx-auto px-6 sm:px-10 lg:px-14 h-16 flex items-center justify-between">
       <a class="brand-logo-lockup group cursor-pointer" href="/">
-        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" fetchpriority="high"/>
         </a>
 
       <nav class="desktop-nav hidden md:flex items-center space-x-5 text-xs font-semibold uppercase tracking-widest text-slate-700" aria-label="Primary Navigation">
@@ -166,7 +120,7 @@
       <div>
         <div class="flex items-center justify-between pb-6 border-b border-slate-100">
           <a class="brand-logo-lockup cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <button id="mobile-menu-close" aria-label="Close Mobile Menu" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -390,7 +344,7 @@
                 </div>
               </div>
 
-              <form id="contact-form" class="space-y-4" novalidate>
+              <form id="contact-form" class="space-y-4" novalidate toolname="submit_project_enquiry" tooldescription="Submit a business project enquiry or request a technical consultation for email marketing, SMTP infrastructure, web development, PHP systems, or hosting.">
                 <!-- Hidden Anti-Spam Honeypot & Timestamp -->
                 <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden"/>
                 <input type="hidden" id="contact-loaded-at" name="loadedAt" value=""/>
@@ -400,13 +354,13 @@
                     <label for="contact-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                       Full Name <span class="text-rose-500" aria-hidden="true">*</span>
                     </label>
-                    <input id="contact-name" name="name" type="text" required placeholder="Your full name" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
+                    <input id="contact-name" name="name" type="text" required placeholder="Your full name" toolparamdescription="Full name of the person submitting the enquiry." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
                   </div>
                   <div>
                     <label for="contact-email" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                       Business Email <span class="text-rose-500" aria-hidden="true">*</span>
                     </label>
-                    <input id="contact-email" name="email" type="email" required placeholder="name@company.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
+                    <input id="contact-email" name="email" type="email" required placeholder="name@company.com" toolparamdescription="Business or work email address for consultation follow-up." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
                   </div>
                 </div>
 
@@ -415,13 +369,13 @@
                     <label for="contact-company" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                       Company Name <span class="text-slate-400 font-normal normal-case">(Optional)</span>
                     </label>
-                    <input id="contact-company" name="company" type="text" placeholder="Organisation or business name" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
+                    <input id="contact-company" name="company" type="text" placeholder="Organisation or business name" toolparamdescription="Optional company or organisation name." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
                   </div>
                   <div>
                     <label for="contact-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                       Phone Number <span class="text-slate-400 font-normal normal-case">(Optional)</span>
                     </label>
-                    <input id="contact-phone" name="phone" type="tel" placeholder="+91 ..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
+                    <input id="contact-phone" name="phone" type="tel" placeholder="+91 ..." toolparamdescription="Optional contact phone number." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
                   </div>
                 </div>
 
@@ -430,7 +384,7 @@
                     <label for="contact-service" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                       Service Interested In
                     </label>
-                    <select id="contact-service" name="service" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition bg-white">
+                    <select id="contact-service" name="service" toolparamdescription="Primary service category needed (Email Marketing, SMTP & Email Infrastructure, Email Automation, Email Deliverability, Web Design & Development, PHP Development, Database Management, Domain & Hosting, or Other Enquiry)." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition bg-white">
                       <option value="Email Marketing">Email Marketing</option>
                       <option value="SMTP &amp; Email Infrastructure">SMTP &amp; Email Infrastructure</option>
                       <option value="Email Automation">Email Automation</option>
@@ -446,7 +400,7 @@
                     <label for="contact-budget" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                       Project Budget <span class="text-slate-400 font-normal normal-case">(Optional)</span>
                     </label>
-                    <input id="contact-budget" name="budget" type="text" placeholder="Estimated budget range" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
+                    <input id="contact-budget" name="budget" type="text" placeholder="Estimated budget range" toolparamdescription="Optional estimated project budget range." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
                   </div>
                 </div>
 
@@ -454,14 +408,14 @@
                   <label for="contact-subject" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Subject <span class="text-rose-500" aria-hidden="true">*</span>
                   </label>
-                  <input id="contact-subject" name="subject" type="text" required placeholder="Brief summary of your enquiry" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
+                  <input id="contact-subject" name="subject" type="text" required placeholder="Brief summary of your enquiry" toolparamdescription="Brief summary subject line for the project enquiry." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"/>
                 </div>
 
                 <div>
                   <label for="contact-message" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Project Details <span class="text-rose-500" aria-hidden="true">*</span>
                   </label>
-                  <textarea id="contact-message" name="message" rows="4" required placeholder="Share your project scope, goals, or technical questions..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"></textarea>
+                  <textarea id="contact-message" name="message" rows="4" required placeholder="Share your project scope, goals, or technical questions..." toolparamdescription="Detailed project scope, goals, or technical questions." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-200 outline-none transition"></textarea>
                 </div>
 
                 <div id="contact-form-feedback" role="status" aria-live="polite" class="hidden rounded-xl px-4 py-3 text-xs sm:text-sm font-medium"></div>
@@ -558,7 +512,7 @@
         <!-- Brand, Status & Social Media (4 cols) -->
         <div class="lg:col-span-4 space-y-3">
           <a class="brand-logo-lockup group cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <p class="text-xs text-slate-600 max-w-sm leading-relaxed">
             Jyotsna Tech Digital Ventures unites strategic email marketing, automation, custom web development, and dependable digital infrastructure.
@@ -591,10 +545,10 @@
 
         <!-- Services (3 cols) -->
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Services</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group"><span class="text-blue-600 group-hover:translate-x-0.5 transition-transform">›</span>Email Marketing</a></li>
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 group"><span class="text-blue-600 group-hover:translate-x-0.5 transition-transform">›</span>SMTP &amp; Deliverability</a></li>
@@ -606,10 +560,10 @@
 
         <!-- Company (2 cols) -->
         <div class="lg:col-span-2 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
             <span>Company</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/" class="hover:text-blue-600 transition-colors">Home</a></li>
             <li><a href="/services" class="hover:text-blue-600 transition-colors">Services</a></li>
@@ -622,10 +576,10 @@
 
         <!-- Direct Contact & HQ (3 cols) -->
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             <span>Connect</span>
-          </h4>
+          </h2>
           <div class="space-y-2 text-xs">
             <a href="mailto:ops@jyotsnatech.com" class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-200/70 shadow-xs hover:border-blue-500 text-slate-700 hover:text-blue-700 transition">
               <span class="w-6 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -691,8 +645,6 @@
     </div>
   </div>
 
-  <script src="/js/rocket-points.js"></script>
-  <script src="/js/holoscan.js"></script>
-  <script src="/js/script.js?v=socials_sync_20261203"></script>
+<script defer src="/js/script.js?v=perf_20261204"></script>
 </body>
 </html>

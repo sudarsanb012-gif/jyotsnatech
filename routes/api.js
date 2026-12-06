@@ -5,6 +5,7 @@ const multer = require('multer');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+const persistentStorage = require('../storage');
 
 const router = express.Router();
 
@@ -34,8 +35,8 @@ function createRateLimiter(windowMs, maxRequests) {
 
 const formRateLimiter = createRateLimiter(10 * 60 * 1000, 15);
 
-// Setup local uploads directory
-const uploadsDir = path.join(__dirname, '../public/uploads');
+// Setup persistent uploads directory
+const uploadsDir = persistentStorage.uploadsDir;
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
@@ -65,7 +66,7 @@ const upload = multer({
     }
 });
 
-const resumesDir = path.join(__dirname, '../public/uploads/resumes');
+const resumesDir = persistentStorage.resumesDir;
 if (!fs.existsSync(resumesDir)) {
     fs.mkdirSync(resumesDir, { recursive: true });
 }
@@ -104,18 +105,30 @@ function deepMerge(target, source) {
     return output;
 }
 
+function readStoredFileSettings() {
+    let base = {};
+    if (persistentStorage.repoSettingsPath && fs.existsSync(persistentStorage.repoSettingsPath)) {
+        try {
+            base = JSON.parse(fs.readFileSync(persistentStorage.repoSettingsPath, 'utf8'));
+        } catch (e) {
+            console.error('Error reading default settings.json:', e.message);
+        }
+    }
+    if (persistentStorage.settingsPath && persistentStorage.settingsPath !== persistentStorage.repoSettingsPath && fs.existsSync(persistentStorage.settingsPath)) {
+        try {
+            const persistent = JSON.parse(fs.readFileSync(persistentStorage.settingsPath, 'utf8'));
+            base = deepMerge(base, persistent);
+        } catch (e) {
+            console.error('Error reading persistent settings.json:', e.message);
+        }
+    }
+    return base;
+}
+
 // Settings getter (merges settings.json with settings table)
 const getMergedSettings = () => {
     return new Promise((resolve) => {
-        let fileSettings = {};
-        const settingsPath = path.join(__dirname, '../settings.json');
-        if (fs.existsSync(settingsPath)) {
-            try {
-                fileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-            } catch (e) {
-                console.error('Error reading settings.json:', e.message);
-            }
-        }
+        const fileSettings = readStoredFileSettings();
 
         db.all('SELECT key, value FROM settings', (err, rows) => {
             if (err || !rows) return resolve(fileSettings);
@@ -741,18 +754,12 @@ router.post('/admin/settings', requireAuth, async (req, res) => {
             });
         }
 
-        // Also update local settings.json for zero-downtime resilience (ignore read-only FS errors)
+        // Also update persistent settings.json for zero-downtime resilience across deploys (ignore read-only FS errors)
         let mergedFileSettings = newSettings;
         try {
-            const settingsPath = path.join(__dirname, '../settings.json');
-            let currentFileSettings = {};
-            if (fs.existsSync(settingsPath)) {
-                try {
-                    currentFileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-                } catch (e) {}
-            }
+            const currentFileSettings = readStoredFileSettings();
             mergedFileSettings = deepMerge(currentFileSettings, newSettings);
-            fs.writeFileSync(settingsPath, JSON.stringify(mergedFileSettings, null, 2), 'utf8');
+            fs.writeFileSync(persistentStorage.settingsPath, JSON.stringify(mergedFileSettings, null, 2), 'utf8');
         } catch (fsErr) {
             console.warn('Could not write settings.json (non-fatal):', fsErr.message);
         }
@@ -783,13 +790,13 @@ router.post('/admin/settings/general', requireAuth, async (req, res) => {
             );
         });
 
-        const settingsPath = path.join(__dirname, '../settings.json');
-        let currentFileSettings = {};
-        if (fs.existsSync(settingsPath)) {
-            try { currentFileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8')); } catch (e) {}
-        }
+        const currentFileSettings = readStoredFileSettings();
         currentFileSettings.general = deepMerge(currentFileSettings.general || {}, generalData);
-        fs.writeFileSync(settingsPath, JSON.stringify(currentFileSettings, null, 2), 'utf8');
+        try {
+            fs.writeFileSync(persistentStorage.settingsPath, JSON.stringify(currentFileSettings, null, 2), 'utf8');
+        } catch (fsErr) {
+            console.warn('Could not write general settings.json (non-fatal):', fsErr.message);
+        }
 
         if (req.app && req.app.locals && typeof req.app.locals.invalidateSiteConfigCache === 'function') {
             req.app.locals.invalidateSiteConfigCache();

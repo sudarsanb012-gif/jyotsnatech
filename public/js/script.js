@@ -15,6 +15,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initWebMCPTools();
   initSmartNav();
   initMobileMenu();
   initPrivacyModal();
@@ -32,10 +33,17 @@ document.addEventListener('DOMContentLoaded', () => {
   initReelModal();
   initCaseStudyModals();
   initServiceDetailsModals();
-  initHeroAurora();
   initGalleryLoadMore();
   initScrollEffects();
-  initHero3DScene();
+  const scheduleHeroVisuals = () => {
+    initHeroAurora();
+    initHero3DScene();
+  };
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(scheduleHeroVisuals, { timeout: 120 });
+  } else {
+    setTimeout(scheduleHeroVisuals, 60);
+  }
   initEmailCategoryFilter();
   initContactDetailsHydration();
   initBlogPage();
@@ -1581,7 +1589,7 @@ function initTeamSection() {
     const websiteAttr = member.website ? `data-website="${escapeHtmlText(member.website)}"` : '';
 
     return `
-      <article class="${hasPov ? 'founder-square-card' : 'team-member-square-card'} ${extraClass}" ${websiteAttr} ${hasPov ? `tabindex="0" role="link" aria-label="Visit ${escapeHtmlText(member.name || '')} website"` : ''}>
+      <article class="${hasPov ? 'founder-square-card' : 'team-member-square-card'} ${extraClass}" ${websiteAttr}>
         <div class="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full ${idx % 2 === 0 ? 'bg-blue-500/10' : 'bg-indigo-500/10'} blur-2xl"></div>
         <div class="relative z-10">
           <div class="flex items-center justify-between gap-2 mb-4">
@@ -1603,7 +1611,7 @@ function initTeamSection() {
               <span>${escapeHtmlText(member.phone)}</span>
             </a>
           ` : '<span></span>'}
-          ${hasPov ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 group-hover:text-blue-600"><span>Visit</span><span aria-hidden="true">↗</span></span>` : ''}
+          ${hasPov && member.website ? `<a href="${escapeHtmlText(member.website)}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${escapeHtmlText(member.name || '')} website" class="card-external-link inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-blue-600 transition-colors"><span>Visit</span><span aria-hidden="true">↗</span></a>` : ''}
         </div>
       </article>
     `;
@@ -2017,7 +2025,7 @@ function showToast(message) {
   toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-blue-500/40 animate-bounce';
   toast.innerHTML = `
     <span>${message}</span>
-    <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-base leading-none ml-2">&times;</button>
+    <button type="button" aria-label="Dismiss notification" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-base leading-none ml-2">&times;</button>
   `;
 
   document.body.appendChild(toast);
@@ -2130,7 +2138,7 @@ function renderTestimonialCard(cardElem, data) {
           ${data.initials}
         </div>
         <div>
-          <h4 class="text-xs font-bold text-slate-900">${data.author}</h4>
+          <h3 class="text-xs font-bold text-slate-900">${data.author}</h3>
           <p class="text-[11px] text-slate-400 font-medium">${data.role}</p>
           <div class="text-amber-400 text-xs mt-0.5 tracking-wide" aria-label="5 out of 5 stars">${data.stars || '★★★★★'}</div>
         </div>
@@ -2288,7 +2296,7 @@ function initCaseStudyModals() {
             ${details.description}
           </p>
           <div class="flex justify-end">
-            <button onclick="document.getElementById('case-study-modal').classList.add('hidden'); document.body.style.overflow='';" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition">
+            <button type="button" onclick="document.getElementById('case-study-modal').classList.add('hidden'); document.body.style.overflow='';" class="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-semibold hover:bg-slate-800 transition">
               Close Preview
             </button>
           </div>
@@ -2647,7 +2655,9 @@ class HeroLiquidAuroraSystem {
     this.isRunning = false;
     this.dpr = 1;
     this.time = 0;
+    this.lastFrameAt = 0;
     this.ripples = [];
+    this.boundRender = this.render.bind(this);
 
     this.palette = [
       { r: 37, g: 99, b: 235 },    // Royal Blue (#2563EB)
@@ -2789,7 +2799,7 @@ class HeroLiquidAuroraSystem {
 
       if (!this.isRunning) {
         this.isRunning = true;
-        requestAnimationFrame(this.render.bind(this));
+        requestAnimationFrame(this.boundRender);
       }
     };
 
@@ -2856,19 +2866,40 @@ class HeroLiquidAuroraSystem {
     });
 
     window.addEventListener('scroll', () => {
-      if (!this.isRunning) {
+      if (!this.isRunning && !document.hidden) {
         if (this.isFixed || window.scrollY <= (this.height || 900) + 150) {
           this.isRunning = true;
-          requestAnimationFrame(this.render.bind(this));
+          requestAnimationFrame(this.boundRender);
         }
       }
     }, { passive: true });
 
-    this.isRunning = true;
-    requestAnimationFrame(this.render.bind(this));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.isRunning = false;
+      } else if (!this.isRunning) {
+        this.isRunning = true;
+        requestAnimationFrame(this.boundRender);
+      }
+    });
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.isRunning = true;
+      requestAnimationFrame(this.boundRender);
+    }
   }
 
-  render() {
+  render(now = 0) {
+    if (!this.isRunning || document.hidden) {
+      this.isRunning = false;
+      return;
+    }
+    const minInterval = this.width < 768 ? 33 : 0; // ~30fps on mobile to keep main thread crisp
+    if (minInterval && this.lastFrameAt && (now - this.lastFrameAt < minInterval)) {
+      requestAnimationFrame(this.boundRender);
+      return;
+    }
+    this.lastFrameAt = now;
     this.time += 0.016;
     const ctx = this.ctx;
 
@@ -3134,7 +3165,7 @@ class HeroLiquidAuroraSystem {
       ctx.restore();
     }
 
-    requestAnimationFrame(this.render.bind(this));
+    requestAnimationFrame(this.boundRender);
   }
 }
 
@@ -3488,5 +3519,130 @@ function initHero3DScene() {
     heroVisObs.observe(hero);
   } else {
     rafId = requestAnimationFrame(renderFrame);
+  }
+}
+
+/* ==========================================================================
+   17. WebMCP Tool Registration (Chrome AI Agentic Browsing)
+   ========================================================================== */
+function initWebMCPTools() {
+  const mc = (typeof navigator !== 'undefined' && navigator.modelContext)
+    || (typeof document !== 'undefined' && document.modelContext);
+  if (!mc || typeof mc.registerTool !== 'function') return;
+
+  const tools = [
+    {
+      name: 'list_services',
+      description: 'List active email marketing, SMTP infrastructure, web development, PHP/database, and hosting services offered by Jyotsna Tech Digital Ventures.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description: 'Optional keyword to filter services (e.g., smtp, email, php, domain, hosting).'
+          }
+        },
+        additionalProperties: false
+      },
+      execute: async (input) => {
+        const res = await fetch('/api/services');
+        const data = await res.json();
+        let items = (data && data.services) || [];
+        const q = input && input.query ? String(input.query).trim().toLowerCase() : '';
+        if (q) {
+          items = items.filter((s) =>
+            String(s.title || '').toLowerCase().includes(q)
+            || String(s.description || '').toLowerCase().includes(q)
+          );
+        }
+        return { content: [{ type: 'text', text: JSON.stringify(items) }] };
+      }
+    },
+    {
+      name: 'list_blog_articles',
+      description: 'List published technical guides and articles on email deliverability, SPF/DKIM/DMARC, SMTP clusters, and digital growth.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          tag: {
+            type: 'string',
+            description: 'Optional article category or tag filter.'
+          },
+          limit: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 50,
+            description: 'Maximum number of articles to return.'
+          }
+        },
+        additionalProperties: false
+      },
+      execute: async (input) => {
+        const res = await fetch('/api/blog');
+        const data = await res.json();
+        let posts = (data && data.posts) || [];
+        const tag = input && input.tag ? String(input.tag).trim().toLowerCase() : '';
+        if (tag) {
+          posts = posts.filter((p) => String(p.tag || '').toLowerCase().includes(tag));
+        }
+        const limit = input && Number.isInteger(input.limit) ? Math.max(1, Math.min(50, input.limit)) : 20;
+        return { content: [{ type: 'text', text: JSON.stringify(posts.slice(0, limit)) }] };
+      }
+    },
+    {
+      name: 'list_open_positions',
+      description: 'List current open career roles and hiring opportunities at Jyotsna Tech Digital Ventures.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          department: {
+            type: 'string',
+            description: 'Optional department name filter.'
+          }
+        },
+        additionalProperties: false
+      },
+      execute: async (input) => {
+        const res = await fetch('/api/careers/jobs');
+        const data = await res.json();
+        let jobs = (data && data.jobs) || [];
+        const dept = input && input.department ? String(input.department).trim().toLowerCase() : '';
+        if (dept) {
+          jobs = jobs.filter((j) => String(j.department || '').toLowerCase().includes(dept));
+        }
+        return { content: [{ type: 'text', text: JSON.stringify(jobs) }] };
+      }
+    },
+    {
+      name: 'get_company_contact_info',
+      description: 'Get public contact details, office locations, and visible social links for Jyotsna Tech Digital Ventures.',
+      inputSchema: {
+        type: 'object',
+        properties: {},
+        additionalProperties: false
+      },
+      execute: async () => {
+        const res = await fetch('/api/settings');
+        const data = await res.json();
+        const s = (data && data.settings) || {};
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              siteName: (s.general && s.general.siteName) || 'Jyotsna Tech Digital Ventures',
+              contact: s.contact || {},
+              locations: s.locations || [],
+              socials: (s.socials || []).filter((item) => item && item.visible !== false)
+            })
+          }]
+        };
+      }
+    }
+  ];
+
+  for (const tool of tools) {
+    try {
+      mc.registerTool(tool);
+    } catch (_) {}
   }
 }

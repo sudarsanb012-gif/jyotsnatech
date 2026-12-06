@@ -16,59 +16,13 @@
   <meta property="og:image" content="/logo.webp"/>
   <link rel="icon" href="/favicon.png?v=logo_webp_20261204" type="image/png"/>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Unified Tailwind Configuration -->
-  <script data-purpose="tailwind-config">
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            blue: {
-              50: '#f4f2fd',
-              100: '#dde1ff',
-              200: '#b8c4ff',
-              300: '#99a5fe',
-              400: '#586ecc',
-              500: '#4157b4',
-              600: '#3e55b1',
-              700: '#263e9a',
-              800: '#1a1b2e',
-              900: '#10111f',
-              950: '#06070d'
-            },
-            obsidian: '#1a1b22',
-            surface: '#fbf8ff',
-            'surface-card': '#f4f2fd',
-            brand: {
-              yellow: '#ffb703',
-              'yellow-dark': '#d97706',
-              'yellow-light': '#fef3c7',
-              blue: '#3e55b1',
-              'blue-dark': '#263e9a',
-              'blue-light': '#b8c4ff',
-              'blue-soft': '#f4f2fd',
-              coral: '#ff5b7f',
-              dark: '#1a1b22',
-              navy: '#1a1b2e'
-            }
-          },
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Syne"', 'sans-serif'],
-            mono: ['"Space Grotesk"', 'monospace'],
-            cursive: ['"Caveat"', 'cursive'],
-            handwriting: ['"Caveat"', 'cursive']
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="ard" href="/.well-known/ard.json"/>
+  <link rel="stylesheet" href="/css/tailwind.min.css?v=20261204"/>
 
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700;800;900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@600;700;800;900&amp;display=swap" rel="stylesheet"/></noscript>
   <link rel="stylesheet" href="/css/styles.css?v=mobile_refined_20261204"/>
 </head>
 <body class="font-sans text-slate-800 bg-[#FAF9F5] antialiased selection:bg-blue-600 selection:text-white relative">
@@ -87,7 +41,7 @@
   <header id="main-header" class="fixed top-0 left-0 right-0 w-full z-50 bg-transparent border-b border-transparent transition-all duration-300 transform translate-y-0 shadow-none">
     <div class="w-full max-w-[1680px] mx-auto px-6 sm:px-10 lg:px-14 h-16 flex items-center justify-between">
       <a class="brand-logo-lockup group cursor-pointer" href="/">
-        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+        <img alt="Jyotsna Tech Logo Mark" class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" fetchpriority="high"/>
         </a>
 
       <nav class="desktop-nav hidden md:flex items-center space-x-5 text-xs font-semibold uppercase tracking-widest text-slate-700" aria-label="Primary Navigation">
@@ -119,7 +73,7 @@
       <div>
         <div class="flex items-center justify-between pb-6 border-b border-slate-100">
           <a class="brand-logo-lockup cursor-pointer" href="/">
-            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp"/>
+            <img alt="Jyotsna Tech Logo Mark" class="h-8 w-auto object-contain" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <button id="mobile-menu-close" aria-label="Close Mobile Menu" class="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -215,17 +169,17 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-6 items-start">
         <div class="lg:col-span-4 space-y-3">
           <a href="/" class="inline-flex items-center space-x-2.5 group">
-            <img alt="Jyotsnatech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp"/>
+            <img alt="Jyotsnatech Logo Mark" class="h-8 w-auto object-contain group-hover:scale-105 transition-transform duration-300" src="/logo.webp" decoding="async" loading="lazy"/>
             </a>
           <p class="text-xs leading-relaxed text-slate-500 max-w-xs">
             Reliable bulk email campaigns, SMTP &amp; deliverability solutions, web development, and digital growth systems engineered for measurable business performance.
           </p>
         </div>
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
             <span>Services</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors">Email Marketing</a></li>
             <li><a href="/services#email-solutions" class="hover:text-blue-600 transition-colors">SMTP &amp; Deliverability</a></li>
@@ -234,10 +188,10 @@
           </ul>
         </div>
         <div class="lg:col-span-2 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
             <span>Company</span>
-          </h4>
+          </h2>
           <ul class="space-y-1.5 text-xs text-slate-600">
             <li><a href="/" class="hover:text-blue-600 transition-colors">Home</a></li>
             <li><a href="/services" class="hover:text-blue-600 transition-colors">Services</a></li>
@@ -248,10 +202,10 @@
           </ul>
         </div>
         <div class="lg:col-span-3 space-y-2.5">
-          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
+          <h2 class="font-bold text-slate-900 text-xs uppercase tracking-widest flex items-center gap-2">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             <span>Connect</span>
-          </h4>
+          </h2>
           <div class="space-y-2 text-xs">
             <a href="mailto:ops@jyotsnatech.com" class="flex items-center gap-2 p-2 rounded-lg bg-white border border-blue-200/70 shadow-xs hover:border-blue-500 text-slate-700 hover:text-blue-700 transition">
               <span class="truncate font-medium">ops@jyotsnatech.com</span>
@@ -283,8 +237,6 @@
     </div>
   </footer>
 
-  <script src="/js/rocket-points.js"></script>
-  <script src="/js/holoscan.js"></script>
-  <script src="/js/script.js?v=socials_sync_20261203"></script>
+<script defer src="/js/script.js?v=perf_20261204"></script>
 </body>
 </html>

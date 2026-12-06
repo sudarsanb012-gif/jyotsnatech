@@ -1,6 +1,7 @@
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const fs = require('fs');
+const storage = require('./storage');
 
 let db;
 
@@ -79,7 +80,7 @@ if (process.env.TURSO_DATABASE_URL) {
         on(event, fn) {}
     };
 } else {
-    const dbPath = path.join(__dirname, 'database.sqlite');
+    const dbPath = storage.dbPath;
     let nativeSqlite = null;
     try {
         const origEmitWarning = process.emitWarning;

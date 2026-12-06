@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const compression = require('compression');
 require('dotenv').config();
+const storage = require('./storage');
 const db = require('./db');
 
 process.on('uncaughtException', (err) => {
@@ -38,11 +39,24 @@ function getCachedSiteConfig(callback) {
     }
 
     let fileSettings = {};
-    const settingsPath = path.join(__dirname, 'settings.json');
-    if (fs.existsSync(settingsPath)) {
+    const mergeSettingsFile = (targetPath) => {
+        if (!targetPath || !fs.existsSync(targetPath)) return;
         try {
-            fileSettings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+            const parsed = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
+            if (!parsed || typeof parsed !== 'object') return;
+            fileSettings = {
+                ...fileSettings,
+                ...parsed,
+                general: { ...(fileSettings.general || {}), ...(parsed.general || {}) },
+                pageVisibility: { ...(fileSettings.pageVisibility || {}), ...(parsed.pageVisibility || {}) },
+                homeContent: { ...(fileSettings.homeContent || {}), ...(parsed.homeContent || {}) },
+                contact: { ...(fileSettings.contact || {}), ...(parsed.contact || {}) }
+            };
         } catch (_) {}
+    };
+    mergeSettingsFile(storage.repoSettingsPath);
+    if (storage.settingsPath && storage.settingsPath !== storage.repoSettingsPath) {
+        mergeSettingsFile(storage.settingsPath);
     }
 
     db.all("SELECT key, value FROM settings WHERE key IN ('general', 'pageVisibility', 'homeContent', 'serviceContent', 'socials', 'contact')", (err, rows) => {
@@ -106,7 +120,7 @@ app.use((req, res, next) => {
     // 1. FAST-PATH: Immediately pass through all admin, api, static files, previews, and non-GET requests without touching DB
     const isAdmin = req.path.startsWith('/admin') || req.path.startsWith('/api/admin');
     const isApi = req.path.startsWith('/api');
-    const isStatic = req.path.match(/\.(css|js|png|jpg|jpeg|gif|svg|mp4|webm|webp|ico|txt|xml|woff|woff2|map)$/i) || req.path.startsWith('/uploads/');
+    const isStatic = req.path.match(/\.(css|js|png|jpg|jpeg|gif|svg|mp4|webm|webp|ico|txt|xml|woff|woff2|map)$/i) || req.path.startsWith('/uploads/') || req.path.startsWith('/.well-known/');
     const isExplicitPreview = req.path === '/maintenance' || req.path === '/maintenance.html' || req.path === '/coming-soon' || req.path === '/coming-soon.html';
 
     if (req.method !== 'GET' || isAdmin || isApi || isStatic || isExplicitPreview) {
@@ -525,6 +539,116 @@ app.get('/blog/:slug', (req, res) => {
 app.get(['/coming-soon', '/coming-soon.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'coming-soon.html'));
 app.get(['/maintenance', '/maintenance.html'], (req, res) => sendHtmlWithDynamicCanonical(req, res, 'maintenance.html'));
 
+function resolveRequestAuthority(req) {
+    const protocol = (req.headers['x-forwarded-proto'] && String(req.headers['x-forwarded-proto']).split(',')[0].trim()) || req.protocol || 'https';
+    const rawHost = String(req.get('host') || 'jyotsnatechdigitalventures.com').trim();
+    const baseUrl = `${protocol}://${rawHost}`;
+    const hostWithoutPort = rawHost.split(':')[0].toLowerCase();
+    const isValidFqdn = Boolean(
+        hostWithoutPort &&
+        hostWithoutPort !== 'localhost' &&
+        !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostWithoutPort) &&
+        hostWithoutPort.includes('.')
+    );
+    const publisherDomain = isValidFqdn ? hostWithoutPort : 'jyotsnatechdigitalventures.com';
+    return { baseUrl, publisherDomain };
+}
+
+// Machine-readable site summary for LLMs (https://llmstxt.org/)
+app.get('/llms.txt', (req, res) => {
+    const { baseUrl } = resolveRequestAuthority(req);
+    const md = [
+        '# Jyotsna Tech Digital Ventures',
+        '',
+        '> Strategic email marketing, dedicated SMTP infrastructure, email deliverability engineering, custom web design & development, PHP & database architecture, and managed domain & hosting solutions.',
+        '',
+        '## Core Pages',
+        '',
+        `- [Home](${baseUrl}/): Overview of Jyotsna Tech Digital Ventures engineering capabilities, service pillars, client outcomes, and latest articles.`,
+        `- [Services](${baseUrl}/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.`,
+        `- [About Us](${baseUrl}/about): Company leadership, mission, engineering culture, and client reviews.`,
+        `- [Blog & Insights](${baseUrl}/blog): Technical guides covering SPF, DKIM, DMARC, IP warm-up, SMTP infrastructure, and web engineering.`,
+        `- [Careers](${baseUrl}/careers): Open positions and application form for engineering, deliverability, and digital marketing roles.`,
+        `- [Contact Us](${baseUrl}/contact): Business project enquiry form, office locations, and direct contact channels.`,
+        '',
+        '## Interactive Actions & Discovery',
+        '',
+        `- [ARD Manifest](${baseUrl}/.well-known/ard.json): Agentic Resource Discovery (ARD) manifest listing machine-readable resources and interactive tools.`,
+        `- [XML Sitemap](${baseUrl}/sitemap.xml): Live index of public pages and published blog articles.`,
+        `- [Privacy Policy](${baseUrl}/privacy-policy): Data handling, subscriber privacy, and security commitments.`,
+        `- [Terms & Conditions](${baseUrl}/terms-and-conditions): Terms governing services and platform usage.`,
+        ''
+    ].join('\n');
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(md);
+});
+
+// Agentic Resource Discovery (ARD) v0.91 manifest (https://agenticresourcediscovery.org/spec/)
+app.get('/.well-known/ard.json', (req, res) => {
+    const { baseUrl, publisherDomain } = resolveRequestAuthority(req);
+    const manifest = {
+        entries: [
+            {
+                identifier: `urn:air:${publisherDomain}:catalog:services`,
+                displayName: 'Jyotsna Tech Services Catalog',
+                type: 'application/ai-catalog+json',
+                url: `${baseUrl}/services`,
+                representativeQueries: [
+                    'What email marketing and SMTP infrastructure services does Jyotsna Tech offer?',
+                    'Show web development, PHP, database, and domain hosting solutions',
+                    'List email deliverability and SPF DKIM DMARC services'
+                ]
+            },
+            {
+                identifier: `urn:air:${publisherDomain}:tools:project-enquiry`,
+                displayName: 'Project Enquiry & Technical Consultation Form',
+                type: 'application/ai-catalog+json',
+                url: `${baseUrl}/contact`,
+                representativeQueries: [
+                    'Contact Jyotsna Tech Digital Ventures for a project proposal',
+                    'Submit an email deliverability or web engineering enquiry',
+                    'Request a quote or schedule a consultation'
+                ]
+            },
+            {
+                identifier: `urn:air:${publisherDomain}:docs:technical-blog`,
+                displayName: 'Email Deliverability & Engineering Blog',
+                type: 'application/ai-catalog+json',
+                url: `${baseUrl}/blog`,
+                representativeQueries: [
+                    'Read articles about email deliverability, SPF, DKIM, and DMARC',
+                    'Subscribe to Jyotsna Tech technical guides and updates'
+                ]
+            },
+            {
+                identifier: `urn:air:${publisherDomain}:tools:careers-application`,
+                displayName: 'Careers & Job Openings Application',
+                type: 'application/ai-catalog+json',
+                url: `${baseUrl}/careers`,
+                representativeQueries: [
+                    'View open job positions at Jyotsna Tech Digital Ventures',
+                    'Apply for engineering or digital marketing roles'
+                ]
+            },
+            {
+                identifier: `urn:air:${publisherDomain}:docs:llms-txt`,
+                displayName: 'Jyotsna Tech LLMs Site Summary',
+                type: 'text/markdown',
+                url: `${baseUrl}/llms.txt`,
+                representativeQueries: [
+                    'Get a concise Markdown overview of Jyotsna Tech pages and capabilities',
+                    'Discover primary documentation links on jyotsnatechdigitalventures.com'
+                ]
+            }
+        ]
+    };
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.json(manifest);
+});
+
 // Dynamic robots.txt pointing to active domain sitemap
 app.get('/robots.txt', (req, res) => {
     const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
@@ -629,10 +753,11 @@ const staticCacheOptions = {
         } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?)$/i.test(filePath)) {
             res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
         } else if (/\.(css|js)$/i.test(filePath)) {
-            res.setHeader('Cache-Control', 'public, max-age=3600');
+            res.setHeader('Cache-Control', 'public, max-age=604800');
         }
     }
 };
+app.use('/uploads', express.static(storage.uploadsDir, staticCacheOptions));
 app.use(express.static(path.join(__dirname, 'public'), staticCacheOptions));
 app.use(express.static(__dirname, staticCacheOptions));
 
