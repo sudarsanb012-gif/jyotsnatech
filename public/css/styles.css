@@ -1241,6 +1241,22 @@ section.bg-transparent .map-container {
   min-height: 100vh;
 }
 
+.my-auto {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+@media (max-width: 640px) {
+  .svc-float-stage {
+    padding-top: 1.5rem;
+    padding-bottom: 1.75rem;
+  }
+  .svc-float-modal-card .holo-card,
+  .svc-float-stage .holo-card {
+    border-radius: 1.35rem;
+  }
+}
+
 @keyframes svcFloatModalIn {
   from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
   to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }

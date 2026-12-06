@@ -208,28 +208,28 @@ function buildFloatingLegalModal({ modalId, title, badgeColor, closeBtnId, ackBt
   if (!modal) {
     modal = document.createElement('div');
     modal.id = modalId;
-    modal.className = 'fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-3 sm:p-4';
+    modal.className = 'fixed inset-0 z-50 modal-backdrop hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto';
     document.body.appendChild(modal);
   }
 
   modal.innerHTML = `
-    <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden max-w-2xl w-full shadow-2xl relative border border-blue-200/80" role="dialog" aria-modal="true" aria-labelledby="${modalId}-title">
-      <div class="p-4 sm:p-5 border-b border-slate-200/80 flex items-center justify-between gap-3 bg-gradient-to-r from-blue-50/90 via-white to-indigo-50/70">
+    <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden max-w-3xl w-full my-auto shadow-2xl relative border border-blue-200/80" role="dialog" aria-modal="true" aria-labelledby="${modalId}-title">
+      <div class="p-4 sm:p-6 border-b border-slate-200/80 flex items-center justify-between gap-3 bg-gradient-to-r from-blue-50/90 via-white to-indigo-50/70">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-3 h-3 rounded-full shrink-0" style="background:${badgeColor};"></span>
           <h3 id="${modalId}-title" class="font-extrabold text-slate-900 text-base sm:text-lg truncate">${title}</h3>
         </div>
-        <button type="button" id="${closeBtnId}" aria-label="Close ${title}" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
+        <button type="button" id="${closeBtnId}" aria-label="Close ${title}" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
       </div>
-      <div class="legal-modal-body p-5 sm:p-6 max-h-[68vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+      <div class="legal-modal-body p-5 sm:p-7 max-h-[68vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
         ${fallbackHtml}
       </div>
-      <div class="p-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 flex-wrap">
+      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <a href="${urlPath}" class="legal-fullpage-link text-xs font-bold text-blue-600 hover:text-indigo-700 hover:underline inline-flex items-center gap-1">
           <span>Open Full Page</span>
           <span aria-hidden="true">↗</span>
         </a>
-        <button type="button" id="${ackBtnId}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs">Close</button>
+        <button type="button" id="${ackBtnId}" class="holo-btn-primary px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs text-center">Close</button>
       </div>
     </div>
   `;
@@ -2557,9 +2557,9 @@ function initServiceDetailsModals() {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'service-detail-modal';
-    modal.className = 'fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-3 sm:p-4';
+    modal.className = 'fixed inset-0 z-50 modal-backdrop hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto';
     modal.innerHTML = `
-      <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden max-w-2xl w-full shadow-2xl relative border border-blue-200/90" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
+      <div class="bg-white rounded-2xl sm:rounded-3xl overflow-hidden max-w-4xl w-full my-auto shadow-2xl relative border border-blue-200/90" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
         <div class="p-4 sm:p-6 border-b border-slate-200/80 flex items-start justify-between gap-3 bg-gradient-to-r from-blue-50/90 via-white to-indigo-50/80">
           <div class="flex items-start gap-3.5 min-w-0">
             <div id="svc-modal-icon" class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0"></div>
@@ -2568,12 +2568,12 @@ function initServiceDetailsModals() {
               <h3 id="svc-modal-title" class="font-extrabold text-slate-900 text-lg sm:text-xl leading-snug">Service Details</h3>
             </div>
           </div>
-          <button type="button" id="close-service-modal" aria-label="Close Service Window" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
+          <button type="button" id="close-service-modal" aria-label="Close Service Window" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
         </div>
-        <div id="svc-modal-body" class="p-5 sm:p-6 max-h-[68vh] overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 leading-relaxed"></div>
-        <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 flex-wrap">
-          <button type="button" id="cancel-service-modal" class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer transition">Close</button>
-          <a href="/contact#proposal-form" class="holo-btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider">
+        <div id="svc-modal-body" class="p-5 sm:p-7 max-h-[68vh] overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 leading-relaxed"></div>
+        <div class="p-4 sm:p-6 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button type="button" id="cancel-service-modal" class="holo-btn-secondary px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer transition">Close</button>
+          <a href="/contact#proposal-form" class="holo-btn-primary inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider">
             <span>Request This Service</span>
             <span aria-hidden="true">→</span>
           </a>
@@ -2626,9 +2626,9 @@ function initServiceDetailsModals() {
           <p class="text-slate-700 leading-relaxed">${escapeHtmlText(detail.about)}</p>
           ${shortSummary && detail.about !== shortSummary ? `<p class="text-xs text-slate-500 leading-relaxed">${escapeHtmlText(shortSummary)}</p>` : ''}
         </div>
-        <div class="rounded-2xl border p-4 sm:p-5 ${cfg.accentBox}">
-          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 mb-3">How We Can Help</h4>
-          <ul class="space-y-2.5">
+        <div class="rounded-2xl border p-4 sm:p-6 ${cfg.accentBox}">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-900 mb-3.5">How We Can Help</h4>
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             ${detail.help.map(point => `
               <li class="flex items-start gap-2.5 text-slate-700">
                 <span class="w-5 h-5 rounded-md bg-white border border-slate-200/80 ${cfg.accentText} flex items-center justify-center shrink-0 mt-0.5 font-bold text-[11px]">✓</span>
@@ -2793,7 +2793,7 @@ function initServiceFloatingModal() {
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
       overlay.setAttribute('aria-labelledby', 'svc-floating-title');
-      overlay.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto';
+      overlay.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto';
       overlay.addEventListener('click', (e) => {
         if (e.target === overlay) closeOverlay();
       });
@@ -2808,9 +2808,9 @@ function initServiceFloatingModal() {
     `).join('');
 
     overlay.innerHTML = `
-      <div class="svc-float-modal-card w-full max-w-2xl my-auto">
+      <div class="svc-float-modal-card w-full max-w-4xl my-auto">
         <div class="text-center mb-4">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-blue-200/80 shadow-sm text-[11px] font-semibold uppercase tracking-[0.2em]">
+          <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/90 border border-blue-200/80 shadow-sm text-[11px] font-semibold uppercase tracking-[0.2em]">
             <span class="text-blue-600 font-bold">Home</span>
             <span class="text-slate-300" aria-hidden="true">//</span>
             <span class="text-blue-600 font-bold">Services</span>
@@ -2818,37 +2818,37 @@ function initServiceFloatingModal() {
             <span class="text-slate-600">${data.breadcrumb}</span>
           </div>
         </div>
-        <div class="holo-card bg-white/95 backdrop-blur-xl rounded-3xl border ${data.cardBorder} shadow-2xl p-6 sm:p-10 relative">
+        <div class="holo-card bg-white/95 backdrop-blur-xl rounded-2xl sm:rounded-3xl border ${data.cardBorder} shadow-2xl p-5 sm:p-8 lg:p-10 relative">
           <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
             <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider border ${data.badgeBg}">
               Service ${data.num} // Overview
             </span>
-            <button type="button" id="svc-float-close-x" aria-label="Close service card" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 flex items-center justify-center text-xl font-bold leading-none transition cursor-pointer">
+            <button type="button" id="svc-float-close-x" aria-label="Close service card" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 flex items-center justify-center text-xl font-bold leading-none transition cursor-pointer shrink-0">
               &times;
             </button>
           </div>
-          <h2 id="svc-floating-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2.5">
+          <h2 id="svc-floating-title" class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2.5 leading-tight">
             ${data.title}
           </h2>
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
             ${data.description}
           </p>
-          <div class="rounded-2xl border p-5 sm:p-6 mb-6 ${data.panelBg}">
-            <h3 class="text-xs font-mono font-bold uppercase tracking-widest ${data.textAccent} mb-3">
+          <div class="rounded-2xl border p-4 sm:p-6 mb-6 ${data.panelBg}">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-widest ${data.textAccent} mb-3.5">
               How Your Business Benefits
             </h3>
-            <ul class="space-y-2.5">${benefitsList}</ul>
+            <ul class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${benefitsList}</ul>
           </div>
           <div class="space-y-2 mb-7">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900">How Jyotsna Tech Helps You</h3>
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${data.howWeHelp}</p>
           </div>
-          <div class="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-            <a href="/contact#proposal-form" class="holo-btn-primary px-7 py-3.5 rounded-xl text-xs font-extrabold tracking-widest uppercase cursor-pointer shadow-[0_8px_24px_rgba(39,100,165,0.28)] inline-flex items-center gap-2">
+          <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <a href="/contact#proposal-form" class="holo-btn-primary px-7 py-3.5 rounded-xl text-xs font-extrabold tracking-widest uppercase cursor-pointer shadow-[0_8px_24px_rgba(39,100,165,0.28)] inline-flex items-center justify-center gap-2 text-center">
               <span>${data.ctaLabel}</span>
               <span aria-hidden="true">→</span>
             </a>
-            <button type="button" id="svc-float-close-btn" class="holo-btn-secondary px-6 py-3.5 rounded-xl text-xs font-bold tracking-widest uppercase border border-slate-300/90 hover:border-blue-600 text-slate-700 inline-flex items-center gap-2 cursor-pointer">
+            <button type="button" id="svc-float-close-btn" class="holo-btn-secondary px-6 py-3.5 rounded-xl text-xs font-bold tracking-widest uppercase border border-slate-300/90 hover:border-blue-600 text-slate-700 inline-flex items-center justify-center gap-2 cursor-pointer">
               <span>Close</span>
             </button>
           </div>
