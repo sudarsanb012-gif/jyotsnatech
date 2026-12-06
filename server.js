@@ -583,7 +583,7 @@ app.get(['/maintenance', '/maintenance.html'], (req, res) => sendHtmlWithDynamic
 
 function resolveRequestAuthority(req) {
     const protocol = (req.headers['x-forwarded-proto'] && String(req.headers['x-forwarded-proto']).split(',')[0].trim()) || req.protocol || 'https';
-    const rawHost = String(req.get('host') || 'jyotsnatechdigitalventures.com').trim();
+    const rawHost = String(req.get('host') || 'jyotsnatech.com').trim().replace(/^www\./i, '');
     const baseUrl = `${protocol}://${rawHost}`;
     const hostWithoutPort = rawHost.split(':')[0].toLowerCase();
     const isValidFqdn = Boolean(
@@ -592,7 +592,7 @@ function resolveRequestAuthority(req) {
         !/^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostWithoutPort) &&
         hostWithoutPort.includes('.')
     );
-    const publisherDomain = isValidFqdn ? hostWithoutPort : 'jyotsnatechdigitalventures.com';
+    const publisherDomain = isValidFqdn ? hostWithoutPort : 'jyotsnatech.com';
     return { baseUrl, publisherDomain };
 }
 
@@ -684,7 +684,7 @@ app.get('/.well-known/ard.json', (req, res) => {
                 url: `${baseUrl}/llms.txt`,
                 representativeQueries: [
                     'Get a concise Markdown overview of Jyotsna Tech pages and capabilities',
-                    'Discover primary documentation links on jyotsnatechdigitalventures.com'
+                    'Discover primary documentation links on jyotsnatech.com'
                 ]
             }
         ]
@@ -703,50 +703,221 @@ app.get('/robots.txt', (req, res) => {
     res.send(`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 });
 
-// Sitemap.xml endpoint
+function escapeXml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+function getPublicFileLastMod(fileName) {
+    try {
+        const fp = path.join(__dirname, 'public', fileName);
+        if (fs.existsSync(fp)) {
+            return fs.statSync(fp).mtime.toISOString().slice(0, 10);
+        }
+    } catch (_) {}
+    return '';
+}
+
+function collectSitemapData(config, baseUrl, callback) {
+    const pages = [
+        { section: 'core', title: 'Home', desc: 'Overview of Jyotsna Tech capabilities, service pillars, client outcomes, and technical insights.', path: '', file: 'index.html', priority: '1.0', changefreq: 'weekly' }
+    ];
+
+    if (isPageVisible(config, 'services')) {
+        pages.push(
+            { section: 'core', title: 'Services Overview', desc: 'Complete catalog across email marketing, web engineering, PHP/databases, and infrastructure.', path: 'services', file: 'services.html', priority: '0.95', changefreq: 'weekly' },
+            { section: 'services', title: 'Email Marketing & Delivery Solutions', desc: 'Bulk campaigns, dedicated SMTP relays, automation, SPF/DKIM/DMARC, and inbox placement.', path: 'services/email-marketing', file: 'service-email-marketing.html', priority: '0.9', changefreq: 'weekly' },
+            { section: 'services', title: 'Website Design & Development', desc: 'Custom responsive websites engineered for speed, accessibility, and search visibility.', path: 'services/web-development', file: 'service-web-development.html', priority: '0.9', changefreq: 'weekly' },
+            { section: 'services', title: 'PHP & Database Solutions', desc: 'Custom PHP backends, relational schema design, APIs, and administrative portals.', path: 'services/php-database', file: 'service-php-database.html', priority: '0.9', changefreq: 'weekly' },
+            { section: 'services', title: 'Domain & Hosting Management', desc: 'DNS zone setup, SSL/TLS encryption, server tuning, and ongoing technical support.', path: 'services/domain-hosting', file: 'service-domain-hosting.html', priority: '0.9', changefreq: 'weekly' }
+        );
+    }
+    if (isPageVisible(config, 'about')) {
+        pages.push({ section: 'core', title: 'About Us', desc: 'Leadership team, engineering culture, company mission, and verified client testimonials.', path: 'about', file: 'about.html', priority: '0.8', changefreq: 'monthly' });
+    }
+    if (isPageVisible(config, 'blog')) {
+        pages.push({ section: 'core', title: 'Blog & Insights', desc: 'Technical articles covering email deliverability, DNS security, SMTP, and web engineering.', path: 'blog', file: 'blog.html', priority: '0.85', changefreq: 'weekly' });
+    }
+    if (isPageVisible(config, 'careers')) {
+        pages.push({ section: 'core', title: 'Careers', desc: 'Open roles across email infrastructure, web engineering, and digital marketing.', path: 'careers', file: 'careers.html', priority: '0.8', changefreq: 'weekly' });
+    }
+    if (isPageVisible(config, 'contact')) {
+        pages.push({ section: 'core', title: 'Contact Us', desc: 'Request a proposal, message our team, or find office contact details.', path: 'contact', file: 'contact.html', priority: '0.85', changefreq: 'monthly' });
+    }
+    pages.push(
+        { section: 'legal', title: 'HTML Sitemap', desc: 'Structured overview of all indexable pages, service hubs, and published articles.', path: 'sitemap', file: 'index.html', priority: '0.6', changefreq: 'weekly' },
+        { section: 'legal', title: 'Privacy Policy', desc: 'Data handling practices, subscriber privacy standards, and compliance commitments.', path: 'privacy-policy', file: 'privacy-policy.html', priority: '0.5', changefreq: 'yearly' },
+        { section: 'legal', title: 'Terms & Conditions', desc: 'Service terms, usage policies, and operational agreements.', path: 'terms-and-conditions', file: 'terms-and-conditions.html', priority: '0.5', changefreq: 'yearly' }
+    );
+
+    const normalizedPages = pages.map(entry => ({
+        ...entry,
+        loc: entry.path ? `${baseUrl}/${entry.path}` : `${baseUrl}/`,
+        lastmod: getPublicFileLastMod(entry.file)
+    }));
+
+    if (!isPageVisible(config, 'blog')) {
+        return callback(normalizedPages, []);
+    }
+
+    db.all('SELECT slug, title, excerpt, created_at FROM blog_posts WHERE published = 1 ORDER BY created_at DESC', (err, rows) => {
+        const articles = (!err && Array.isArray(rows))
+            ? rows.map(item => ({
+                title: item.title || item.slug,
+                excerpt: item.excerpt || '',
+                loc: `${baseUrl}/blog/${encodeURIComponent(item.slug)}`,
+                lastmod: item.created_at ? String(item.created_at).slice(0, 10) : '',
+                priority: '0.7',
+                changefreq: 'monthly'
+            }))
+            : [];
+        callback(normalizedPages, articles);
+    });
+}
+
+app.get('/sitemap.html', (req, res) => redirectWithQuery(req, res, '/sitemap'));
+
+// Human-friendly HTML Sitemap endpoint (/sitemap)
+app.get('/sitemap', (req, res) => {
+    getCachedSiteConfig((cfgErr, config) => {
+        const { baseUrl } = resolveRequestAuthority(req);
+        collectSitemapData(config, baseUrl, (pages, articles) => {
+            const gen = (config && config.general) || {};
+            const siteName = (gen.siteName || '').trim() || 'Jyotsna Tech';
+            const corePages = pages.filter(p => p.section === 'core');
+            const servicePages = pages.filter(p => p.section === 'services');
+            const legalPages = pages.filter(p => p.section === 'legal' && p.path !== 'sitemap');
+            const totalUrls = pages.length + articles.length;
+
+            const renderCards = (items, badgeText, badgeClass) => items.map(item => `
+              <a href="${escapeHtmlAttr(item.loc)}" class="holo-card block bg-white/95 rounded-2xl border border-slate-200/90 hover:border-blue-400 p-5 shadow-xs hover:shadow-md transition-all group">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${badgeClass}">${escapeHtmlAttr(badgeText)}</span>
+                  ${item.lastmod ? `<span class="text-[11px] font-mono text-slate-400">${escapeHtmlAttr(item.lastmod)}</span>` : ''}
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors mb-1">${escapeHtmlAttr(item.title)}</h3>
+                ${item.desc ? `<p class="text-xs text-slate-600 leading-relaxed mb-2.5">${escapeHtmlAttr(item.desc)}</p>` : ''}
+                <span class="text-[11px] font-mono text-blue-600 break-all">${escapeHtmlAttr(item.loc)}</span>
+              </a>
+            `).join('');
+
+            const articleCards = articles.length > 0
+                ? articles.map(a => `
+                  <a href="${escapeHtmlAttr(a.loc)}" class="holo-card block bg-white/95 rounded-2xl border border-slate-200/90 hover:border-sky-400 p-5 shadow-xs hover:shadow-md transition-all group">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200">Article</span>
+                      ${a.lastmod ? `<span class="text-[11px] font-mono text-slate-400">${escapeHtmlAttr(a.lastmod)}</span>` : ''}
+                    </div>
+                    <h3 class="text-base font-extrabold text-slate-900 group-hover:text-blue-600 transition-colors mb-1">${escapeHtmlAttr(a.title)}</h3>
+                    ${a.excerpt ? `<p class="text-xs text-slate-600 leading-relaxed mb-2.5">${escapeHtmlAttr(a.excerpt)}</p>` : ''}
+                    <span class="text-[11px] font-mono text-blue-600 break-all">${escapeHtmlAttr(a.loc)}</span>
+                  </a>
+                `).join('')
+                : `<div class="col-span-full rounded-2xl border border-slate-200 bg-white/90 p-5 text-xs text-slate-600">Browse published articles on <a href="/blog" class="font-bold text-blue-600 hover:underline">/blog</a>.</div>`;
+
+            const html = `<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sitemap — ${escapeHtmlAttr(siteName)}</title>
+  <meta name="description" content="Complete HTML sitemap of ${escapeHtmlAttr(siteName)} pages, standalone engineering services, technical blog articles, and XML feeds."/>
+  <meta name="robots" content="index, follow"/>
+  <link rel="canonical" href="${escapeHtmlAttr(baseUrl + '/sitemap')}"/>
+  <meta property="og:site_name" content="${escapeHtmlAttr(siteName)}"/>
+  <meta name="application-name" content="${escapeHtmlAttr(siteName)}"/>
+  <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png?v=3"/>
+  <link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png?v=3"/>
+  <link rel="manifest" href="/site.webmanifest"/>
+  <link rel="stylesheet" href="/css/app.min.css?v=20261207_v9"/>
+</head>
+<body class="font-sans text-slate-800 bg-[#FAF9F5] antialiased selection:bg-blue-600 selection:text-white svc-float-stage">
+  <main id="main-content" class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <nav aria-label="Breadcrumb" class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-center">
+      <a href="/" class="text-blue-600 hover:text-indigo-600 font-bold">Home</a>
+      <span class="mx-2 text-slate-300" aria-hidden="true">//</span>
+      <span class="text-slate-600">Sitemap</span>
+    </nav>
+
+    <header class="holo-card bg-white/95 rounded-3xl border border-blue-200/80 shadow-xl p-6 sm:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/80">${escapeHtmlAttr(siteName)} // Site Directory</span>
+        <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">${totalUrls} Indexed URLs</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2.5">Website Sitemap</h1>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">Structured directory of all public pages, service overviews, published articles, and crawler feeds on ${escapeHtmlAttr(siteName)}.</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/sitemap.xml" class="holo-btn-primary px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"><span>XML Sitemap</span><span aria-hidden="true">↗</span></a>
+          <a href="/robots.txt" class="holo-btn-secondary px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-slate-300 text-slate-700 inline-flex items-center gap-2"><span>robots.txt</span></a>
+          <a href="/llms.txt" class="holo-btn-secondary px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-slate-300 text-slate-700 inline-flex items-center gap-2"><span>llms.txt</span></a>
+        </div>
+        <a href="/" class="text-xs font-bold text-blue-600 hover:underline">← Back to Home</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="sitemap-core-heading" class="space-y-4">
+      <h2 id="sitemap-core-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Main Website Pages</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${renderCards(corePages, 'Core Page', 'bg-blue-50 text-blue-700 border-blue-200')}
+      </div>
+    </section>
+
+    ${servicePages.length > 0 ? `
+    <section aria-labelledby="sitemap-svc-heading" class="space-y-4">
+      <h2 id="sitemap-svc-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Service Overview Pages</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${renderCards(servicePages, 'Service', 'bg-indigo-50 text-indigo-700 border-indigo-200')}
+      </div>
+    </section>` : ''}
+
+    ${isPageVisible(config, 'blog') ? `
+    <section aria-labelledby="sitemap-blog-heading" class="space-y-4">
+      <h2 id="sitemap-blog-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Published Blog Articles (${articles.length})</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${articleCards}
+      </div>
+    </section>` : ''}
+
+    <section aria-labelledby="sitemap-legal-heading" class="space-y-4">
+      <h2 id="sitemap-legal-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Legal &amp; Compliance</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${renderCards(legalPages, 'Legal', 'bg-slate-100 text-slate-700 border-slate-200')}
+      </div>
+    </section>
+  </main>
+</body>
+</html>`;
+
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('X-Robots-Tag', 'index, follow');
+            res.send(html);
+        });
+    });
+});
+
+// Pure Sitemaps 0.9 XML endpoint for Google Search Console and crawlers
 app.get('/sitemap.xml', (req, res) => {
     getCachedSiteConfig((cfgErr, config) => {
         const { baseUrl } = resolveRequestAuthority(req);
+        collectSitemapData(config, baseUrl, (pages, articles) => {
+            let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+            xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
-        let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-        xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-        const staticPages = [''];
-        if (isPageVisible(config, 'about')) staticPages.push('about');
-        if (isPageVisible(config, 'services')) {
-            staticPages.push(
-                'services',
-                'services/email-marketing',
-                'services/web-development',
-                'services/php-database',
-                'services/domain-hosting'
-            );
-        }
-        if (isPageVisible(config, 'careers')) staticPages.push('careers');
-        if (isPageVisible(config, 'contact')) staticPages.push('contact');
-        if (isPageVisible(config, 'blog')) staticPages.push('blog');
-        staticPages.push('privacy-policy', 'terms-and-conditions');
+            pages.forEach(entry => {
+                const lastmodTag = entry.lastmod ? `\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : '';
+                xml += `  <url>\n    <loc>${escapeXml(entry.loc)}</loc>${lastmodTag}\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>\n`;
+            });
 
-        staticPages.forEach(p => {
-            const loc = p ? `${baseUrl}/${p}` : `${baseUrl}/`;
-            const priority = !p ? '1.0' : (p.startsWith('services/') ? '0.9' : '0.8');
-            xml += `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
-        });
+            articles.forEach(item => {
+                const lastmodTag = item.lastmod ? `\n    <lastmod>${escapeXml(item.lastmod)}</lastmod>` : '';
+                xml += `  <url>\n    <loc>${escapeXml(item.loc)}</loc>${lastmodTag}\n    <changefreq>${item.changefreq}</changefreq>\n    <priority>${item.priority}</priority>\n  </url>\n`;
+            });
 
-        if (!isPageVisible(config, 'blog')) {
-            xml += `</urlset>`;
-            res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-            res.setHeader('Cache-Control', 'public, max-age=3600');
-            res.setHeader('X-Robots-Tag', 'index, follow');
-            return res.send(xml);
-        }
-
-        db.all('SELECT slug, created_at FROM blog_posts WHERE published = 1', (err, rows) => {
-            if (!err && rows) {
-                rows.forEach(item => {
-                    const lastmod = item.created_at ? `\n    <lastmod>${String(item.created_at).slice(0, 10)}</lastmod>` : '';
-                    xml += `  <url>\n    <loc>${baseUrl}/blog/${encodeURIComponent(item.slug)}</loc>${lastmod}\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
-                });
-            }
             xml += `</urlset>`;
             res.setHeader('Content-Type', 'application/xml; charset=utf-8');
             res.setHeader('Cache-Control', 'public, max-age=3600');

@@ -4,16 +4,20 @@
 
 ## Core Pages
 
-- [Home](https://jyotsnatechdigitalventures.com/): Overview of Jyotsna Tech Digital Ventures engineering capabilities, service pillars, client outcomes, and latest articles.
-- [Services](https://jyotsnatechdigitalventures.com/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.
-- [About Us](https://jyotsnatechdigitalventures.com/about): Company leadership, mission, engineering culture, and client reviews.
-- [Blog & Insights](https://jyotsnatechdigitalventures.com/blog): Technical guides covering SPF, DKIM, DMARC, IP warm-up, SMTP infrastructure, and web engineering.
-- [Careers](https://jyotsnatechdigitalventures.com/careers): Open positions and application form for engineering, deliverability, and digital marketing roles.
-- [Contact Us](https://jyotsnatechdigitalventures.com/contact): Business project enquiry form, office locations, and direct contact channels.
+- [Home](https://jyotsnatech.com/): Overview of Jyotsna Tech Digital Ventures engineering capabilities, service pillars, client outcomes, and latest articles.
+- [Services](https://jyotsnatech.com/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.
+- [Email Marketing & Delivery Solutions](https://jyotsnatech.com/services/email-marketing): Bulk email marketing, SMTP relay infrastructure, automation workflows, SPF/DKIM/DMARC authentication, dedicated IP rotation, and analytics.
+- [Website Design & Development](https://jyotsnatech.com/services/web-development): Custom responsive business websites engineered for speed, accessibility, conversion, and search visibility.
+- [PHP & Database Solutions](https://jyotsnatech.com/services/php-database): Custom PHP backend development, relational database architecture, administrative portals, and web application integrations.
+- [Domain & Hosting Management](https://jyotsnatech.com/services/domain-hosting): Domain registration, DNS zone configuration, managed website hosting, SSL certificates, and ongoing technical care.
+- [About Us](https://jyotsnatech.com/about): Company leadership, mission, engineering culture, and client reviews.
+- [Blog & Insights](https://jyotsnatech.com/blog): Technical guides covering SPF, DKIM, DMARC, IP warm-up, SMTP infrastructure, and web engineering.
+- [Careers](https://jyotsnatech.com/careers): Open positions and application form for engineering, deliverability, and digital marketing roles.
+- [Contact Us](https://jyotsnatech.com/contact): Business project enquiry form, office locations, and direct contact channels.
 
 ## Interactive Actions & Discovery
 
-- [ARD Manifest](https://jyotsnatechdigitalventures.com/.well-known/ard.json): Agentic Resource Discovery (ARD) v0.91 manifest listing machine-readable services and web forms.
-- [XML Sitemap](https://jyotsnatechdigitalventures.com/sitemap.xml): Live index of public pages and published blog articles.
-- [Privacy Policy](https://jyotsnatechdigitalventures.com/privacy-policy): Data handling, subscriber privacy, and security commitments.
-- [Terms & Conditions](https://jyotsnatechdigitalventures.com/terms-and-conditions): Terms governing services and platform usage.
+- [ARD Manifest](https://jyotsnatech.com/.well-known/ard.json): Agentic Resource Discovery (ARD) v0.91 manifest listing machine-readable services and web forms.
+- [XML Sitemap](https://jyotsnatech.com/sitemap.xml): Live index of public pages and published blog articles.
+- [Privacy Policy](https://jyotsnatech.com/privacy-policy): Data handling, subscriber privacy, and security commitments.
+- [Terms & Conditions](https://jyotsnatech.com/terms-and-conditions): Terms governing services and platform usage.
