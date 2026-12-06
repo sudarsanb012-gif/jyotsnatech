@@ -15,6 +15,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // Core Middleware
@@ -196,6 +197,15 @@ function applySiteConfigToHtml(html, pageName, config) {
     if (gaId && /^[A-Za-z0-9-]+$/.test(gaId) && !html.includes(gaId)) {
         const gaSnippet = `  <script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>\n  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');</script>\n</head>`;
         html = html.replace(/<\/head>/i, gaSnippet);
+    }
+
+    const gscToken = String(process.env.GOOGLE_SITE_VERIFICATION || gen.googleSiteVerification || '').trim();
+    if (gscToken && /^[A-Za-z0-9_-]+$/.test(gscToken) && !html.includes('google-site-verification')) {
+        html = html.replace(/<\/head>/i, `  <meta name="google-site-verification" content="${escapeHtmlAttr(gscToken)}"/>\n</head>`);
+    }
+
+    if (!/<meta\s+name=["']robots["']/i.test(html)) {
+        html = html.replace(/<\/head>/i, `  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>\n</head>`);
     }
 
     // 2. Apply Zero-Blink Page Visibility (Strip disabled page links & sections before sending HTML)
@@ -408,19 +418,18 @@ function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
         }
 
         let html = fs.readFileSync(filePath, 'utf8');
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-        const host = req.get('host');
-        const baseUrl = `${protocol}://${host}`;
+        const { baseUrl } = resolveRequestAuthority(req);
 
         // Update canonical, OG & JSON-LD URLs to current host
         html = html.replace(/https:\/\/jyotsnatech\.com/g, baseUrl);
 
-        if (pageName !== 'coming-soon.html' && pageName !== 'maintenance.html') {
+        const isHiddenUtilityPage = pageName === 'coming-soon.html' || pageName === 'maintenance.html';
+        if (!isHiddenUtilityPage) {
             html = applySiteConfigToHtml(html, pageName, config);
         }
 
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('X-Robots-Tag', 'index, follow');
+        res.setHeader('X-Robots-Tag', isHiddenUtilityPage ? 'noindex, nofollow' : 'index, follow');
         res.send(html);
     });
 }
@@ -487,9 +496,7 @@ app.get('/blog/:slug', (req, res) => {
                 return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Article Not Found | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:24px;">Article Not Found</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;">The requested article could not be found or has not been published yet.</p><a href="/blog" style="display:inline-block;padding:10px 22px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:600;">Browse Insights</a></div></body></html>`);
             }
 
-            const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-            const host = req.get('host');
-            const baseUrl = `${protocol}://${host}`;
+            const { baseUrl } = resolveRequestAuthority(req);
             const articleUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
             const rawImage = post.image_url ? (post.image_url.startsWith('http') ? post.image_url : `${baseUrl}${post.image_url.startsWith('/') ? '' : '/'}${post.image_url}`) : `${baseUrl}/logo.webp`;
             const publishedIso = post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toISOString() : '';
@@ -651,18 +658,16 @@ app.get('/.well-known/ard.json', (req, res) => {
 
 // Dynamic robots.txt pointing to active domain sitemap
 app.get('/robots.txt', (req, res) => {
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-    const baseUrl = `${protocol}://${req.get('host')}`;
+    const { baseUrl } = resolveRequestAuthority(req);
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
     res.send(`User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
 });
 
 // Sitemap.xml endpoint
 app.get('/sitemap.xml', (req, res) => {
     getCachedSiteConfig((cfgErr, config) => {
-        const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-        const host = req.get('host');
-        const baseUrl = `${protocol}://${host}`;
+        const { baseUrl } = resolveRequestAuthority(req);
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
         xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -687,10 +692,11 @@ app.get('/sitemap.xml', (req, res) => {
             return res.send(xml);
         }
 
-        db.all('SELECT slug FROM blog_posts WHERE published = 1', (err, rows) => {
+        db.all('SELECT slug, created_at FROM blog_posts WHERE published = 1', (err, rows) => {
             if (!err && rows) {
                 rows.forEach(item => {
-                    xml += `  <url>\n    <loc>${baseUrl}/blog/${item.slug}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+                    const lastmod = item.created_at ? `\n    <lastmod>${String(item.created_at).slice(0, 10)}</lastmod>` : '';
+                    xml += `  <url>\n    <loc>${baseUrl}/blog/${encodeURIComponent(item.slug)}</loc>${lastmod}\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
                 });
             }
             xml += `</urlset>`;
@@ -722,9 +728,11 @@ app.get(['/favicon.ico', '/favicon.png'], (req, res) => {
 // Admin Panel Routes
 app.get('/admin', (req, res) => res.redirect('/admin/login'));
 app.get(['/admin/login', '/admin/login.html'], (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(path.join(__dirname, 'public', 'admin', 'login.html'));
 });
 app.get(['/admin/dashboard', '/admin/dashboard.html'], (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(path.join(__dirname, 'public', 'admin', 'dashboard.html'));
 });
 
