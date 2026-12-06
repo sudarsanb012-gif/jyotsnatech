@@ -62,8 +62,12 @@ function initSmartNav() {
   if (!header) return;
 
   let lastScrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop || 0);
+  let headerVisible = true;
+  let surfaceIsTop = header.classList.contains('bg-transparent');
 
   const showHeader = () => {
+    if (headerVisible) return;
+    headerVisible = true;
     header.classList.remove('-translate-y-full', 'opacity-0', 'pointer-events-none');
     header.classList.add('translate-y-0', 'opacity-100');
     header.style.transform = 'translateY(0)';
@@ -72,9 +76,11 @@ function initSmartNav() {
   };
 
   const hideHeader = () => {
+    if (!headerVisible) return;
     const mobileMenu = document.getElementById('mobile-menu');
     if (mobileMenu && !mobileMenu.classList.contains('hidden')) return;
 
+    headerVisible = false;
     header.classList.remove('translate-y-0', 'opacity-100');
     header.classList.add('-translate-y-full', 'opacity-0', 'pointer-events-none');
     header.style.transform = 'translateY(-100%)';
@@ -83,6 +89,8 @@ function initSmartNav() {
   };
 
   const applyTopSurface = (isAtTop) => {
+    if (surfaceIsTop === isAtTop) return;
+    surfaceIsTop = isAtTop;
     if (isAtTop) {
       header.classList.remove('shadow-sm', 'bg-white/90', 'backdrop-blur-xl', 'border-slate-200/80');
       header.classList.add('bg-transparent', 'border-transparent', 'shadow-none');
@@ -118,7 +126,9 @@ function initSmartNav() {
   };
 
   window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
+  if (lastScrollY > 24) {
+    handleScroll();
+  }
 }
 
 /* ==========================================================================
@@ -3224,20 +3234,52 @@ function initGalleryLoadMore() {
        Staggered Card Reveals & Parallax Ambient Orbs
    ========================================================================== */
 function initScrollEffects() {
-  // 1. Create or reuse top viewport scroll progress bar
+  const framedSections = document.querySelectorAll('section.section-framed');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const orbs = document.querySelectorAll('.section-orb');
+
+  // Batch ALL geometric DOM reads FIRST to avoid forced reflows
+  const viewportH = window.innerHeight || document.documentElement.clientHeight || 800;
+  const revealSpecs = [];
+
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    document.querySelectorAll('section:not(#home):not([data-purpose="hero-presentation"]) .max-w-7xl, section:not(#home):not([data-purpose="hero-presentation"]) .max-w-4xl').forEach(container => {
+      const cards = container.querySelectorAll('.holo-card, .gallery-card:not(.hidden), .faq-item');
+      cards.forEach((card, idx) => {
+        if (!card.closest('.hidden')) {
+          revealSpecs.push({
+            el: card,
+            delay: `${Math.min(idx % 4, 4) * 75}ms`,
+            belowFold: card.getBoundingClientRect().top > viewportH * 0.96
+          });
+        }
+      });
+
+      const headerBlock = container.querySelector('.text-center.mb-10, .text-center.mb-12, .text-center.mb-14, .flex.flex-col.md\\:flex-row');
+      if (headerBlock) {
+        revealSpecs.push({
+          el: headerBlock,
+          delay: '0ms',
+          belowFold: headerBlock.getBoundingClientRect().top > viewportH * 0.96
+        });
+      }
+    });
+  }
+
+  const initialScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+  const initialDocHeight = document.documentElement.scrollHeight - viewportH;
+  const initialPct = initialDocHeight > 0 ? Math.min(100, Math.max(0, (initialScrollTop / initialDocHeight) * 100)) : 0;
+
+  // Now perform DOM writes after all measurements complete
   let progressBar = document.getElementById('scroll-progress-bar');
   if (!progressBar) {
     progressBar = document.createElement('div');
     progressBar.id = 'scroll-progress-bar';
     document.body.prepend(progressBar);
   }
-
-  // 2. Section Boundary Glow & Staggered Reveal Setup
-  const framedSections = document.querySelectorAll('section.section-framed');
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  progressBar.style.width = `${initialPct.toFixed(2)}%`;
 
   if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    // Observe sections to light up top boundary line when in view
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -3248,27 +3290,6 @@ function initScrollEffects() {
 
     framedSections.forEach(sec => sectionObserver.observe(sec));
 
-    // Prepare reveal targets inside sections (excluding hidden modal/gallery items & hero)
-    const revealTargets = [];
-    document.querySelectorAll('section:not(#home):not([data-purpose="hero-presentation"]) .max-w-7xl, section:not(#home):not([data-purpose="hero-presentation"]) .max-w-4xl').forEach(container => {
-      // Stagger grid cards inside the container
-      const cards = container.querySelectorAll('.holo-card, .gallery-card:not(.hidden), .faq-item');
-      cards.forEach((card, idx) => {
-        if (!card.closest('.hidden')) {
-          card.style.setProperty('--reveal-delay', `${Math.min(idx % 4, 4) * 75}ms`);
-          revealTargets.push(card);
-        }
-      });
-
-      // Reveal section headers smoothly
-      const headerBlock = container.querySelector('.text-center.mb-10, .text-center.mb-12, .text-center.mb-14, .flex.flex-col.md\\:flex-row');
-      if (headerBlock) {
-        headerBlock.style.setProperty('--reveal-delay', '0ms');
-        revealTargets.push(headerBlock);
-      }
-    });
-
-    const viewportH = window.innerHeight || document.documentElement.clientHeight;
     const revealObserver = new IntersectionObserver((entries, obs) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -3283,10 +3304,9 @@ function initScrollEffects() {
       });
     }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
 
-    revealTargets.forEach(el => {
-      const rect = el.getBoundingClientRect();
-      // Only hide elements that are currently below the fold
-      if (rect.top > viewportH * 0.96) {
+    revealSpecs.forEach(({ el, delay, belowFold }) => {
+      el.style.setProperty('--reveal-delay', delay);
+      if (belowFold) {
         el.classList.add('scroll-reveal-pending');
         revealObserver.observe(el);
       } else {
@@ -3297,30 +3317,33 @@ function initScrollEffects() {
     framedSections.forEach(sec => sec.classList.add('section-in-view'));
   }
 
-  // 3. Scroll-Linked Progress Bar & Parallax Section Orbs
-  const orbs = document.querySelectorAll('.section-orb');
+  // 3. Scroll-Linked Progress Bar & Parallax Section Orbs (batched reads -> writes)
   let ticking = false;
 
   const updateScrollVisuals = () => {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const vh = window.innerHeight || 800;
+    const docHeight = document.documentElement.scrollHeight - vh;
     const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-    progressBar.style.width = `${pct.toFixed(2)}%`;
 
+    const orbUpdates = [];
     if (!prefersReducedMotion && orbs.length) {
-      const vh = window.innerHeight || 800;
       orbs.forEach(orb => {
         const parent = orb.parentElement;
         if (!parent) return;
         const rect = parent.getBoundingClientRect();
         if (rect.bottom >= -150 && rect.top <= vh + 150) {
-          // Normalized progress (-1 to +1) as section travels across viewport
           const centerProgress = ((rect.top + rect.height * 0.5) - vh * 0.5) / vh;
           const speed = parseFloat(orb.dataset.parallaxSpeed || '42');
-          orb.style.setProperty('--orb-offset', `${(centerProgress * speed).toFixed(1)}px`);
+          orbUpdates.push({ orb, offset: `${(centerProgress * speed).toFixed(1)}px` });
         }
       });
     }
+
+    progressBar.style.width = `${pct.toFixed(2)}%`;
+    orbUpdates.forEach(({ orb, offset }) => {
+      orb.style.setProperty('--orb-offset', offset);
+    });
     ticking = false;
   };
 
@@ -3330,8 +3353,6 @@ function initScrollEffects() {
       ticking = true;
     }
   }, { passive: true });
-
-  updateScrollVisuals();
 }
 
 /* ==========================================================================

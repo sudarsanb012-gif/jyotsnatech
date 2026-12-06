@@ -751,9 +751,9 @@ const staticCacheOptions = {
             res.setHeader('Pragma', 'no-cache');
             res.setHeader('Expires', '0');
         } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?)$/i.test(filePath)) {
-            res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         } else if (/\.(css|js)$/i.test(filePath)) {
-            res.setHeader('Cache-Control', 'public, max-age=604800');
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         }
     }
 };
