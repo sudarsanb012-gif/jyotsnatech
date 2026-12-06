@@ -737,7 +737,7 @@ app.use('/api', apiRoutes);
 
 // Static Asset Serving from public/ (and root directory for compatibility)
 const staticCacheOptions = {
-    maxAge: '1h',
+    maxAge: '365d',
     etag: true,
     setHeaders: (res, filePath) => {
         if (filePath.endsWith('.webmanifest')) {
@@ -750,10 +750,9 @@ const staticCacheOptions = {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
             res.setHeader('Pragma', 'no-cache');
             res.setHeader('Expires', '0');
-        } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?)$/i.test(filePath)) {
+        } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?|css|js)$/i.test(filePath)) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else if (/\.(css|js)$/i.test(filePath)) {
-            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            res.setHeader('Expires', new Date(Date.now() + 31536000000).toUTCString());
         }
     }
 };

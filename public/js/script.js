@@ -14,44 +14,86 @@
  * - Privacy Policy Modal
  */
 
+let cachedSettingsPromise = null;
+function getSiteSettings() {
+  if (!cachedSettingsPromise) {
+    cachedSettingsPromise = fetch('/api/settings', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
+  }
+  return cachedSettingsPromise;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initWebMCPTools();
   initSmartNav();
   initMobileMenu();
   initPrivacyModal();
-  initGlobalInteractiveHover();
-  initHoloHoverEngine();
-  initHeroHeadlineHover();
-  init3DCardTilt();
   initPricingToggle();
   initCaseTabs();
   initFaqAccordion();
   initContactForm();
   initNewsletterForms();
   initTestimonialsCarousel();
-  initScrollSpy();
   initReelModal();
   initCaseStudyModals();
   initServiceDetailsModals();
   initGalleryLoadMore();
-  initScrollEffects();
-  const scheduleHeroVisuals = () => {
+  initEmailCategoryFilter();
+  initBlogPage();
+  initArticlePage();
+  initAboutVideoAutoplay();
+
+  let nonCriticalStarted = false;
+  let visualStageStarted = false;
+
+  const runNonCriticalInits = () => {
+    if (nonCriticalStarted) return;
+    nonCriticalStarted = true;
+    initHoloHoverEngine();
+    initHeroHeadlineHover();
+    init3DCardTilt();
+    initGlobalInteractiveHover();
+    initScrollSpy();
+    initScrollEffects();
+    initContactDetailsHydration();
+    initHomeBlogSection();
+    initTeamSection();
+    initPromoBannerAndPopup();
+  };
+
+  const runVisualCanvases = () => {
+    if (visualStageStarted) return;
+    visualStageStarted = true;
     initHeroAurora();
     initHero3DScene();
   };
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(scheduleHeroVisuals, { timeout: 120 });
+
+  const scheduleDeferred = () => {
+    const isMobileViewport = (window.innerWidth || 0) < 768;
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(runNonCriticalInits, { timeout: isMobileViewport ? 1800 : 800 });
+      requestIdleCallback(runVisualCanvases, { timeout: isMobileViewport ? 2800 : 1400 });
+    } else {
+      setTimeout(runNonCriticalInits, isMobileViewport ? 600 : 250);
+      setTimeout(runVisualCanvases, isMobileViewport ? 1400 : 700);
+    }
+  };
+
+  const wakeAll = () => {
+    runNonCriticalInits();
+    runVisualCanvases();
+  };
+
+  ['pointerdown', 'keydown', 'scroll'].forEach(evt => {
+    window.addEventListener(evt, wakeAll, { once: true, passive: true });
+  });
+
+  if (document.readyState === 'complete') {
+    scheduleDeferred();
   } else {
-    setTimeout(scheduleHeroVisuals, 60);
+    window.addEventListener('load', scheduleDeferred, { once: true });
   }
-  initEmailCategoryFilter();
-  initContactDetailsHydration();
-  initBlogPage();
-  initHomeBlogSection();
-  initArticlePage();
-  initTeamSection();
-  initPromoBannerAndPopup();
-  initAboutVideoAutoplay();
 });
 
 /* ==========================================================================
@@ -444,63 +486,59 @@ function initHoloHoverEngine() {
     '.modal-content'
   ].join(', ');
 
-  const holoElements = document.querySelectorAll(holoSelectors);
+  let activeEl = null;
+  let rafId = null;
 
-  holoElements.forEach((el) => {
+  const resetEl = (el) => {
+    if (!el) return;
     el.style.setProperty('--holo-x', '50%');
     el.style.setProperty('--holo-y', '50%');
-    el.style.setProperty('--holo-x-pct', '50%');
-    el.style.setProperty('--holo-y-pct', '50%');
     el.style.setProperty('--card-x', '50%');
     el.style.setProperty('--card-y', '50%');
+  };
 
-    let rafId = null;
+  const updateHoloCoords = (el, clientX, clientY) => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const xPct = Math.round((x / rect.width) * 100);
+      const yPct = Math.round((y / rect.height) * 100);
 
-    const updateHoloCoords = (clientX, clientY) => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-        const xPct = Math.round((x / rect.width) * 100);
-        const yPct = Math.round((y / rect.height) * 100);
+      el.style.setProperty('--holo-x', `${x}px`);
+      el.style.setProperty('--holo-y', `${y}px`);
+      el.style.setProperty('--holo-x-pct', `${xPct}%`);
+      el.style.setProperty('--holo-y-pct', `${yPct}%`);
+      el.style.setProperty('--card-x', `${x}px`);
+      el.style.setProperty('--card-y', `${y}px`);
+    });
+  };
 
-        el.style.setProperty('--holo-x', `${x}px`);
-        el.style.setProperty('--holo-y', `${y}px`);
-        el.style.setProperty('--holo-x-pct', `${xPct}%`);
-        el.style.setProperty('--holo-y-pct', `${yPct}%`);
-        el.style.setProperty('--card-x', `${x}px`);
-        el.style.setProperty('--card-y', `${y}px`);
-      });
-    };
+  document.addEventListener('mousemove', (e) => {
+    const target = e.target && e.target.closest ? e.target.closest(holoSelectors) : null;
+    if (activeEl && activeEl !== target) {
+      resetEl(activeEl);
+    }
+    activeEl = target;
+    if (target) updateHoloCoords(target, e.clientX, e.clientY);
+  }, { passive: true });
 
-    const resetHoloCoords = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      el.style.setProperty('--holo-x', '50%');
-      el.style.setProperty('--holo-y', '50%');
-      el.style.setProperty('--card-x', '50%');
-      el.style.setProperty('--card-y', '50%');
-    };
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    const target = e.target && e.target.closest ? e.target.closest(holoSelectors) : null;
+    if (target) updateHoloCoords(target, t.clientX, t.clientY);
+  }, { passive: true });
 
-    el.addEventListener('mousemove', (e) => updateHoloCoords(e.clientX, e.clientY));
-    el.addEventListener('mouseleave', resetHoloCoords);
-
-    el.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length > 0) {
-        updateHoloCoords(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-
-    el.addEventListener('touchmove', (e) => {
-      if (e.touches && e.touches.length > 0) {
-        updateHoloCoords(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-
-    el.addEventListener('touchend', resetHoloCoords, { passive: true });
-    el.addEventListener('touchcancel', resetHoloCoords, { passive: true });
-  });
+  document.addEventListener('touchend', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    if (activeEl) {
+      resetEl(activeEl);
+      activeEl = null;
+    }
+  }, { passive: true });
 }
 
 /* ==========================================================================
@@ -829,9 +867,9 @@ function initFaqAccordion() {
   bindAccordion();
 
   // Client-side sync fallback in case HTML was served from CDN/browser cache
-  fetch('/api/settings', { cache: 'no-store' })
-    .then(r => r.json())
+  getSiteSettings()
     .then(data => {
+      if (!data) return;
       const faq = data && data.settings && data.settings.serviceContent && data.settings.serviceContent.faq;
       if (!faq || !Array.isArray(faq.items) || !faq.items.length) return;
       const container = document.getElementById('faq-accordion-container');
@@ -1059,9 +1097,8 @@ function initContactForm() {
 
 async function initContactDetailsHydration() {
   try {
-    const res = await fetch('/api/settings', { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
+    const data = await getSiteSettings();
+    if (!data) return;
     const contact = data?.settings?.contact;
     const socials = Array.isArray(data?.settings?.socials) ? data.settings.socials : [];
 
@@ -1871,9 +1908,9 @@ function initTeamSection() {
 }
 
 function initPromoBannerAndPopup() {
-  fetch('/api/settings')
-    .then(r => r.json())
+  getSiteSettings()
     .then(data => {
+      if (!data) return;
       const promo = data && data.settings && data.settings.promo;
       if (!promo) return;
 
@@ -2904,7 +2941,7 @@ class HeroLiquidAuroraSystem {
       this.isRunning = false;
       return;
     }
-    const minInterval = this.width < 768 ? 33 : 0; // ~30fps on mobile to keep main thread crisp
+    const minInterval = this.width < 768 ? 50 : 0; // ~20fps on mobile to preserve main-thread headroom
     if (minInterval && this.lastFrameAt && (now - this.lastFrameAt < minInterval)) {
       requestAnimationFrame(this.boundRender);
       return;
@@ -3053,22 +3090,24 @@ class HeroLiquidAuroraSystem {
       ctx.stroke();
     }
 
-    // 3. Constellation Telemetry Connections between nearby nodes
-    for (let i = 0; i < this.stars.length; i++) {
-      for (let j = i + 1; j < this.stars.length; j++) {
-        const s1 = this.stars[i];
-        const s2 = this.stars[j];
-        const dx = s1.x - s2.x;
-        const dy = s1.y - s2.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 95) {
-          const lineAlpha = (1 - dist / 95) * 0.14 * (s1.currentAlpha + s2.currentAlpha);
-          ctx.beginPath();
-          ctx.strokeStyle = `rgba(37, 99, 235, ${lineAlpha})`;
-          ctx.lineWidth = 0.8;
-          ctx.moveTo(s1.x, s1.y);
-          ctx.lineTo(s2.x, s2.y);
-          ctx.stroke();
+    // 3. Constellation Telemetry Connections between nearby nodes (desktop/tablet)
+    if (this.width >= 768) {
+      for (let i = 0; i < this.stars.length; i++) {
+        for (let j = i + 1; j < this.stars.length; j++) {
+          const s1 = this.stars[i];
+          const s2 = this.stars[j];
+          const dx = s1.x - s2.x;
+          const dy = s1.y - s2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 95) {
+            const lineAlpha = (1 - dist / 95) * 0.14 * (s1.currentAlpha + s2.currentAlpha);
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(37, 99, 235, ${lineAlpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.moveTo(s1.x, s1.y);
+            ctx.lineTo(s2.x, s2.y);
+            ctx.stroke();
+          }
         }
       }
     }
@@ -3238,46 +3277,15 @@ function initScrollEffects() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const orbs = document.querySelectorAll('.section-orb');
 
-  // Batch ALL geometric DOM reads FIRST to avoid forced reflows
-  const viewportH = window.innerHeight || document.documentElement.clientHeight || 800;
-  const revealSpecs = [];
-
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    document.querySelectorAll('section:not(#home):not([data-purpose="hero-presentation"]) .max-w-7xl, section:not(#home):not([data-purpose="hero-presentation"]) .max-w-4xl').forEach(container => {
-      const cards = container.querySelectorAll('.holo-card, .gallery-card:not(.hidden), .faq-item');
-      cards.forEach((card, idx) => {
-        if (!card.closest('.hidden')) {
-          revealSpecs.push({
-            el: card,
-            delay: `${Math.min(idx % 4, 4) * 75}ms`,
-            belowFold: card.getBoundingClientRect().top > viewportH * 0.96
-          });
-        }
-      });
-
-      const headerBlock = container.querySelector('.text-center.mb-10, .text-center.mb-12, .text-center.mb-14, .flex.flex-col.md\\:flex-row');
-      if (headerBlock) {
-        revealSpecs.push({
-          el: headerBlock,
-          delay: '0ms',
-          belowFold: headerBlock.getBoundingClientRect().top > viewportH * 0.96
-        });
-      }
-    });
-  }
-
-  const initialScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-  const initialDocHeight = document.documentElement.scrollHeight - viewportH;
-  const initialPct = initialDocHeight > 0 ? Math.min(100, Math.max(0, (initialScrollTop / initialDocHeight) * 100)) : 0;
-
-  // Now perform DOM writes after all measurements complete
   let progressBar = document.getElementById('scroll-progress-bar');
-  if (!progressBar) {
-    progressBar = document.createElement('div');
-    progressBar.id = 'scroll-progress-bar';
-    document.body.prepend(progressBar);
-  }
-  progressBar.style.width = `${initialPct.toFixed(2)}%`;
+  const ensureProgressBar = () => {
+    if (!progressBar) {
+      progressBar = document.createElement('div');
+      progressBar.id = 'scroll-progress-bar';
+      document.body.appendChild(progressBar);
+    }
+    return progressBar;
+  };
 
   if (!prefersReducedMotion && 'IntersectionObserver' in window) {
     const sectionObserver = new IntersectionObserver((entries) => {
@@ -3289,35 +3297,11 @@ function initScrollEffects() {
     }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
     framedSections.forEach(sec => sectionObserver.observe(sec));
-
-    const revealObserver = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.remove('scroll-reveal-pending');
-          entry.target.classList.add('scroll-reveal-active');
-          setTimeout(() => {
-            entry.target.style.removeProperty('--reveal-delay');
-            entry.target.classList.remove('scroll-reveal-active');
-          }, 950);
-          obs.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
-
-    revealSpecs.forEach(({ el, delay, belowFold }) => {
-      el.style.setProperty('--reveal-delay', delay);
-      if (belowFold) {
-        el.classList.add('scroll-reveal-pending');
-        revealObserver.observe(el);
-      } else {
-        el.classList.add('scroll-reveal-active');
-      }
-    });
   } else {
     framedSections.forEach(sec => sec.classList.add('section-in-view'));
   }
 
-  // 3. Scroll-Linked Progress Bar & Parallax Section Orbs (batched reads -> writes)
+  // Scroll-Linked Progress Bar & Parallax Section Orbs (batched reads -> writes)
   let ticking = false;
 
   const updateScrollVisuals = () => {
@@ -3327,7 +3311,7 @@ function initScrollEffects() {
     const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
 
     const orbUpdates = [];
-    if (!prefersReducedMotion && orbs.length) {
+    if (!prefersReducedMotion && orbs.length && (window.innerWidth || 0) > 768) {
       orbs.forEach(orb => {
         const parent = orb.parentElement;
         if (!parent) return;
@@ -3340,12 +3324,17 @@ function initScrollEffects() {
       });
     }
 
-    progressBar.style.width = `${pct.toFixed(2)}%`;
+    const bar = ensureProgressBar();
+    bar.style.width = `${pct.toFixed(2)}%`;
     orbUpdates.forEach(({ orb, offset }) => {
       orb.style.setProperty('--orb-offset', offset);
     });
     ticking = false;
   };
+
+  if ((window.scrollY || 0) > 0) {
+    requestAnimationFrame(updateScrollVisuals);
+  }
 
   window.addEventListener('scroll', () => {
     if (!ticking) {
@@ -3460,26 +3449,35 @@ function initHero3DScene() {
 
   let t = 0;
   let rafId = null;
+  let lastFrameAt = 0;
 
-  const renderFrame = () => {
+  const renderFrame = (now = 0) => {
+    const minInterval = width < 768 ? 50 : 0;
+    if (minInterval && lastFrameAt && (now - lastFrameAt < minInterval)) {
+      rafId = requestAnimationFrame(renderFrame);
+      return;
+    }
+    lastFrameAt = now;
     t += 0.016;
     currentMouseX += (targetMouseX - currentMouseX) * 0.075;
     currentMouseY += (targetMouseY - currentMouseY) * 0.075;
 
-    // Subtle 3D perspective cursor tilt on centered "Jyotsna Tech." headline
-    if (headline3D) {
+    // Subtle 3D perspective cursor tilt on centered headline (desktop only)
+    if (headline3D && width >= 1024) {
       headline3D.style.transform = `perspective(900px) rotateX(${(-currentMouseY * 3.5).toFixed(2)}deg) rotateY(${(currentMouseX * 4.5).toFixed(2)}deg)`;
     }
 
-    // Parallax 3D depth movement across scattered elements
-    scatterEls.forEach(el => {
-      const depth = parseFloat(el.dataset.depth || '24');
-      const tx = currentMouseX * depth;
-      const ty = currentMouseY * (depth * 0.75);
-      const rx = -currentMouseY * 6;
-      const ry = currentMouseX * 7;
-      el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
-    });
+    // Parallax 3D depth movement across scattered elements (hidden below lg)
+    if (width >= 1024) {
+      scatterEls.forEach(el => {
+        const depth = parseFloat(el.dataset.depth || '24');
+        const tx = currentMouseX * depth;
+        const ty = currentMouseY * (depth * 0.75);
+        const rx = -currentMouseY * 6;
+        const ry = currentMouseX * 7;
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      });
+    }
 
     if (ctx) {
       ctx.clearRect(0, 0, width, height);
