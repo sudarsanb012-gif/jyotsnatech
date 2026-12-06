@@ -24,6 +24,16 @@ app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(cookieParser());
 
+// Canonicalize www.* -> apex domain (301) so Google consolidates Site Name and indexing on one host
+app.use((req, res, next) => {
+    const rawHost = String(req.get('host') || '');
+    if (/^www\./i.test(rawHost)) {
+        const protocol = (req.headers['x-forwarded-proto'] && String(req.headers['x-forwarded-proto']).split(',')[0].trim()) || req.protocol || 'https';
+        return res.redirect(301, `${protocol}://${rawHost.replace(/^www\./i, '')}${req.originalUrl}`);
+    }
+    next();
+});
+
 // Maintenance, Coming Soon & Page Visibility Middleware with In-Memory Caching
 let cachedSiteConfig = null;
 let lastConfigCacheTime = 0;
@@ -176,6 +186,9 @@ function applySiteConfigToHtml(html, pageName, config) {
                 return `<title>${updatedInner}</title>`;
             });
         }
+        html = html.replace(/<meta\s+property=["']og:site_name["'][^>]*>/i, `<meta property="og:site_name" content="${escapeHtmlAttr(siteName)}"/>`);
+        html = html.replace(/<meta\s+name=["']application-name["'][^>]*>/i, `<meta name="application-name" content="${escapeHtmlAttr(siteName)}"/>`);
+        html = html.replace(/<meta\s+name=["']apple-mobile-web-app-title["'][^>]*>/i, `<meta name="apple-mobile-web-app-title" content="${escapeHtmlAttr(siteName)}"/>`);
     }
 
     if (description) {
@@ -743,11 +756,9 @@ app.get('/sitemap.xml', (req, res) => {
     });
 });
 
-// Favicon routes (no-cache so updated icons appear immediately without flashing old cached icons)
+// Favicon routes (cacheable for Googlebot-Image while refreshing daily; ?v= handles immediate busting)
 app.get(['/favicon.ico', '/favicon.png'], (req, res) => {
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
+    res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
     const targetFile = req.path.endsWith('.ico') ? 'favicon.ico' : 'favicon.png';
     const iconPath = path.join(__dirname, 'public', targetFile);
     if (fs.existsSync(iconPath)) {
@@ -789,10 +800,12 @@ const staticCacheOptions = {
         if (filePath.endsWith('sw.js') && filePath.includes('admin')) {
             res.setHeader('Service-Worker-Allowed', '/admin/');
         }
-        if (filePath.endsWith('.html') || filePath.includes('admin') || /favicon|icon-(192|512)\.png/i.test(filePath)) {
+        if (filePath.endsWith('.html') || filePath.includes('admin')) {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
             res.setHeader('Pragma', 'no-cache');
             res.setHeader('Expires', '0');
+        } else if (/favicon|icon-(48|96|144|192|512)\.png/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
         } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?|css|js)$/i.test(filePath)) {
             res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
             res.setHeader('Expires', new Date(Date.now() + 31536000000).toUTCString());

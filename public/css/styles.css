@@ -1237,6 +1237,19 @@ section.bg-transparent .map-container {
   }
 }
 
+.svc-float-stage {
+  min-height: 100vh;
+}
+
+@keyframes svcFloatModalIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.97); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.svc-float-modal-card {
+  animation: svcFloatModalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Modest Rotating 3D Cube inside Scattered Element */
 @keyframes cubeRotate3D {
   0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }

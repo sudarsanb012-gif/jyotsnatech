@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initReelModal();
   initCaseStudyModals();
   initServiceDetailsModals();
+  initServiceFloatingModal();
   initGalleryLoadMore();
   initEmailCategoryFilter();
   initBlogPage();
@@ -269,6 +270,7 @@ function wireSimpleModal(openSelector, modalId, closeIds, urlPath = '') {
 }
 
 function initPrivacyModal() {
+  if (!document.querySelector('footer, .open-privacy-trigger, .open-terms-trigger, #open-privacy-btn, #open-terms-btn')) return;
   buildFloatingLegalModal({
     modalId: 'privacy-modal',
     title: 'Jyotsna Tech Privacy Policy',
@@ -305,10 +307,10 @@ function initPrivacyModal() {
 function initMobileMenu() {
   const mobileBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
+  if (!mobileBtn || !mobileMenu) return;
+
   const closeBtn = document.getElementById('mobile-menu-close');
   const mobileLinks = mobileMenu.querySelectorAll('a');
-
-  if (!mobileBtn || !mobileMenu) return;
 
   const openMenu = () => {
     // Only open on mobile viewports (< 768px)
@@ -1908,6 +1910,7 @@ function initTeamSection() {
 }
 
 function initPromoBannerAndPopup() {
+  if (!document.getElementById('main-header')) return;
   getSiteSettings()
     .then(data => {
       if (!data) return;
@@ -2683,6 +2686,213 @@ function initServiceDetailsModals() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+  });
+}
+
+function initServiceFloatingModal() {
+  const pathNorm = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (pathNorm !== '/services') return;
+
+  const serviceBriefs = {
+    '/services/email-marketing': {
+      num: '01',
+      breadcrumb: 'Email Marketing',
+      title: 'Email Marketing & Delivery Solutions',
+      badgeBg: 'bg-blue-50 text-blue-700 border-blue-200/90',
+      panelBg: 'bg-blue-50/70 border-blue-100',
+      dotBg: 'bg-blue-600',
+      textAccent: 'text-blue-600',
+      cardBorder: 'border-blue-200/80',
+      description: 'Email marketing and reliable delivery infrastructure allow businesses to reach customers directly in their primary inbox with timely promotions, onboarding sequences, and essential transactional notifications.',
+      benefits: [
+        'Higher primary inbox placement through proper SPF, DKIM, and DMARC domain authentication.',
+        'Consistent audience engagement with clean list segmentation and automated follow-up journeys.',
+        'Dedicated SMTP & IP isolation so your sending reputation stays protected as volume grows.',
+        'Clear performance visibility across delivery, opens, clicks, and bounce hygiene.'
+      ],
+      howWeHelp: 'Jyotsna Tech handles your entire email setup—from configuring dedicated SMTP relays, DNS authentication records, and warm-up pacing to designing responsive campaigns and automation workflows tailored to your audience.',
+      ctaLabel: 'Discuss Email Marketing Requirements'
+    },
+    '/services/web-development': {
+      num: '02',
+      breadcrumb: 'Website Design & Dev',
+      title: 'Website Design & Development',
+      badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200/90',
+      panelBg: 'bg-indigo-50 border-indigo-100',
+      dotBg: 'bg-indigo-600',
+      textAccent: 'text-indigo-600',
+      cardBorder: 'border-indigo-200/80',
+      description: 'Your website is your digital storefront—combining visual credibility, fast page speed, and clear navigation so visitors understand your offerings quickly and take action effortlessly on any screen.',
+      benefits: [
+        'Clean, mobile-responsive layouts that adapt seamlessly across phones, tablets, and desktops.',
+        'Fast initial loading speed and stable layout ergonomics built for stronger Core Web Vitals.',
+        'SEO-friendly page structure, semantic headings, and schema markup for better search visibility.',
+        'Conversion-focused service sections and clear enquiry flows that turn traffic into real leads.'
+      ],
+      howWeHelp: 'Jyotsna Tech designs and builds custom business websites around your brand identity—structuring clean visual interfaces, lightweight optimized assets, accessible navigation, and ready-to-convert contact workflows.',
+      ctaLabel: 'Discuss Website Design & Development'
+    },
+    '/services/php-database': {
+      num: '03',
+      breadcrumb: 'PHP & Database',
+      title: 'PHP & Database Solutions',
+      badgeBg: 'bg-sky-50 text-sky-700 border-sky-200/90',
+      panelBg: 'bg-sky-50 border-sky-100',
+      dotBg: 'bg-sky-600',
+      textAccent: 'text-sky-600',
+      cardBorder: 'border-sky-200/80',
+      description: 'Custom PHP applications and well-structured relational databases power dynamic business workflows—enabling secure lead capture, client portals, automated mail queues, and organized operational data.',
+      benefits: [
+        'Clean, maintainable server-side PHP logic tailored specifically to your business rules.',
+        'Structured relational database schemas for fast lookups and dependable record integrity.',
+        'Custom admin dashboards to manage content, enquiries, team updates, and uploads safely.',
+        'Reliable API and webhook integrations connecting your website with CRM or SMTP systems.'
+      ],
+      howWeHelp: 'Jyotsna Tech architects and develops custom PHP modules, database integrations, and administrative portals—ensuring your backend data stays accurate, backed up, and easy for your team to manage.',
+      ctaLabel: 'Discuss PHP & Database Requirements'
+    },
+    '/services/domain-hosting': {
+      num: '04',
+      breadcrumb: 'Domain & Hosting',
+      title: 'Domain & Hosting Management',
+      badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      panelBg: 'bg-emerald-50 border-emerald-100',
+      dotBg: 'bg-emerald-600',
+      textAccent: 'text-emerald-700',
+      cardBorder: 'border-emerald-200/80',
+      description: 'Dependable domain administration, clean DNS routing, SSL security, and stable web hosting keep your website and email online around the clock without technical disruptions or misconfiguration.',
+      benefits: [
+        'Accurate DNS zone setup covering web records, email MX routing, and domain verification.',
+        'SSL/TLS encryption and canonical HTTPS routing for visitor trust and browser security.',
+        'Stable server configuration tuned for availability, asset compression, and smooth traffic handling.',
+        'Smooth zero-downtime migrations and ongoing technical maintenance as your needs evolve.'
+      ],
+      howWeHelp: 'Jyotsna Tech handles domain setup, DNS administration, hosting environment configuration, SSL provisioning, and continuous technical care so your online infrastructure runs smoothly without guesswork.',
+      ctaLabel: 'Request Domain & Hosting Support'
+    }
+  };
+
+  let overlay = null;
+  let pushedState = false;
+
+  const closeOverlay = (skipHistory = false) => {
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    overlay.classList.add('hidden');
+    overlay.classList.remove('flex');
+    document.body.style.overflow = '';
+    if (!skipHistory && pushedState && window.location.pathname !== '/services') {
+      pushedState = false;
+      history.pushState({}, '', '/services');
+    }
+  };
+
+  const openOverlay = (slug, data) => {
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'svc-floating-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'svc-floating-title');
+      overlay.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto';
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeOverlay();
+      });
+      document.body.appendChild(overlay);
+    }
+
+    const benefitsList = data.benefits.map(b => `
+      <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
+        <span class="w-1.5 h-1.5 rounded-full ${data.dotBg} mt-2 shrink-0" aria-hidden="true"></span>
+        <span>${b}</span>
+      </li>
+    `).join('');
+
+    overlay.innerHTML = `
+      <div class="svc-float-modal-card w-full max-w-2xl my-auto">
+        <div class="text-center mb-4">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-blue-200/80 shadow-sm text-[11px] font-semibold uppercase tracking-[0.2em]">
+            <span class="text-blue-600 font-bold">Home</span>
+            <span class="text-slate-300" aria-hidden="true">//</span>
+            <span class="text-blue-600 font-bold">Services</span>
+            <span class="text-slate-300" aria-hidden="true">//</span>
+            <span class="text-slate-600">${data.breadcrumb}</span>
+          </div>
+        </div>
+        <div class="holo-card bg-white/95 backdrop-blur-xl rounded-3xl border ${data.cardBorder} shadow-2xl p-6 sm:p-10 relative">
+          <div class="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider border ${data.badgeBg}">
+              Service ${data.num} // Overview
+            </span>
+            <button type="button" id="svc-float-close-x" aria-label="Close service card" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 border border-slate-200 flex items-center justify-center text-xl font-bold leading-none transition cursor-pointer">
+              &times;
+            </button>
+          </div>
+          <h2 id="svc-floating-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2.5">
+            ${data.title}
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+            ${data.description}
+          </p>
+          <div class="rounded-2xl border p-5 sm:p-6 mb-6 ${data.panelBg}">
+            <h3 class="text-xs font-mono font-bold uppercase tracking-widest ${data.textAccent} mb-3">
+              How Your Business Benefits
+            </h3>
+            <ul class="space-y-2.5">${benefitsList}</ul>
+          </div>
+          <div class="space-y-2 mb-7">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">How Jyotsna Tech Helps You</h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${data.howWeHelp}</p>
+          </div>
+          <div class="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <a href="/contact#proposal-form" class="holo-btn-primary px-7 py-3.5 rounded-xl text-xs font-extrabold tracking-widest uppercase cursor-pointer shadow-[0_8px_24px_rgba(39,100,165,0.28)] inline-flex items-center gap-2">
+              <span>${data.ctaLabel}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" id="svc-float-close-btn" class="holo-btn-secondary px-6 py-3.5 rounded-xl text-xs font-bold tracking-widest uppercase border border-slate-300/90 hover:border-blue-600 text-slate-700 inline-flex items-center gap-2 cursor-pointer">
+              <span>Close</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+
+    const closeX = document.getElementById('svc-float-close-x');
+    const closeBtn = document.getElementById('svc-float-close-btn');
+    if (closeX) closeX.addEventListener('click', () => closeOverlay());
+    if (closeBtn) closeBtn.addEventListener('click', () => closeOverlay());
+
+    if (window.location.pathname !== slug) {
+      pushedState = true;
+      history.pushState({ serviceSlug: slug }, '', slug);
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const link = e.target && e.target.closest ? e.target.closest('a[href^="/services/"]') : null;
+    if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = link.getAttribute('href').replace(/\/+$/, '');
+    const data = serviceBriefs[href];
+    if (!data) return;
+    e.preventDefault();
+    openOverlay(href, data);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeOverlay();
+  });
+
+  window.addEventListener('popstate', () => {
+    const cur = window.location.pathname.replace(/\/+$/, '');
+    if (cur === '/services') {
+      closeOverlay(true);
+    } else if (serviceBriefs[cur]) {
+      openOverlay(cur, serviceBriefs[cur]);
+    }
   });
 }
 
