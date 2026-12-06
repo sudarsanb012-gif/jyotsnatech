@@ -1675,8 +1675,11 @@ section.bg-transparent .map-container {
   }
 
   .site-footer-light ul li a {
-    display: inline-block;
-    padding: 3px 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 5px 2px;
   }
 
   .site-footer-light .border-t {
@@ -1835,4 +1838,20 @@ section.bg-transparent .map-container {
   #jt-promo-popup > div {
     max-width: 92vw !important;
   }
+}
+
+/* Global Accessible Touch Targets (WCAG 2.2 / Lighthouse >= 24px) */
+.site-footer-light ul li a,
+.site-footer-light .border-t a,
+.founder-square-card .card-external-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  min-width: 26px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.founder-square-card .card-external-link {
+  justify-content: center;
 }
