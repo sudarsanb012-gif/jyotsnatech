@@ -1214,6 +1214,29 @@ section.bg-transparent .map-container {
   animation-play-state: paused;
 }
 
+@keyframes serviceFloatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -8px, 0); }
+}
+
+@media (min-width: 1024px) {
+  .lg\:text-left { text-align: left; }
+  .lg\:mx-0 { margin-left: 0; margin-right: 0; }
+  .lg\:ml-6 { margin-left: 1.5rem; }
+  .service-float-1 { animation: serviceFloatSlow 6.2s ease-in-out infinite; }
+  .service-float-2 { animation: serviceFloatSlow 7.1s ease-in-out 0.9s infinite; }
+  .service-float-3 { animation: serviceFloatSlow 6.6s ease-in-out 1.8s infinite; }
+  .service-float-1:hover,
+  .service-float-2:hover,
+  .service-float-3:hover { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-float-1, .service-float-2, .service-float-3 {
+    animation: none !important;
+  }
+}
+
 /* Modest Rotating 3D Cube inside Scattered Element */
 @keyframes cubeRotate3D {
   0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }

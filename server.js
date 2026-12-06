@@ -216,7 +216,7 @@ function applySiteConfigToHtml(html, pageName, config) {
         html = html.replace(liPattern, '');
 
         // Remove standalone <a> links/buttons (navbar, mobile drawer, hero, CTAs) pointing to this page
-        const linkPattern = new RegExp(`<a\\b[^>]*\\bhref=["']\\/?${page}(?:\\.html)?(?:#[^"']*)?["'][^>]*>(?:(?!<\\/a>)[\\s\\S])*?<\\/a>\\s*`, 'gi');
+        const linkPattern = new RegExp(`<a\\b[^>]*\\bhref=["']\\/?${page}(?:\\.html)?(?:\\/[^"']*)?(?:#[^"']*)?["'][^>]*>(?:(?!<\\/a>)[\\s\\S])*?<\\/a>\\s*`, 'gi');
         html = html.replace(linkPattern, '');
     });
 
@@ -326,9 +326,22 @@ function applySiteConfigToHtml(html, pageName, config) {
                     ? rawIcon.replace(/<svg\b/i, '<svg class="w-7 h-7 shrink-0"')
                     : escapeHtmlAttr(rawIcon);
                 const rawHref = (item.link || '').trim();
-                const href = rawHref
+                const defaultServicePaths = [
+                    '/services/email-marketing',
+                    '/services/web-development',
+                    '/services/php-database',
+                    '/services/domain-hosting'
+                ];
+                let href = rawHref
                     .replace(/^\/?index\.html(?:#.*)?$/i, (m) => '/' + (m.includes('#') ? m.slice(m.indexOf('#')) : ''))
-                    .replace(/^\/?(about|services|blog|careers|contact)\.html(#.*)?$/i, '/$1$2');
+                    .replace(/^\/?(about|services|blog|careers|contact)\.html(#.*)?$/i, '/$1$2')
+                    .replace(/^\/?services#email-solutions$/i, '/services/email-marketing')
+                    .replace(/^\/?services#web-development$/i, '/services/web-development')
+                    .replace(/^\/?services#php-database$/i, '/services/php-database')
+                    .replace(/^\/?services#infrastructure$/i, '/services/domain-hosting');
+                if (!href && defaultServicePaths[idx]) {
+                    href = defaultServicePaths[idx];
+                }
                 const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(item.footer || 'Learn More')}</span><span class="${t.arrow} font-bold">→</span>`;
                 const footerBlock = href
                     ? `<a href="${escapeHtmlAttr(href)}" class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between hover:opacity-80 transition">${footerInner}</a>`
@@ -379,7 +392,7 @@ function applySiteConfigToHtml(html, pageName, config) {
             <button type="button" aria-expanded="false" aria-controls="faq-ans-${idx + 1}" class="faq-trigger w-full px-6 py-5 flex items-center justify-between text-left gap-4 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
               <span class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtmlAttr(f.q || '')}</span>
               <div class="faq-icon w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 transition-transform duration-300" aria-hidden="true">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
               </div>
             </button>
             <div id="faq-ans-${idx + 1}" class="faq-content px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100 hidden">
@@ -455,12 +468,21 @@ app.get('/services.html', (req, res) => redirectWithQuery(req, res, '/services')
 app.get('/careers.html', (req, res) => redirectWithQuery(req, res, '/careers'));
 app.get('/contact.html', (req, res) => redirectWithQuery(req, res, '/contact'));
 app.get('/blog.html', (req, res) => redirectWithQuery(req, res, '/blog'));
-app.get(['/privacy-policy.html', '/privacy.html', '/privacy'], (req, res) => redirectWithQuery(req, res, '/privacy-policy'));
+app.get('/privacy-policy.html', (req, res) => redirectWithQuery(req, res, '/privacy-policy'));
+app.get(['/privacy.html', '/privacy'], (req, res) => redirectWithQuery(req, res, '/privacy-policy'));
 app.get(['/terms-and-conditions.html', '/terms.html', '/terms'], (req, res) => redirectWithQuery(req, res, '/terms-and-conditions'));
+app.get('/service-email-marketing.html', (req, res) => redirectWithQuery(req, res, '/services/email-marketing'));
+app.get('/service-web-development.html', (req, res) => redirectWithQuery(req, res, '/services/web-development'));
+app.get('/service-php-database.html', (req, res) => redirectWithQuery(req, res, '/services/php-database'));
+app.get('/service-domain-hosting.html', (req, res) => redirectWithQuery(req, res, '/services/domain-hosting'));
 
 app.get('/', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'index.html'));
 app.get('/about', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'about.html', 'about'));
 app.get('/services', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'services.html', 'services'));
+app.get('/services/email-marketing', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'service-email-marketing.html', 'services'));
+app.get('/services/web-development', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'service-web-development.html', 'services'));
+app.get('/services/php-database', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'service-php-database.html', 'services'));
+app.get('/services/domain-hosting', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'service-domain-hosting.html', 'services'));
 app.get('/careers', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'careers.html', 'careers'));
 app.get('/contact', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
 app.get('/privacy-policy', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'privacy-policy.html'));
@@ -573,6 +595,10 @@ app.get('/llms.txt', (req, res) => {
         '',
         `- [Home](${baseUrl}/): Overview of Jyotsna Tech Digital Ventures engineering capabilities, service pillars, client outcomes, and latest articles.`,
         `- [Services](${baseUrl}/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.`,
+        `- [Email Marketing & Delivery Solutions](${baseUrl}/services/email-marketing): Bulk email marketing, SMTP relay infrastructure, automation workflows, SPF/DKIM/DMARC authentication, dedicated IP rotation, and analytics.`,
+        `- [Website Design & Development](${baseUrl}/services/web-development): Custom responsive business websites engineered for speed, accessibility, conversion, and search visibility.`,
+        `- [PHP & Database Solutions](${baseUrl}/services/php-database): Custom PHP backend development, relational database architecture, administrative portals, and web application integrations.`,
+        `- [Domain & Hosting Management](${baseUrl}/services/domain-hosting): Domain registration, DNS zone configuration, managed website hosting, SSL certificates, and ongoing technical care.`,
         `- [About Us](${baseUrl}/about): Company leadership, mission, engineering culture, and client reviews.`,
         `- [Blog & Insights](${baseUrl}/blog): Technical guides covering SPF, DKIM, DMARC, IP warm-up, SMTP infrastructure, and web engineering.`,
         `- [Careers](${baseUrl}/careers): Open positions and application form for engineering, deliverability, and digital marketing roles.`,
@@ -673,7 +699,15 @@ app.get('/sitemap.xml', (req, res) => {
         xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
         const staticPages = [''];
         if (isPageVisible(config, 'about')) staticPages.push('about');
-        if (isPageVisible(config, 'services')) staticPages.push('services');
+        if (isPageVisible(config, 'services')) {
+            staticPages.push(
+                'services',
+                'services/email-marketing',
+                'services/web-development',
+                'services/php-database',
+                'services/domain-hosting'
+            );
+        }
         if (isPageVisible(config, 'careers')) staticPages.push('careers');
         if (isPageVisible(config, 'contact')) staticPages.push('contact');
         if (isPageVisible(config, 'blog')) staticPages.push('blog');
@@ -681,7 +715,8 @@ app.get('/sitemap.xml', (req, res) => {
 
         staticPages.forEach(p => {
             const loc = p ? `${baseUrl}/${p}` : `${baseUrl}/`;
-            xml += `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${p ? '0.8' : '1.0'}</priority>\n  </url>\n`;
+            const priority = !p ? '1.0' : (p.startsWith('services/') ? '0.9' : '0.8');
+            xml += `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>\n`;
         });
 
         if (!isPageVisible(config, 'blog')) {
