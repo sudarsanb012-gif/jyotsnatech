@@ -2004,7 +2004,10 @@ function initPromoBannerAndPopup() {
         document.body.prepend(bar);
 
         const header = document.getElementById('main-header');
-        if (header) header.style.top = '36px';
+        if (header) {
+          header.style.transitionProperty = 'transform, opacity, background-color, border-color, box-shadow';
+          header.style.top = '36px';
+        }
 
         if (hasActivePopup) {
           bar.querySelectorAll('.jt-promo-cta-btn').forEach(btn => {
