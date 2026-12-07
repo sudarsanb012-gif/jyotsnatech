@@ -749,7 +749,6 @@ function collectSitemapData(config, baseUrl, callback) {
         pages.push({ section: 'core', title: 'Contact Us', desc: 'Request a proposal, message our team, or find office contact details.', path: 'contact', file: 'contact.html', priority: '0.85', changefreq: 'monthly' });
     }
     pages.push(
-        { section: 'legal', title: 'HTML Sitemap', desc: 'Structured overview of all indexable pages, service hubs, and published articles.', path: 'sitemap', file: 'index.html', priority: '0.6', changefreq: 'weekly' },
         { section: 'legal', title: 'Privacy Policy', desc: 'Data handling practices, subscriber privacy standards, and compliance commitments.', path: 'privacy-policy', file: 'privacy-policy.html', priority: '0.5', changefreq: 'yearly' },
         { section: 'legal', title: 'Terms & Conditions', desc: 'Service terms, usage policies, and operational agreements.', path: 'terms-and-conditions', file: 'terms-and-conditions.html', priority: '0.5', changefreq: 'yearly' }
     );
@@ -790,7 +789,7 @@ app.get('/sitemap', (req, res) => {
             const siteName = (gen.siteName || '').trim() || 'Jyotsna Tech';
             const corePages = pages.filter(p => p.section === 'core');
             const servicePages = pages.filter(p => p.section === 'services');
-            const legalPages = pages.filter(p => p.section === 'legal' && p.path !== 'sitemap');
+            const legalPages = pages.filter(p => p.section === 'legal');
             const totalUrls = pages.length + articles.length;
 
             const renderCards = (items, badgeText, badgeClass) => items.map(item => `
@@ -824,9 +823,9 @@ app.get('/sitemap', (req, res) => {
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sitemap — ${escapeHtmlAttr(siteName)}</title>
-  <meta name="description" content="Complete HTML sitemap of ${escapeHtmlAttr(siteName)} pages, standalone engineering services, technical blog articles, and XML feeds."/>
-  <meta name="robots" content="index, follow"/>
+  <title>Sitemap Directory (Admin) — ${escapeHtmlAttr(siteName)}</title>
+  <meta name="description" content="Visual sitemap overview of ${escapeHtmlAttr(siteName)} indexed pages, standalone engineering services, technical blog articles, and XML feeds."/>
+  <meta name="robots" content="noindex, nofollow"/>
   <link rel="canonical" href="${escapeHtmlAttr(baseUrl + '/sitemap')}"/>
   <meta property="og:site_name" content="${escapeHtmlAttr(siteName)}"/>
   <meta name="application-name" content="${escapeHtmlAttr(siteName)}"/>
@@ -838,25 +837,25 @@ app.get('/sitemap', (req, res) => {
 <body class="font-sans text-slate-800 bg-[#FAF9F5] antialiased selection:bg-blue-600 selection:text-white svc-float-stage">
   <main id="main-content" class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
     <nav aria-label="Breadcrumb" class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-center">
-      <a href="/" class="text-blue-600 hover:text-indigo-600 font-bold">Home</a>
+      <a href="/admin/dashboard" class="text-blue-600 hover:text-indigo-600 font-bold">Admin Panel</a>
       <span class="mx-2 text-slate-300" aria-hidden="true">//</span>
-      <span class="text-slate-600">Sitemap</span>
+      <span class="text-slate-600">Sitemap Directory</span>
     </nav>
 
     <header class="holo-card bg-white/95 rounded-3xl border border-blue-200/80 shadow-xl p-6 sm:p-10">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/80">${escapeHtmlAttr(siteName)} // Site Directory</span>
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200/80">${escapeHtmlAttr(siteName)} // Admin Sitemap</span>
         <span class="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">${totalUrls} Indexed URLs</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2.5">Website Sitemap</h1>
-      <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">Structured directory of all public pages, service overviews, published articles, and crawler feeds on ${escapeHtmlAttr(siteName)}.</p>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">Structured backend directory of all public pages, service overviews, published articles, and crawler feeds on ${escapeHtmlAttr(siteName)}.</p>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <a href="/sitemap.xml" class="holo-btn-primary px-5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-2"><span>XML Sitemap</span><span aria-hidden="true">↗</span></a>
           <a href="/robots.txt" class="holo-btn-secondary px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-slate-300 text-slate-700 inline-flex items-center gap-2"><span>robots.txt</span></a>
           <a href="/llms.txt" class="holo-btn-secondary px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-slate-300 text-slate-700 inline-flex items-center gap-2"><span>llms.txt</span></a>
         </div>
-        <a href="/" class="text-xs font-bold text-blue-600 hover:underline">← Back to Home</a>
+        <a href="/admin/dashboard" class="text-xs font-bold text-blue-600 hover:underline">← Back to Admin Dashboard</a>
       </div>
     </header>
 
@@ -894,7 +893,7 @@ app.get('/sitemap', (req, res) => {
 </html>`;
 
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-            res.setHeader('X-Robots-Tag', 'index, follow');
+            res.setHeader('X-Robots-Tag', 'noindex, nofollow');
             res.send(html);
         });
     });
