@@ -1,9 +1,9 @@
 {
   "general": {
     "siteName": "Jyotsna Tech",
-    "tagline": "Strategic Email Marketing, Intelligent Automation & Digital Solutions",
-    "description": "High-throughput bare-metal cloud nodes, automated IP warming, and 99.99% inbox placement engineering for enterprise senders.",
-    "metaKeywords": "email marketing, smtp infrastructure, dmarc, automation, digital solutions",
+    "tagline": "Strategic Email Marketing, SMTP Infrastructure & Web Engineering",
+    "description": "Empowering businesses with strategic email marketing, dedicated SMTP infrastructure, web development, PHP & database solutions, and domain hosting.",
+    "metaKeywords": "Jyotsna Tech, email marketing, SMTP infrastructure, SPF DKIM DMARC, automation, web development, PHP database, domain hosting",
     "googleAnalyticsId": "",
     "maintenance": false,
     "contactForm": true,
@@ -33,26 +33,38 @@
     {
       "id": "linkedin",
       "label": "LinkedIn",
-      "url": "https://linkedin.com/company/test-updated",
+      "url": "https://linkedin.com/company/jyotsnatech",
+      "visible": true
+    },
+    {
+      "id": "x",
+      "label": "X / Twitter",
+      "url": "https://x.com/jyotsnatech",
       "visible": true
     },
     {
       "id": "github",
       "label": "GitHub",
       "url": "https://github.com/jyotsnatech",
-      "visible": false
+      "visible": true
+    },
+    {
+      "id": "youtube",
+      "label": "YouTube",
+      "url": "https://youtube.com/@jyotsnatech",
+      "visible": true
     }
   ],
   "contact": {
-    "address": "Test Office 123, Bhubaneswar",
+    "address": "Office No. 8/5, 2nd Floor, BMC Panchadeep Complex, Unit-4, Bhouma Nagar, Bhubaneswar, Odisha 751001, India",
     "campus": "BMC Panchadeep Complex, Bhubaneswar",
     "coords": "20.2830, 85.8390",
     "mapLink": "https://www.google.com/maps?q=JYOTSNATECH+DIGITALVENTURES+PRIVATE+LIMITED,+BMC+Panchadeep+Complex,+Unit-4,+Bhouma+Nagar,+Bhubaneswar,+Odisha+751001&output=embed",
     "showMap": true,
     "zoom": 15,
     "markerLabel": "Jyotsna Tech Engineering HQ",
-    "email": "hr-test@jyotsnatech.com",
-    "phone": "+91 98765 43210",
+    "email": "ops@jyotsnatech.com",
+    "phone": "+91 (0124) 489-3200",
     "nocPhone": "+91 (0124) 489-3299 (24/7 SRE NOC)"
   },
   "contactFormConfig": {
@@ -132,32 +144,32 @@
           "badge": "Key Pillar 01",
           "title": "Email Marketing",
           "description": "Enterprise bulk email campaigns, automated drip funnels, subscriber lifecycle nurturing, and precision segmentation delivering unmatched inbox placement and ROI.",
-          "footer": "High-Volume Scale",
-          "link": "/services"
+          "footer": "Email Marketing Solutions",
+          "link": "/services/email-marketing"
         },
         {
           "icon": "🎨",
           "badge": "Key Pillar 02",
           "title": "Website Design",
           "description": "High-converting responsive landing pages, conversion rate-optimized brand portals, dynamic lead-capture architecture, and seamless mobile UX designed to turn clicks into buyers.",
-          "footer": "Conversion Focused",
-          "link": "/services"
+          "footer": "Website Design & Development",
+          "link": "/services/web-development"
         },
         {
           "icon": "💾",
           "badge": "Key Pillar 03",
           "title": "PHP & Database",
           "description": "Custom PHP backend engineering, high-throughput MySQL/PostgreSQL databases, automated mail spooling queues, subscriber synchronization, and resilient API webhooks.",
-          "footer": "Custom Engineering",
-          "link": "/services"
+          "footer": "PHP & Database Solutions",
+          "link": "/services/php-database"
         },
         {
           "icon": "🌐",
           "badge": "Key Pillar 04",
           "title": "Domain & DNS",
           "description": "Domain registration, authoritative DNS management, SPF records, DKIM 2048-bit keys, DMARC alignment, MX configuration, and reputation warming protocols.",
-          "footer": "Reputation & Trust",
-          "link": "/services"
+          "footer": "Domain & Hosting Management",
+          "link": "/services/domain-hosting"
         }
       ]
     },

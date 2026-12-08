@@ -345,6 +345,12 @@ function applySiteConfigToHtml(html, pageName, config) {
                     '/services/php-database',
                     '/services/domain-hosting'
                 ];
+                const defaultServiceFooters = [
+                    'Email Marketing Solutions',
+                    'Website Design & Development',
+                    'PHP & Database Solutions',
+                    'Domain & Hosting Management'
+                ];
                 let href = rawHref
                     .replace(/^\/?index\.html(?:#.*)?$/i, (m) => '/' + (m.includes('#') ? m.slice(m.indexOf('#')) : ''))
                     .replace(/^\/?(about|services|blog|careers|contact)\.html(#.*)?$/i, '/$1$2')
@@ -352,10 +358,13 @@ function applySiteConfigToHtml(html, pageName, config) {
                     .replace(/^\/?services#web-development$/i, '/services/web-development')
                     .replace(/^\/?services#php-database$/i, '/services/php-database')
                     .replace(/^\/?services#infrastructure$/i, '/services/domain-hosting');
-                if (!href && defaultServicePaths[idx]) {
+                if ((!href || href === '/services') && defaultServicePaths[idx]) {
                     href = defaultServicePaths[idx];
                 }
-                const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(item.footer || 'Learn More')}</span><span class="${t.arrow} font-bold">→</span>`;
+                const genericFooters = new Set(['High-Volume Scale', 'Conversion Focused', 'Custom Engineering', 'Reputation & Trust', 'Learn More', '']);
+                const rawFooter = String(item.footer || '').trim();
+                const footerLabel = (genericFooters.has(rawFooter) && defaultServiceFooters[idx]) ? defaultServiceFooters[idx] : (rawFooter || 'Learn More');
+                const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(footerLabel)}</span><span class="${t.arrow} font-bold" aria-hidden="true">→</span>`;
                 const footerBlock = href
                     ? `<a href="${escapeHtmlAttr(href)}" class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between hover:opacity-80 transition">${footerInner}</a>`
                     : `<div class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between">${footerInner}</div>`;
@@ -450,12 +459,16 @@ function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
         html = html.replace(/https:\/\/jyotsnatech\.com/g, baseUrl);
 
         const isHiddenUtilityPage = pageName === 'coming-soon.html' || pageName === 'maintenance.html';
+        const isLegalPage = pageName === 'privacy-policy.html' || pageName === 'terms-and-conditions.html';
         if (!isHiddenUtilityPage) {
             html = applySiteConfigToHtml(html, pageName, config);
         }
 
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('X-Robots-Tag', isHiddenUtilityPage ? 'noindex, nofollow' : 'index, follow');
+        const robotsHeader = isHiddenUtilityPage
+            ? 'noindex, nofollow'
+            : (isLegalPage ? 'noindex, follow' : 'index, follow');
+        res.setHeader('X-Robots-Tag', robotsHeader);
         res.send(html);
     });
 }
@@ -736,14 +749,14 @@ function collectSitemapData(config, baseUrl, callback) {
             { section: 'services', title: 'Domain & Hosting Management', desc: 'DNS zone setup, SSL/TLS encryption, server tuning, and ongoing technical support.', path: 'services/domain-hosting', file: 'service-domain-hosting.html', priority: '0.9', changefreq: 'weekly' }
         );
     }
+    if (isPageVisible(config, 'careers')) {
+        pages.push({ section: 'core', title: 'Careers', desc: 'Open roles across email infrastructure, web engineering, and digital marketing.', path: 'careers', file: 'careers.html', priority: '0.85', changefreq: 'weekly' });
+    }
     if (isPageVisible(config, 'about')) {
         pages.push({ section: 'core', title: 'About Us', desc: 'Leadership team, engineering culture, company mission, and verified client testimonials.', path: 'about', file: 'about.html', priority: '0.8', changefreq: 'monthly' });
     }
     if (isPageVisible(config, 'blog')) {
         pages.push({ section: 'core', title: 'Blog & Insights', desc: 'Technical articles covering email deliverability, DNS security, SMTP, and web engineering.', path: 'blog', file: 'blog.html', priority: '0.85', changefreq: 'weekly' });
-    }
-    if (isPageVisible(config, 'careers')) {
-        pages.push({ section: 'core', title: 'Careers', desc: 'Open roles across email infrastructure, web engineering, and digital marketing.', path: 'careers', file: 'careers.html', priority: '0.8', changefreq: 'weekly' });
     }
     if (isPageVisible(config, 'contact')) {
         pages.push({ section: 'core', title: 'Contact Us', desc: 'Request a proposal, message our team, or find office contact details.', path: 'contact', file: 'contact.html', priority: '0.85', changefreq: 'monthly' });
@@ -907,7 +920,7 @@ app.get('/sitemap.xml', (req, res) => {
             let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
             xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 
-            pages.forEach(entry => {
+            pages.filter(entry => entry.section !== 'legal').forEach(entry => {
                 const lastmodTag = entry.lastmod ? `\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>` : '';
                 xml += `  <url>\n    <loc>${escapeXml(entry.loc)}</loc>${lastmodTag}\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>\n`;
             });

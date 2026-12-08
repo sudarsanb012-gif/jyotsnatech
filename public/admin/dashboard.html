@@ -12,7 +12,7 @@
     <link rel="icon" href="/favicon.png?v=logo_webp_20261204" type="image/png">
     <link rel="apple-touch-icon" href="/admin/icon-192.png?v=logo_webp_20261204">
     <link rel="manifest" href="/admin/manifest.webmanifest">
-    <link rel="stylesheet" href="admin.css?v=fix_layout_20261124">
+    <link rel="stylesheet" href="admin.css?v=20261208">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
@@ -20,7 +20,8 @@
 <body class="admin-layout" style="opacity:0; transition:opacity 0.2s ease;">
 
     <!-- Sidebar -->
-    <aside class="sidebar">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleAdminSidebar(false)"></div>
+    <aside class="sidebar" id="adminSidebar">
         <!-- Top: Sidebar Brand Lockup -->
         <a class="sidebar-brand" href="/" target="_blank" rel="noopener" title="Open Live Site (jyotsnatech.com)">
             <img src="/logo.webp" alt="Jyotsna Tech Logo" style="height:34px; width:auto; object-fit:contain;" />
@@ -157,9 +158,14 @@
     <!-- Main Content -->
     <div class="main-content">
         <header class="topbar">
-            <div>
-                <div class="topbar-page-title" id="topbarTitle">Dashboard Overview</div>
-                <div class="topbar-breadcrumb">Jyotsna Tech / Admin / <span id="topbarBreadcrumb">Overview</span></div>
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" id="adminMobileMenuBtn" onclick="toggleAdminSidebar()" aria-label="Open navigation menu">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <div>
+                    <div class="topbar-page-title" id="topbarTitle">Dashboard Overview</div>
+                    <div class="topbar-breadcrumb">Jyotsna Tech / Admin / <span id="topbarBreadcrumb">Overview</span></div>
+                </div>
             </div>
             <div class="topbar-right">
                 <div class="topbar-status">
@@ -168,6 +174,10 @@
                 </div>
                 <button class="icon-btn" onclick="refreshCurrentSection()" title="Reload data">
                     <span class="material-symbols-outlined">refresh</span>
+                </button>
+                <button type="button" class="topbar-logout-btn" onclick="handleLogout()" title="Log out of admin panel">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span>Logout</span>
                 </button>
             </div>
         </header>
@@ -1905,7 +1915,17 @@
             });
         });
 
+        function toggleAdminSidebar(forceOpen) {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar) return;
+            const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', nextOpen);
+            if (overlay) overlay.classList.toggle('active', nextOpen);
+        }
+
         function switchSection(secId) {
+            toggleAdminSidebar(false);
             currentSection = secId;
             document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
             const activeBtn = document.querySelector(`.nav-item[data-section="${secId}"]`);
