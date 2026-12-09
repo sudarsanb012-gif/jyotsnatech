@@ -403,7 +403,7 @@ db.serialize(() => {
             const defaultPassword = 'admin123';
             const salt = bcrypt.genSaltSync(10);
             const hash = bcrypt.hashSync(defaultPassword, salt);
-            db.run('INSERT INTO users (email, password, name) VALUES (?, ?, ?)', [defaultEmail, hash, 'Jyotsna Tech SRE Admin']);
+            db.run('INSERT INTO users (email, password, name) VALUES (?, ?, ?)', [defaultEmail, hash, 'Jyotsnatech SRE Admin']);
             console.log('Seeded default admin user: admin@jyotsnatech.com / admin123');
         }
     });
@@ -461,7 +461,7 @@ db.serialize(() => {
                 stmt.run([s.title, s.description, s.icon_svg, s.features, s.display_order]);
             });
             stmt.finalize();
-            console.log('Seeded default services for Jyotsna Tech');
+            console.log('Seeded default services for Jyotsnatech');
         }
     });
 
@@ -469,9 +469,9 @@ db.serialize(() => {
     db.run(`UPDATE team SET image_url = '' WHERE image_url LIKE '%unsplash%'`);
 
     // Migrate blog author away from removed placeholder
-    db.run(`UPDATE blog_posts SET author = 'Jyotsna Tech Editorial' WHERE author = 'Rajeshwar Sharma'`);
+    db.run(`UPDATE blog_posts SET author = 'Jyotsnatech Editorial' WHERE author = 'Rajeshwar Sharma'`);
 
-    // Replace earlier dummy seed with verified Jyotsnatech DigitalVentures founders only
+    // Replace earlier dummy seed with verified Jyotsnatech Digitalventure founders only
     db.run(`DELETE FROM team WHERE name IN ('Rajeshwar Sharma', 'Priya Mukherjee', 'Vikramaditya Sengupta', 'Ananya Deshmukh')`, () => {
         db.get('SELECT COUNT(*) as count FROM team', (err, row) => {
             if (!err && row && row.count === 0) {
@@ -479,21 +479,21 @@ db.serialize(() => {
                     {
                         name: 'Sudarsan Behera',
                         role: 'Founder & CEO',
-                        company: 'Jyotsnatech DigitalVentures Pvt. Ltd.',
+                        company: 'Jyotsnatech Digitalventure Pvt. Ltd.',
                         phone: '+91 7008054220',
                         website: 'https://jyotsnatechdigitalventures.com/',
                         bio: 'Driving business vision, digital communications architecture, and client growth across email marketing and web platforms.',
                         image_url: '',
                         pov_pre_heading: "Founder's POV",
                         pov_title: 'Dependable Digital Growth',
-                        pov_text: 'At Jyotsnatech DigitalVentures, our focus is simple: deliver dependable email communication, resilient web systems, and measurable digital growth that businesses can count on every day.',
+                        pov_text: 'At Jyotsnatech Digitalventure, our focus is simple: deliver dependable email communication, resilient web systems, and measurable digital growth that businesses can count on every day.',
                         display_order: 1,
                         is_founder: 1
                     },
                     {
                         name: 'Samir Kumar Behera',
                         role: 'Co-Founder & CFO',
-                        company: 'Jyotsnatech DigitalVentures Pvt. Ltd.',
+                        company: 'Jyotsnatech Digitalventure Pvt. Ltd.',
                         phone: '+91 9040903066',
                         website: 'https://jyotsnatechdigitalventures.com/',
                         bio: 'Leading financial strategy, client partnerships, and sustainable digital infrastructure scale.',
@@ -511,7 +511,7 @@ db.serialize(() => {
                     stmt.run([t.name, t.role, t.company, t.phone, t.website, t.bio, t.image_url, t.pov_pre_heading, t.pov_title, t.pov_text, t.display_order, t.is_founder]);
                 });
                 stmt.finalize();
-                console.log('Seeded Jyotsnatech DigitalVentures founders in team table');
+                console.log('Seeded Jyotsnatech Digitalventure founders in team table');
             }
         });
     });
@@ -523,7 +523,7 @@ db.serialize(() => {
                 {
                     author_name: 'Devendra Kothari',
                     author_role: 'Chief Technology Officer, FinScale Global',
-                    quote: 'Jyotsna Tech transformed our mission-critical transactional email delivery. Migrating 35 million OTPs and statements per month to their private MTA lowered our spam rates to virtually zero.',
+                    quote: 'Jyotsnatech transformed our mission-critical transactional email delivery. Migrating 35 million OTPs and statements per month to their private MTA lowered our spam rates to virtually zero.',
                     rating: 5,
                     author_image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
                     published: 1,
@@ -532,7 +532,7 @@ db.serialize(() => {
                 {
                     author_name: 'Sarah Lindqvist',
                     author_role: 'Head of Growth Engineering, OmniRetail SaaS',
-                    quote: 'After Google & Yahoo enforced DMARC in 2024, our primary domain lost 30% inbox placement overnight. Jyotsna Tech fixed our alignment, warmed 12 dedicated IPs, and restored 99.8% inbox rates within 14 days.',
+                    quote: 'After Google & Yahoo enforced DMARC in 2024, our primary domain lost 30% inbox placement overnight. Jyotsnatech fixed our alignment, warmed 12 dedicated IPs, and restored 99.8% inbox rates within 14 days.',
                     rating: 5,
                     author_image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
                     published: 1,
@@ -577,6 +577,89 @@ db.serialize(() => {
             console.log('Seeded default blog article');
         }
     });
+
+    // Ensure existing SQLite / Turso brand naming and service links stay synchronized
+    const normalizeBrandString = (val) => {
+        if (typeof val !== 'string' || !val) return val;
+        const masks = [];
+        const mask = (s) => { masks.push(s); return `__BMASK_${masks.length - 1}__`; };
+        let out = val
+            .replace(/https?:\/\/[^\s"'<>)]+/gi, mask)
+            .replace(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi, mask)
+            .replace(/@jyotsnatech\b/gi, mask)
+            .replace(/JYOTSNATECH\+DIGITALVENTURES\+PRIVATE\+LIMITED/g, mask);
+        out = out
+            .replace(/JYOTSNA\s+TECH/g, 'JYOTSNATECH')
+            .replace(/Jyotsna\s+Tech/g, 'Jyotsnatech')
+            .replace(/JyotsnaTech/g, 'Jyotsnatech')
+            .replace(/DIGITAL\s+VENTURES?/g, 'DIGITALVENTURE')
+            .replace(/Digital\s*Ventures?/gi, (m) => (m[0] === 'D' ? 'Digitalventure' : 'digitalventure'));
+        return out.replace(/__BMASK_(\d+)__/g, (_, i) => masks[Number(i)]);
+    };
+
+    const normalizeDeep = (input) => {
+        if (typeof input === 'string') return normalizeBrandString(input);
+        if (Array.isArray(input)) return input.map(normalizeDeep);
+        if (input && typeof input === 'object') {
+            const copy = {};
+            for (const [k, v] of Object.entries(input)) copy[k] = normalizeDeep(v);
+            return copy;
+        }
+        return input;
+    };
+
+    db.all("SELECT key, value FROM settings WHERE key IN ('general', 'homeContent', 'contact', 'promo')", (sErr, rows) => {
+        if (sErr || !Array.isArray(rows)) return;
+        const defaultServicePaths = [
+            '/services/email-marketing',
+            '/services/web-development',
+            '/services/php-database',
+            '/services/domain-hosting'
+        ];
+        rows.forEach(r => {
+            if (!r || !r.value) return;
+            try {
+                const parsed = JSON.parse(r.value);
+                let normalized = normalizeDeep(parsed);
+                if (r.key === 'homeContent' && normalized && normalized.pillars && Array.isArray(normalized.pillars.items)) {
+                    normalized.pillars.items = normalized.pillars.items.map((item, idx) => {
+                        if (!item || typeof item !== 'object') return item;
+                        const nextLink = (!item.link || item.link === '/services') && defaultServicePaths[idx]
+                            ? defaultServicePaths[idx]
+                            : item.link;
+                        return { ...item, link: nextLink };
+                    });
+                }
+                const nextJson = JSON.stringify(normalized);
+                if (nextJson !== r.value) {
+                    db.run('UPDATE settings SET value = ? WHERE key = ?', [nextJson, r.key]);
+                }
+            } catch (_) {}
+        });
+    });
+
+    db.all('SELECT id, company, pov_text FROM team', (tErr, tRows) => {
+        if (tErr || !Array.isArray(tRows)) return;
+        tRows.forEach(row => {
+            const nextCompany = normalizeBrandString(row.company || '');
+            const nextPov = normalizeBrandString(row.pov_text || '');
+            if (nextCompany !== (row.company || '') || nextPov !== (row.pov_text || '')) {
+                db.run('UPDATE team SET company = ?, pov_text = ? WHERE id = ?', [nextCompany, nextPov, row.id]);
+            }
+        });
+    });
+
+    db.all('SELECT id, quote FROM testimonials', (qErr, qRows) => {
+        if (qErr || !Array.isArray(qRows)) return;
+        qRows.forEach(row => {
+            const nextQuote = normalizeBrandString(row.quote || '');
+            if (nextQuote !== (row.quote || '')) {
+                db.run('UPDATE testimonials SET quote = ? WHERE id = ?', [nextQuote, row.id]);
+            }
+        });
+    });
+
+    db.run(`UPDATE blog_posts SET author = 'Jyotsnatech Editorial' WHERE author LIKE '%Jyotsna Tech%'`);
 });
 
 module.exports = db;

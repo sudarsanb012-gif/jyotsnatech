@@ -332,7 +332,7 @@ router.post('/newsletter', formRateLimiter, (req, res) => {
                 const activeToken = (row && row.unsubscribe_token) || token;
                 res.json({
                     success: true,
-                    message: 'Thank you for subscribing to updates from Jyotsna Tech Digital Ventures.',
+                    message: 'Thank you for subscribing to updates from Jyotsnatech Digitalventure.',
                     unsubscribeUrl: `/api/newsletter/unsubscribe?email=${encodeURIComponent(cleanEmail)}&token=${encodeURIComponent(activeToken)}`
                 });
             });
@@ -367,9 +367,9 @@ router.get('/newsletter/unsubscribe', (req, res) => {
                     : res.status(404).send('Subscription record not found or invalid token.');
             }
             if (wantsJson) {
-                return res.json({ success: true, message: 'You have been unsubscribed from Jyotsna Tech mailing updates.' });
+                return res.json({ success: true, message: 'You have been unsubscribed from Jyotsnatech mailing updates.' });
             }
-            res.send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Unsubscribed | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f8fbff;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:16px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:22px;">Unsubscribed</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.6;"><strong>${cleanEmail.replace(/[<>&"']/g, '')}</strong> has been unsubscribed from Jyotsna Tech updates.</p><a href="/blog" style="display:inline-block;padding:10px 20px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:600;">Return to Blog</a></div></body></html>`);
+            res.send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Unsubscribed | Jyotsnatech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f8fbff;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:16px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:22px;">Unsubscribed</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.6;"><strong>${cleanEmail.replace(/[<>&"']/g, '')}</strong> has been unsubscribed from Jyotsnatech updates.</p><a href="/blog" style="display:inline-block;padding:10px 20px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:10px;font-size:13px;font-weight:600;">Return to Blog</a></div></body></html>`);
         }
     );
 });
@@ -668,7 +668,7 @@ router.post('/admin/blog', requireAuth, (req, res) => {
     const insertPost = () => {
         db.run(
             `INSERT INTO blog_posts (title, slug, excerpt, content, author, tag, read_time, image_url, is_featured, show_on_home, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [title, slug, excerpt || '', content || '', author || 'Jyotsna Tech', tag || 'Email Marketing', read_time || '5 min read', image_url || '', featuredFlag, homeFlag, published ? 1 : 0],
+            [title, slug, excerpt || '', content || '', author || 'Jyotsnatech', tag || 'Email Marketing', read_time || '5 min read', image_url || '', featuredFlag, homeFlag, published ? 1 : 0],
             function (err) {
                 if (err) {
                     if (err.message && err.message.includes('UNIQUE constraint failed: blog_posts.slug')) {

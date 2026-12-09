@@ -1,10 +1,10 @@
-# Jyotsna Tech Digital Ventures
+# Jyotsnatech Digitalventure
 
 > Strategic email marketing, dedicated SMTP infrastructure, email deliverability engineering, custom web design & development, PHP & database architecture, and managed domain & hosting solutions.
 
 ## Core Pages
 
-- [Home](https://jyotsnatech.com/): Overview of Jyotsna Tech Digital Ventures engineering capabilities, service pillars, client outcomes, and latest articles.
+- [Home](https://jyotsnatech.com/): Overview of Jyotsnatech Digitalventure engineering capabilities, service pillars, client outcomes, and latest articles.
 - [Services](https://jyotsnatech.com/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.
 - [Email Marketing & Delivery Solutions](https://jyotsnatech.com/services/email-marketing): Bulk email marketing, SMTP relay infrastructure, automation workflows, SPF/DKIM/DMARC authentication, dedicated IP rotation, and analytics.
 - [Website Design & Development](https://jyotsnatech.com/services/web-development): Custom responsive business websites engineered for speed, accessibility, conversion, and search visibility.

@@ -273,13 +273,13 @@ function initPrivacyModal() {
   if (!document.querySelector('footer, .open-privacy-trigger, .open-terms-trigger, #open-privacy-btn, #open-terms-btn')) return;
   buildFloatingLegalModal({
     modalId: 'privacy-modal',
-    title: 'Jyotsna Tech Privacy Policy',
+    title: 'Jyotsnatech Privacy Policy',
     badgeColor: '#3e55b1',
     closeBtnId: 'close-privacy-modal',
     ackBtnId: 'ack-privacy-modal',
     urlPath: '/privacy-policy',
     fallbackHtml: `
-      <p class="font-semibold text-slate-800">Effective Date: January 1, 2026 &bull; Jyotsna Tech Digital Ventures Pvt. Ltd.</p>
+      <p class="font-semibold text-slate-800">Effective Date: January 1, 2026 &bull; Jyotsnatech Digitalventure Pvt. Ltd.</p>
       <p>We collect only the information necessary to review project enquiries, provision email delivery infrastructure, build requested web solutions, and evaluate career applications. Subscriber lists, domain credentials, and candidate records are never sold or leased to third parties.</p>
     `
   });
@@ -293,7 +293,7 @@ function initPrivacyModal() {
     urlPath: '/terms-and-conditions',
     fallbackHtml: `
       <p class="font-semibold text-slate-800">Service Scope &amp; Acceptable Communication</p>
-      <p>All bulk email, SMTP infrastructure, web engineering, and consulting services provided by Jyotsna Tech Digital Ventures Pvt. Ltd. support permission-based communication compliant with applicable anti-spam regulations and ISP sender standards.</p>
+      <p>All bulk email, SMTP infrastructure, web engineering, and consulting services provided by Jyotsnatech Digitalventure Pvt. Ltd. support permission-based communication compliant with applicable anti-spam regulations and ISP sender standards.</p>
     `
   });
 
@@ -2710,7 +2710,7 @@ function initServiceFloatingModal() {
         'Dedicated SMTP & IP isolation so your sending reputation stays protected as volume grows.',
         'Clear performance visibility across delivery, opens, clicks, and bounce hygiene.'
       ],
-      howWeHelp: 'Jyotsna Tech handles your entire email setup—from configuring dedicated SMTP relays, DNS authentication records, and warm-up pacing to designing responsive campaigns and automation workflows tailored to your audience.',
+      howWeHelp: 'Jyotsnatech handles your entire email setup—from configuring dedicated SMTP relays, DNS authentication records, and warm-up pacing to designing responsive campaigns and automation workflows tailored to your audience.',
       ctaLabel: 'Discuss Email Marketing Requirements'
     },
     '/services/web-development': {
@@ -2729,7 +2729,7 @@ function initServiceFloatingModal() {
         'SEO-friendly page structure, semantic headings, and schema markup for better search visibility.',
         'Conversion-focused service sections and clear enquiry flows that turn traffic into real leads.'
       ],
-      howWeHelp: 'Jyotsna Tech designs and builds custom business websites around your brand identity—structuring clean visual interfaces, lightweight optimized assets, accessible navigation, and ready-to-convert contact workflows.',
+      howWeHelp: 'Jyotsnatech designs and builds custom business websites around your brand identity—structuring clean visual interfaces, lightweight optimized assets, accessible navigation, and ready-to-convert contact workflows.',
       ctaLabel: 'Discuss Website Design & Development'
     },
     '/services/php-database': {
@@ -2748,7 +2748,7 @@ function initServiceFloatingModal() {
         'Custom admin dashboards to manage content, enquiries, team updates, and uploads safely.',
         'Reliable API and webhook integrations connecting your website with CRM or SMTP systems.'
       ],
-      howWeHelp: 'Jyotsna Tech architects and develops custom PHP modules, database integrations, and administrative portals—ensuring your backend data stays accurate, backed up, and easy for your team to manage.',
+      howWeHelp: 'Jyotsnatech architects and develops custom PHP modules, database integrations, and administrative portals—ensuring your backend data stays accurate, backed up, and easy for your team to manage.',
       ctaLabel: 'Discuss PHP & Database Requirements'
     },
     '/services/domain-hosting': {
@@ -2767,7 +2767,7 @@ function initServiceFloatingModal() {
         'Stable server configuration tuned for availability, asset compression, and smooth traffic handling.',
         'Smooth zero-downtime migrations and ongoing technical maintenance as your needs evolve.'
       ],
-      howWeHelp: 'Jyotsna Tech handles domain setup, DNS administration, hosting environment configuration, SSL provisioning, and continuous technical care so your online infrastructure runs smoothly without guesswork.',
+      howWeHelp: 'Jyotsnatech handles domain setup, DNS administration, hosting environment configuration, SSL provisioning, and continuous technical care so your online infrastructure runs smoothly without guesswork.',
       ctaLabel: 'Request Domain & Hosting Support'
     }
   };
@@ -2840,7 +2840,7 @@ function initServiceFloatingModal() {
             <ul class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${benefitsList}</ul>
           </div>
           <div class="space-y-2 mb-7">
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">How Jyotsna Tech Helps You</h3>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">How Jyotsnatech Helps You</h3>
             <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${data.howWeHelp}</p>
           </div>
           <div class="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3765,7 +3765,7 @@ function initWebMCPTools() {
   const tools = [
     {
       name: 'list_services',
-      description: 'List active email marketing, SMTP infrastructure, web development, PHP/database, and hosting services offered by Jyotsna Tech Digital Ventures.',
+      description: 'List active email marketing, SMTP infrastructure, web development, PHP/database, and hosting services offered by Jyotsnatech Digitalventure.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -3823,7 +3823,7 @@ function initWebMCPTools() {
     },
     {
       name: 'list_open_positions',
-      description: 'List current open career roles and hiring opportunities at Jyotsna Tech Digital Ventures.',
+      description: 'List current open career roles and hiring opportunities at Jyotsnatech Digitalventure.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -3847,7 +3847,7 @@ function initWebMCPTools() {
     },
     {
       name: 'get_company_contact_info',
-      description: 'Get public contact details, office locations, and visible social links for Jyotsna Tech Digital Ventures.',
+      description: 'Get public contact details, office locations, and visible social links for Jyotsnatech Digitalventure.',
       inputSchema: {
         type: 'object',
         properties: {},
@@ -3861,7 +3861,7 @@ function initWebMCPTools() {
           content: [{
             type: 'text',
             text: JSON.stringify({
-              siteName: (s.general && s.general.siteName) || 'Jyotsna Tech Digital Ventures',
+              siteName: (s.general && s.general.siteName) || 'Jyotsnatech Digitalventure',
               contact: s.contact || {},
               locations: s.locations || [],
               socials: (s.socials || []).filter((item) => item && item.visible !== false)

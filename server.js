@@ -124,7 +124,7 @@ function isPageVisible(config, pageKey) {
 }
 
 function sendPageUnavailable(res) {
-    return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Page Unavailable | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;padding:20px;"><div style="max-width:460px;width:100%;background:#fff;padding:36px 32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;box-shadow:0 20px 40px -15px rgba(15,23,42,0.08);"><h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:#0f172a;">Page Unavailable</h1><p style="margin:0 0 22px;color:#475569;font-size:14px;line-height:1.6;">This page is currently unavailable or hidden by the site administrator.</p><a href="/" style="display:inline-block;padding:11px 24px;background:#2563eb;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:700;">Return to Home</a></div></body></html>`);
+    return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Page Unavailable | Jyotsnatech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;padding:20px;"><div style="max-width:460px;width:100%;background:#fff;padding:36px 32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;box-shadow:0 20px 40px -15px rgba(15,23,42,0.08);"><h1 style="margin:0 0 12px;font-size:24px;font-weight:800;color:#0f172a;">Page Unavailable</h1><p style="margin:0 0 22px;color:#475569;font-size:14px;line-height:1.6;">This page is currently unavailable or hidden by the site administrator.</p><a href="/" style="display:inline-block;padding:11px 24px;background:#2563eb;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:700;">Return to Home</a></div></body></html>`);
 }
 
 app.use((req, res, next) => {
@@ -165,15 +165,25 @@ app.use((req, res, next) => {
     });
 });
 
+function normalizeDisplayBrand(str) {
+    if (typeof str !== 'string' || !str) return str;
+    return str
+        .replace(/JYOTSNA\s+TECH/g, 'JYOTSNATECH')
+        .replace(/Jyotsna\s+Tech/g, 'Jyotsnatech')
+        .replace(/JyotsnaTech/g, 'Jyotsnatech')
+        .replace(/DIGITAL\s+VENTURES?/g, 'DIGITALVENTURE')
+        .replace(/Digital\s*Ventures?/gi, (m) => (m[0] === 'D' ? 'Digitalventure' : 'digitalventure'));
+}
+
 function applySiteConfigToHtml(html, pageName, config) {
     const gen = (config && config.general) || {};
     const vis = (config && config.pageVisibility) || {};
 
     // 1. Apply General Configuration (Site Name, Tagline, Meta Description, Meta Keywords, Analytics)
-    const siteName = (gen.siteName || '').trim();
-    const tagline = (gen.tagline || '').trim();
-    const description = (gen.description || '').trim();
-    const metaKeywords = (gen.metaKeywords || '').trim();
+    const siteName = normalizeDisplayBrand((gen.siteName || '').trim());
+    const tagline = normalizeDisplayBrand((gen.tagline || '').trim());
+    const description = normalizeDisplayBrand((gen.description || '').trim());
+    const metaKeywords = normalizeDisplayBrand((gen.metaKeywords || '').trim());
     const gaId = (gen.googleAnalyticsId || '').trim();
 
     if (siteName) {
@@ -182,7 +192,7 @@ function applySiteConfigToHtml(html, pageName, config) {
             html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(fullTitle)}</title>`);
         } else {
             html = html.replace(/<title>([\s\S]*?)<\/title>/i, (m, inner) => {
-                const updatedInner = inner.replace(/Jyotsna Tech/gi, siteName);
+                const updatedInner = inner.replace(/Jyotsnatech|Jyotsna\s*Tech/gi, siteName);
                 return `<title>${updatedInner}</title>`;
             });
         }
@@ -191,18 +201,19 @@ function applySiteConfigToHtml(html, pageName, config) {
         html = html.replace(/<meta\s+name=["']apple-mobile-web-app-title["'][^>]*>/i, `<meta name="apple-mobile-web-app-title" content="${escapeHtmlAttr(siteName)}"/>`);
     }
 
+    // Preserve distinct per-page meta descriptions & keywords on subpages for cleaner Google Sitelinks
     if (description) {
-        if (/<meta\s+name=["']description["'][^>]*>/i.test(html)) {
+        if (pageName === 'index.html' && /<meta\s+name=["']description["'][^>]*>/i.test(html)) {
             html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeHtmlAttr(description)}"/>`);
-        } else {
+        } else if (!/<meta\s+name=["']description["'][^>]*>/i.test(html)) {
             html = html.replace(/<\/head>/i, `  <meta name="description" content="${escapeHtmlAttr(description)}"/>\n</head>`);
         }
     }
 
     if (metaKeywords) {
-        if (/<meta\s+name=["']keywords["'][^>]*>/i.test(html)) {
+        if (pageName === 'index.html' && /<meta\s+name=["']keywords["'][^>]*>/i.test(html)) {
             html = html.replace(/<meta\s+name=["']keywords["'][^>]*>/i, `<meta name="keywords" content="${escapeHtmlAttr(metaKeywords)}"/>`);
-        } else {
+        } else if (!/<meta\s+name=["']keywords["'][^>]*>/i.test(html)) {
             html = html.replace(/<\/head>/i, `  <meta name="keywords" content="${escapeHtmlAttr(metaKeywords)}"/>\n</head>`);
         }
     }
@@ -346,7 +357,7 @@ function applySiteConfigToHtml(html, pageName, config) {
                     '/services/domain-hosting'
                 ];
                 const defaultServiceFooters = [
-                    'Email Marketing Solutions',
+                    'Email Marketing & Delivery Solutions',
                     'Website Design & Development',
                     'PHP & Database Solutions',
                     'Domain & Hosting Management'
@@ -361,9 +372,15 @@ function applySiteConfigToHtml(html, pageName, config) {
                 if ((!href || href === '/services') && defaultServicePaths[idx]) {
                     href = defaultServicePaths[idx];
                 }
-                const genericFooters = new Set(['High-Volume Scale', 'Conversion Focused', 'Custom Engineering', 'Reputation & Trust', 'Learn More', '']);
+                const genericFooters = new Set(['High-Volume Scale', 'Conversion Focused', 'Custom Engineering', 'Reputation & Trust', 'Email Marketing Solutions', 'Learn More', '']);
                 const rawFooter = String(item.footer || '').trim();
                 const footerLabel = (genericFooters.has(rawFooter) && defaultServiceFooters[idx]) ? defaultServiceFooters[idx] : (rawFooter || 'Learn More');
+                const shortDefaultTitles = new Set(['Email Marketing', 'Website Design', 'PHP & Database', 'Domain & DNS']);
+                const rawPillarTitle = String(item.title || '').trim();
+                const pillarTitle = (shortDefaultTitles.has(rawPillarTitle) && defaultServiceFooters[idx]) ? defaultServiceFooters[idx] : rawPillarTitle;
+                const headingHtml = href
+                    ? `<a href="${escapeHtmlAttr(href)}" class="hover:opacity-80 transition-colors">${escapeHtmlAttr(pillarTitle)}</a>`
+                    : escapeHtmlAttr(pillarTitle);
                 const footerInner = `<span class="text-xs font-bold ${t.foot}">${escapeHtmlAttr(footerLabel)}</span><span class="${t.arrow} font-bold" aria-hidden="true">→</span>`;
                 const footerBlock = href
                     ? `<a href="${escapeHtmlAttr(href)}" class="pt-6 mt-6 border-t ${t.divider} flex items-center justify-between hover:opacity-80 transition">${footerInner}</a>`
@@ -373,7 +390,7 @@ function applySiteConfigToHtml(html, pageName, config) {
                     <div>
                         <div class="w-14 h-14 rounded-2xl ${t.iconBg} flex items-center justify-center text-2xl font-bold mb-5 shadow-xs overflow-hidden">${iconHtml}</div>
                         <span class="text-[10px] font-bold uppercase tracking-wider ${t.badge} px-2.5 py-1 rounded-full border">${escapeHtmlAttr(item.badge || `Key Pillar 0${idx + 1}`)}</span>
-                        <h3 class="text-xl font-bold text-slate-900 mt-3 mb-2">${escapeHtmlAttr(item.title)}</h3>
+                        <h3 class="text-xl font-bold text-slate-900 mt-3 mb-2">${headingHtml}</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">${escapeHtmlAttr(item.description || '')}</p>
                     </div>
                     ${footerBlock}
@@ -389,10 +406,10 @@ function applySiteConfigToHtml(html, pageName, config) {
             const ytMatch = videoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
             if (ytMatch && ytMatch[1]) {
                 const ytId = escapeHtmlAttr(ytMatch[1]);
-                const aboutMediaHtml = `<div class="relative w-full aspect-video rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950 border border-blue-200/70 shadow-2xl"><iframe id="about-yt-player" data-yt-id="${ytId}" src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0" title="Jyotsna Tech Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="w-full h-full border-0"></iframe></div>`;
+                const aboutMediaHtml = `<div class="relative w-full aspect-video rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-950 border border-blue-200/70 shadow-2xl"><iframe id="about-yt-player" data-yt-id="${ytId}" src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&loop=1&playlist=${ytId}&playsinline=1&rel=0" title="Jyotsnatech Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="w-full h-full border-0"></iframe></div>`;
                 html = html.replace(/<!-- HOME_ABOUT_MEDIA_START -->[\s\S]*?<!-- HOME_ABOUT_MEDIA_END -->/, `<!-- HOME_ABOUT_MEDIA_START -->\n${aboutMediaHtml}\n<!-- HOME_ABOUT_MEDIA_END -->`);
 
-                const reelBodyHtml = `<div class="bg-slate-950 aspect-video w-full"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" title="Jyotsna Tech Showreel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="w-full h-full border-0"></iframe></div>`;
+                const reelBodyHtml = `<div class="bg-slate-950 aspect-video w-full"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" title="Jyotsnatech Showreel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen class="w-full h-full border-0"></iframe></div>`;
                 html = html.replace(/<!-- HOME_REEL_BODY_START -->[\s\S]*?<!-- HOME_REEL_BODY_END -->/, `<!-- HOME_REEL_BODY_START -->\n${reelBodyHtml}\n<!-- HOME_REEL_BODY_END -->`);
             } else {
                 const safeVideoUrl = escapeHtmlAttr(videoUrl);
@@ -541,7 +558,7 @@ app.get('/blog/:slug', (req, res) => {
                 templatePath = path.join(__dirname, 'article.html');
             }
             if (!post || !fs.existsSync(templatePath)) {
-                return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Article Not Found | Jyotsna Tech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:24px;">Article Not Found</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;">The requested article could not be found or has not been published yet.</p><a href="/blog" style="display:inline-block;padding:10px 22px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:600;">Browse Insights</a></div></body></html>`);
+                return res.status(404).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Article Not Found | Jyotsnatech</title><meta name="viewport" content="width=device-width,initial-scale=1"/></head><body style="font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F8FBFF;color:#1e293b;margin:0;"><div style="max-width:460px;background:#fff;padding:32px;border-radius:20px;border:1px solid #e2e8f0;text-align:center;"><h1 style="margin:0 0 12px;font-size:24px;">Article Not Found</h1><p style="margin:0 0 20px;color:#475569;font-size:14px;">The requested article could not be found or has not been published yet.</p><a href="/blog" style="display:inline-block;padding:10px 22px;background:#3e55b1;color:#fff;text-decoration:none;border-radius:12px;font-size:13px;font-weight:600;">Browse Insights</a></div></body></html>`);
             }
 
             const { baseUrl } = resolveRequestAuthority(req);
@@ -556,8 +573,8 @@ app.get('/blog/:slug', (req, res) => {
                 description: post.excerpt || '',
                 image: [rawImage],
                 datePublished: publishedIso || undefined,
-                author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures' },
-                publisher: { '@type': 'Organization', name: 'Jyotsna Tech Digital Ventures', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` } },
+                author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'Jyotsnatech Digitalventure' },
+                publisher: { '@type': 'Organization', name: 'Jyotsnatech Digitalventure', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` } },
                 mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl }
             };
             const breadcrumbSchema = {
@@ -577,7 +594,7 @@ app.get('/blog/:slug', (req, res) => {
                 .replace(/__ARTICLE_URL__/g, escapeHtmlAttr(articleUrl))
                 .replace(/__ARTICLE_IMAGE__/g, escapeHtmlAttr(rawImage))
                 .replace(/__ARTICLE_TAG__/g, escapeHtmlAttr(post.tag || 'Insights'))
-                .replace(/__ARTICLE_AUTHOR__/g, escapeHtmlAttr(post.author || 'Jyotsna Tech'))
+                .replace(/__ARTICLE_AUTHOR__/g, escapeHtmlAttr(post.author || 'Jyotsnatech'))
                 .replace(/__ARTICLE_READTIME__/g, escapeHtmlAttr(post.read_time || ''))
                 .replace(/__ARTICLE_DATE__/g, escapeHtmlAttr(post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : ''))
                 .replace('__ARTICLE_BODY__', post.content || '')
@@ -613,13 +630,13 @@ function resolveRequestAuthority(req) {
 app.get('/llms.txt', (req, res) => {
     const { baseUrl } = resolveRequestAuthority(req);
     const md = [
-        '# Jyotsna Tech Digital Ventures',
+        '# Jyotsnatech Digitalventure',
         '',
         '> Strategic email marketing, dedicated SMTP infrastructure, email deliverability engineering, custom web design & development, PHP & database architecture, and managed domain & hosting solutions.',
         '',
         '## Core Pages',
         '',
-        `- [Home](${baseUrl}/): Overview of Jyotsna Tech Digital Ventures engineering capabilities, service pillars, client outcomes, and latest articles.`,
+        `- [Home](${baseUrl}/): Overview of Jyotsnatech Digitalventure engineering capabilities, service pillars, client outcomes, and latest articles.`,
         `- [Services](${baseUrl}/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.`,
         `- [Email Marketing & Delivery Solutions](${baseUrl}/services/email-marketing): Bulk email marketing, SMTP relay infrastructure, automation workflows, SPF/DKIM/DMARC authentication, dedicated IP rotation, and analytics.`,
         `- [Website Design & Development](${baseUrl}/services/web-development): Custom responsive business websites engineered for speed, accessibility, conversion, and search visibility.`,
@@ -650,11 +667,11 @@ app.get('/.well-known/ard.json', (req, res) => {
         entries: [
             {
                 identifier: `urn:air:${publisherDomain}:catalog:services`,
-                displayName: 'Jyotsna Tech Services Catalog',
+                displayName: 'Jyotsnatech Services Catalog',
                 type: 'application/ai-catalog+json',
                 url: `${baseUrl}/services`,
                 representativeQueries: [
-                    'What email marketing and SMTP infrastructure services does Jyotsna Tech offer?',
+                    'What email marketing and SMTP infrastructure services does Jyotsnatech offer?',
                     'Show web development, PHP, database, and domain hosting solutions',
                     'List email deliverability and SPF DKIM DMARC services'
                 ]
@@ -665,7 +682,7 @@ app.get('/.well-known/ard.json', (req, res) => {
                 type: 'application/ai-catalog+json',
                 url: `${baseUrl}/contact`,
                 representativeQueries: [
-                    'Contact Jyotsna Tech Digital Ventures for a project proposal',
+                    'Contact Jyotsnatech Digitalventure for a project proposal',
                     'Submit an email deliverability or web engineering enquiry',
                     'Request a quote or schedule a consultation'
                 ]
@@ -677,7 +694,7 @@ app.get('/.well-known/ard.json', (req, res) => {
                 url: `${baseUrl}/blog`,
                 representativeQueries: [
                     'Read articles about email deliverability, SPF, DKIM, and DMARC',
-                    'Subscribe to Jyotsna Tech technical guides and updates'
+                    'Subscribe to Jyotsnatech technical guides and updates'
                 ]
             },
             {
@@ -686,17 +703,17 @@ app.get('/.well-known/ard.json', (req, res) => {
                 type: 'application/ai-catalog+json',
                 url: `${baseUrl}/careers`,
                 representativeQueries: [
-                    'View open job positions at Jyotsna Tech Digital Ventures',
+                    'View open job positions at Jyotsnatech Digitalventure',
                     'Apply for engineering or digital marketing roles'
                 ]
             },
             {
                 identifier: `urn:air:${publisherDomain}:docs:llms-txt`,
-                displayName: 'Jyotsna Tech LLMs Site Summary',
+                displayName: 'Jyotsnatech LLMs Site Summary',
                 type: 'text/markdown',
                 url: `${baseUrl}/llms.txt`,
                 representativeQueries: [
-                    'Get a concise Markdown overview of Jyotsna Tech pages and capabilities',
+                    'Get a concise Markdown overview of Jyotsnatech pages and capabilities',
                     'Discover primary documentation links on jyotsnatech.com'
                 ]
             }
@@ -737,7 +754,7 @@ function getPublicFileLastMod(fileName) {
 
 function collectSitemapData(config, baseUrl, callback) {
     const pages = [
-        { section: 'core', title: 'Home', desc: 'Overview of Jyotsna Tech capabilities, service pillars, client outcomes, and technical insights.', path: '', file: 'index.html', priority: '1.0', changefreq: 'weekly' }
+        { section: 'core', title: 'Home', desc: 'Overview of Jyotsnatech capabilities, service pillars, client outcomes, and technical insights.', path: '', file: 'index.html', priority: '1.0', changefreq: 'weekly' }
     ];
 
     if (isPageVisible(config, 'services')) {
@@ -799,7 +816,7 @@ app.get('/sitemap', (req, res) => {
         const { baseUrl } = resolveRequestAuthority(req);
         collectSitemapData(config, baseUrl, (pages, articles) => {
             const gen = (config && config.general) || {};
-            const siteName = (gen.siteName || '').trim() || 'Jyotsna Tech';
+            const siteName = (gen.siteName || '').trim() || 'Jyotsnatech';
             const corePages = pages.filter(p => p.section === 'core');
             const servicePages = pages.filter(p => p.section === 'services');
             const legalPages = pages.filter(p => p.section === 'legal');
@@ -1011,7 +1028,7 @@ app.use((err, req, res, next) => {
 // Start Server
 if (require.main === module) {
     app.listen(PORT, () => {
-        console.log(`🚀 Jyotsna Tech Node.js Server listening on http://localhost:${PORT}`);
+        console.log(`🚀 Jyotsnatech Node.js Server listening on http://localhost:${PORT}`);
         console.log(`🛡️  Admin Control Panel: http://localhost:${PORT}/admin/login`);
     });
 }

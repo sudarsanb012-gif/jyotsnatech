@@ -1,9 +1,9 @@
 {
   "general": {
-    "siteName": "Jyotsna Tech",
+    "siteName": "Jyotsnatech",
     "tagline": "Strategic Email Marketing, SMTP Infrastructure & Web Engineering",
     "description": "Empowering businesses with strategic email marketing, dedicated SMTP infrastructure, web development, PHP & database solutions, and domain hosting.",
-    "metaKeywords": "Jyotsna Tech, email marketing, SMTP infrastructure, SPF DKIM DMARC, automation, web development, PHP database, domain hosting",
+    "metaKeywords": "Jyotsnatech, email marketing, SMTP infrastructure, SPF DKIM DMARC, automation, web development, PHP database, domain hosting",
     "googleAnalyticsId": "",
     "maintenance": false,
     "contactForm": true,
@@ -62,7 +62,7 @@
     "mapLink": "https://www.google.com/maps?q=JYOTSNATECH+DIGITALVENTURES+PRIVATE+LIMITED,+BMC+Panchadeep+Complex,+Unit-4,+Bhouma+Nagar,+Bhubaneswar,+Odisha+751001&output=embed",
     "showMap": true,
     "zoom": 15,
-    "markerLabel": "Jyotsna Tech Engineering HQ",
+    "markerLabel": "Jyotsnatech Engineering HQ",
     "email": "ops@jyotsnatech.com",
     "phone": "+91 (0124) 489-3200",
     "nocPhone": "+91 (0124) 489-3299 (24/7 SRE NOC)"
@@ -142,15 +142,15 @@
         {
           "icon": "📧",
           "badge": "Key Pillar 01",
-          "title": "Email Marketing",
+          "title": "Email Marketing & Delivery Solutions",
           "description": "Enterprise bulk email campaigns, automated drip funnels, subscriber lifecycle nurturing, and precision segmentation delivering unmatched inbox placement and ROI.",
-          "footer": "Email Marketing Solutions",
+          "footer": "Email Marketing & Delivery Solutions",
           "link": "/services/email-marketing"
         },
         {
           "icon": "🎨",
           "badge": "Key Pillar 02",
-          "title": "Website Design",
+          "title": "Website Design & Development",
           "description": "High-converting responsive landing pages, conversion rate-optimized brand portals, dynamic lead-capture architecture, and seamless mobile UX designed to turn clicks into buyers.",
           "footer": "Website Design & Development",
           "link": "/services/web-development"
@@ -158,7 +158,7 @@
         {
           "icon": "💾",
           "badge": "Key Pillar 03",
-          "title": "PHP & Database",
+          "title": "PHP & Database Solutions",
           "description": "Custom PHP backend engineering, high-throughput MySQL/PostgreSQL databases, automated mail spooling queues, subscriber synchronization, and resilient API webhooks.",
           "footer": "PHP & Database Solutions",
           "link": "/services/php-database"
@@ -166,7 +166,7 @@
         {
           "icon": "🌐",
           "badge": "Key Pillar 04",
-          "title": "Domain & DNS",
+          "title": "Domain & Hosting Management",
           "description": "Domain registration, authoritative DNS management, SPF records, DKIM 2048-bit keys, DMARC alignment, MX configuration, and reputation warming protocols.",
           "footer": "Domain & Hosting Management",
           "link": "/services/domain-hosting"
