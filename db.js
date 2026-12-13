@@ -661,6 +661,83 @@ db.serialize(() => {
     });
 
     db.run(`UPDATE blog_posts SET author = 'Jyotsnatech Editorial' WHERE author LIKE '%Jyotsna Tech%'`);
+
+    // One-time seed of initial career openings (does not re-add if admin later edits/deletes them)
+    const CAREERS_SEED_KEY = 'seed_careers_initial_20261213';
+    db.get('SELECT value FROM settings WHERE key = ?', [CAREERS_SEED_KEY], (seedErr, seedRow) => {
+        if (seedErr || seedRow) return;
+        const initialVacancies = [
+            {
+                title: 'Email Marketing Executive (Freshers Welcome)',
+                department: 'Email Marketing & Growth',
+                employment_type: 'Full-Time',
+                location: 'Bhubaneswar / Hybrid',
+                description: [
+                    '<p>We are seeking an enthusiastic and detail-oriented <strong>Email Marketing Executive</strong> to join our digital growth and campaign operations team. <strong>Freshers with strong communication skills and an eagerness to learn are welcome to apply.</strong></p>',
+                    '<p>You will assist in planning, executing, and monitoring permission-based email campaigns, improving audience engagement, and supporting healthy sender reputation across client domains.</p>',
+                    '<h4>Key Responsibilities</h4>',
+                    '<ul>',
+                    '<li>Plan, schedule, and monitor bulk email campaigns and automated follow-up sequences.</li>',
+                    '<li>Maintain clean list segmentation, suppression hygiene, and anti-spam compliance best practices.</li>',
+                    '<li>Analyze delivery rates, opens, clicks, and bounce metrics to optimize campaign performance.</li>',
+                    '<li>Coordinate with the deliverability engineering team on domain warm-up schedules and readiness checks.</li>',
+                    '</ul>'
+                ].join(''),
+                requirements: [
+                    '<ul>',
+                    '<li>Freshers and entry-level graduates with strong written English and an interest in digital &amp; email marketing are encouraged to apply.</li>',
+                    '<li>Basic familiarity with email marketing platforms, HTML email layouts, or spreadsheets is a plus.</li>',
+                    '<li>Strong attention to detail for reviewing subject lines, campaign links, and audience lists prior to send.</li>',
+                    '<li>Eagerness to learn email deliverability concepts including SPF, DKIM, and DMARC.</li>',
+                    '</ul>'
+                ].join('')
+            },
+            {
+                title: 'PHP & MySQL Developer',
+                department: 'Web & Backend Engineering',
+                employment_type: 'Full-Time',
+                location: 'Bhubaneswar / Hybrid',
+                description: [
+                    '<p>We are looking for a skilled <strong>PHP &amp; MySQL Developer</strong> to build, optimize, and maintain reliable web applications, administrative portals, and database-backed business systems.</p>',
+                    '<p>You will collaborate closely with our engineering team on server-side PHP logic, relational MySQL database design, API integrations, and backend performance.</p>',
+                    '<h4>Key Responsibilities</h4>',
+                    '<ul>',
+                    '<li>Develop clean, secure, and modular server-side PHP applications and web portals.</li>',
+                    '<li>Design, maintain, and optimize MySQL relational schemas, queries, and indexes for high reliability.</li>',
+                    '<li>Build and integrate REST APIs, webhooks, lead capture workflows, and SMTP relay connectors.</li>',
+                    '<li>Troubleshoot backend bottlenecks, strengthen input/data security, and support production deployments.</li>',
+                    '</ul>'
+                ].join(''),
+                requirements: [
+                    '<ul>',
+                    '<li>Hands-on programming proficiency in core PHP (OOP concepts, form processing, session security, and API integration).</li>',
+                    '<li>Strong working knowledge of MySQL database architecture, complex queries, joins, and indexing.</li>',
+                    '<li>Working familiarity with HTML5, CSS3, JavaScript, and Git or server hosting workflows.</li>',
+                    '<li>Analytical problem-solving mindset with focus on clean, maintainable, well-structured code.</li>',
+                    '</ul>'
+                ].join('')
+            }
+        ];
+
+        db.all('SELECT title FROM job_openings', (jobsErr, existingRows) => {
+            if (jobsErr) return;
+            const existingTitles = new Set((existingRows || []).map(r => String(r.title || '').trim().toLowerCase()));
+            const toInsert = initialVacancies.filter(v => !existingTitles.has(v.title.toLowerCase()));
+            const markDone = () => {
+                db.run('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)', [CAREERS_SEED_KEY, '1']);
+            };
+            if (toInsert.length === 0) {
+                markDone();
+                return;
+            }
+            const stmt = db.prepare('INSERT INTO job_openings (title, department, employment_type, location, description, requirements, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)');
+            toInsert.forEach(v => {
+                stmt.run([v.title, v.department, v.employment_type, v.location, v.description, v.requirements]);
+            });
+            stmt.finalize(markDone);
+            console.log(`Seeded ${toInsert.length} initial career openings`);
+        });
+    });
 });
 
 module.exports = db;
