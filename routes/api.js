@@ -378,34 +378,66 @@ router.get('/newsletter/unsubscribe', (req, res) => {
 // PROTECTED ADMIN ENDPOINTS
 // ==========================================
 
-// GET /api/admin/overview
-router.get('/admin/overview', requireAuth, (req, res) => {
-    const data = {};
-
-    db.get('SELECT COUNT(*) as total, SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread FROM leads', (err, row) => {
-        data.leadsTotal = (row && row.total) || 0;
-        data.leadsUnread = (row && row.unread) || 0;
-
-        db.get('SELECT COUNT(*) as total FROM newsletter', (err3, row3) => {
-            data.newsletterTotal = (row3 && row3.total) || 0;
-
-            db.get('SELECT COUNT(*) as total FROM services', (err4, row4) => {
-                data.servicesTotal = (row4 && row4.total) || 0;
-
-                db.get('SELECT COUNT(*) as total FROM blog_posts', (err5, row5) => {
-                    data.blogTotal = (row5 && row5.total) || 0;
-
-                    db.get("SELECT COUNT(*) as total FROM career_applications WHERE status = 'new'", (err5b, row5b) => {
-                        data.careerAppsNew = (row5b && row5b.total) || 0;
-                        db.all('SELECT * FROM leads ORDER BY id DESC LIMIT 5', (err6, recentLeads) => {
-                            data.recentLeads = recentLeads || [];
-                            res.json({ success: true, stats: data });
-                        });
-                    });
-                });
-            });
-        });
+function dbGetAsync(sql, params = []) {
+    return new Promise((resolve) => {
+        db.get(sql, params, (err, row) => resolve(err ? null : row || null));
     });
+}
+
+function dbAllAsync(sql, params = []) {
+    return new Promise((resolve) => {
+        db.all(sql, params, (err, rows) => resolve(err || !Array.isArray(rows) ? [] : rows));
+    });
+}
+
+// GET /api/admin/overview
+router.get('/admin/overview', requireAuth, async (req, res) => {
+    try {
+        const [
+            leadsRow,
+            newsletterRow,
+            servicesRow,
+            blogRow,
+            jobsRow,
+            careerAppsRow,
+            recentLeads,
+            recentBlogs,
+            recentSubscribers,
+            recentJobs
+        ] = await Promise.all([
+            dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread FROM leads'),
+            dbGetAsync('SELECT COUNT(*) as total FROM newsletter'),
+            dbGetAsync('SELECT COUNT(*) as total FROM services'),
+            dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN published = 1 THEN 1 ELSE 0 END) as publishedTotal FROM blog_posts'),
+            dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as activeTotal FROM job_openings'),
+            dbGetAsync("SELECT COUNT(*) as total FROM career_applications WHERE status = 'new'"),
+            dbAllAsync('SELECT id, name, email, company, service, is_read, created_at FROM leads ORDER BY id DESC LIMIT 5'),
+            dbAllAsync('SELECT id, title, slug, tag, author, read_time, published, created_at FROM blog_posts ORDER BY id DESC LIMIT 4'),
+            dbAllAsync('SELECT id, email, status, created_at FROM newsletter ORDER BY id DESC LIMIT 5'),
+            dbAllAsync('SELECT id, title, department, employment_type, location, is_active, created_at FROM job_openings ORDER BY id DESC LIMIT 3')
+        ]);
+
+        res.json({
+            success: true,
+            stats: {
+                leadsTotal: (leadsRow && leadsRow.total) || 0,
+                leadsUnread: (leadsRow && leadsRow.unread) || 0,
+                newsletterTotal: (newsletterRow && newsletterRow.total) || 0,
+                servicesTotal: (servicesRow && servicesRow.total) || 0,
+                blogTotal: (blogRow && blogRow.total) || 0,
+                blogPublishedTotal: (blogRow && blogRow.publishedTotal) || 0,
+                jobsTotal: (jobsRow && jobsRow.total) || 0,
+                jobsActiveTotal: (jobsRow && jobsRow.activeTotal) || 0,
+                careerAppsNew: (careerAppsRow && careerAppsRow.total) || 0,
+                recentLeads,
+                recentBlogs,
+                recentSubscribers,
+                recentJobs
+            }
+        });
+    } catch (e) {
+        res.status(500).json({ success: false, error: 'Database error' });
+    }
 });
 
 // LEADS CRUD
