@@ -175,35 +175,9 @@ function initSmartNav() {
 }
 
 /* ==========================================================================
-   0.5. Privacy Policy & Terms Floating Windows (Backed by Standalone Legal HTML)
+   0.5. Privacy Policy & Terms Floating Modals (Zero Crawlable Page Links)
    ========================================================================== */
-const legalHtmlCache = {};
-
-async function hydrateLegalModalBody(modal, urlPath) {
-  const bodyEl = modal ? modal.querySelector('.legal-modal-body') : null;
-  if (!bodyEl || !urlPath) return;
-
-  if (legalHtmlCache[urlPath]) {
-    bodyEl.innerHTML = legalHtmlCache[urlPath];
-    return;
-  }
-
-  try {
-    const res = await fetch(urlPath, { credentials: 'same-origin' });
-    if (!res.ok) return;
-    const html = await res.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const contentEl = doc.getElementById('legal-document-content');
-    if (contentEl && contentEl.innerHTML.trim()) {
-      legalHtmlCache[urlPath] = contentEl.innerHTML;
-      bodyEl.innerHTML = contentEl.innerHTML;
-    }
-  } catch (err) {
-    // Keep pre-rendered summary content intact if network fetch fails
-  }
-}
-
-function buildFloatingLegalModal({ modalId, title, badgeColor, closeBtnId, ackBtnId, urlPath, fallbackHtml }) {
+function buildFloatingLegalModal({ modalId, title, badgeColor, closeBtnId, ackBtnId, bodyHtml }) {
   let modal = document.getElementById(modalId);
   if (!modal) {
     modal = document.createElement('div');
@@ -222,13 +196,9 @@ function buildFloatingLegalModal({ modalId, title, badgeColor, closeBtnId, ackBt
         <button type="button" id="${closeBtnId}" aria-label="Close ${title}" class="w-10 h-10 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center text-xl leading-none cursor-pointer transition shrink-0">&times;</button>
       </div>
       <div class="legal-modal-body p-5 sm:p-7 max-h-[68vh] overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
-        ${fallbackHtml}
+        ${bodyHtml}
       </div>
-      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <a href="${urlPath}" class="legal-fullpage-link text-xs font-bold text-blue-600 hover:text-indigo-700 hover:underline inline-flex items-center gap-1">
-          <span>Open Full Page</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-end gap-3">
         <button type="button" id="${ackBtnId}" class="holo-btn-primary px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition cursor-pointer shadow-xs text-center">Close</button>
       </div>
     </div>
@@ -236,7 +206,7 @@ function buildFloatingLegalModal({ modalId, title, badgeColor, closeBtnId, ackBt
   return modal;
 }
 
-function wireSimpleModal(openSelector, modalId, closeIds, urlPath = '') {
+function wireSimpleModal(openSelector, modalId, closeIds) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
 
@@ -245,7 +215,6 @@ function wireSimpleModal(openSelector, modalId, closeIds, urlPath = '') {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
-    if (urlPath) hydrateLegalModalBody(modal, urlPath);
   };
   const close = () => {
     modal.classList.add('hidden');
@@ -254,7 +223,6 @@ function wireSimpleModal(openSelector, modalId, closeIds, urlPath = '') {
   };
 
   document.querySelectorAll(openSelector).forEach(btn => {
-    if (btn.classList.contains('legal-fullpage-link')) return;
     btn.addEventListener('click', open);
   });
   closeIds.forEach(id => {
@@ -277,28 +245,58 @@ function initPrivacyModal() {
     badgeColor: '#3e55b1',
     closeBtnId: 'close-privacy-modal',
     ackBtnId: 'ack-privacy-modal',
-    urlPath: '/privacy-policy',
-    fallbackHtml: `
-      <p class="font-semibold text-slate-800">Effective Date: January 1, 2026 &bull; Jyotsnatech Digitalventure Pvt. Ltd.</p>
-      <p>We collect only the information necessary to review project enquiries, provision email delivery infrastructure, build requested web solutions, and evaluate career applications. Subscriber lists, domain credentials, and candidate records are never sold or leased to third parties.</p>
+    bodyHtml: `
+      <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-slate-700">
+        <p class="font-semibold text-slate-900 mb-1">Effective Date: January 1, 2026 &bull; Jyotsnatech</p>
+        <p>At Jyotsnatech, we protect the confidentiality and security of your business enquiries, email delivery infrastructure records, subscriber permissions, and career applications.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">1. Information We Collect</h4>
+        <p>We collect only the details you voluntarily provide through project enquiry forms, deliverability audits, newsletter subscriptions, and career applications.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">2. Data Security &amp; Encryption</h4>
+        <p>All client telemetry, SMTP credentials, form submissions, and uploaded resumes are transmitted over encrypted TLS connections with strict access controls.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">3. Zero Third-Party Data Selling</h4>
+        <p>Jyotsnatech never sells, rents, or leases client subscriber lists, audit data, contact enquiries, or candidate records to third parties.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">4. Contact &amp; Data Rights</h4>
+        <p>You may request review, correction, or deletion of your enquiry, newsletter, or application records at any time by writing to <a href="mailto:ops@jyotsnatech.com" class="text-blue-600 font-semibold hover:underline">ops@jyotsnatech.com</a>.</p>
+      </div>
     `
   });
 
   buildFloatingLegalModal({
     modalId: 'terms-modal',
-    title: 'Terms & Conditions',
+    title: 'Jyotsnatech Terms & Conditions',
     badgeColor: '#4b57aa',
     closeBtnId: 'close-terms-modal',
     ackBtnId: 'ack-terms-modal',
-    urlPath: '/terms-and-conditions',
-    fallbackHtml: `
-      <p class="font-semibold text-slate-800">Service Scope &amp; Acceptable Communication</p>
-      <p>All bulk email, SMTP infrastructure, web engineering, and consulting services provided by Jyotsnatech Digitalventure Pvt. Ltd. support permission-based communication compliant with applicable anti-spam regulations and ISP sender standards.</p>
+    bodyHtml: `
+      <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-slate-700">
+        <p class="font-semibold text-slate-900 mb-1">Effective Date: January 1, 2026 &bull; Jyotsnatech</p>
+        <p>By accessing this website or engaging Jyotsnatech for email marketing, SMTP infrastructure, web engineering, or consulting services, you agree to these Terms &amp; Conditions.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">1. Service Scope &amp; Deliverables</h4>
+        <p>All technical engagements—including bulk email campaign architecture, dedicated SMTP configuration, authentication setup (SPF, DKIM, DMARC), web development, PHP/database solutions, and hosting operations—are governed by the written scope agreed between the client and Jyotsnatech.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">2. Permission-Based Email &amp; Anti-Spam Compliance</h4>
+        <p>All bulk email and SMTP delivery solutions are strictly limited to permission-based commercial and transactional communications compliant with CAN-SPAM, GDPR, and ISP sender standards.</p>
+      </div>
+      <div class="space-y-1.5">
+        <h4 class="font-bold text-slate-900">3. Intellectual Property &amp; Contact</h4>
+        <p>Website content, branding assets, and documentation remain the intellectual property of Jyotsnatech. For service or compliance questions, contact <a href="mailto:ops@jyotsnatech.com" class="text-blue-600 font-semibold hover:underline">ops@jyotsnatech.com</a>.</p>
+      </div>
     `
   });
 
-  wireSimpleModal('#open-privacy-btn, .open-privacy-trigger, footer a[href="/privacy-policy"]', 'privacy-modal', ['close-privacy-modal', 'ack-privacy-modal'], '/privacy-policy');
-  wireSimpleModal('#open-terms-btn, .open-terms-trigger, footer a[href="/terms-and-conditions"]', 'terms-modal', ['close-terms-modal', 'ack-terms-modal'], '/terms-and-conditions');
+  wireSimpleModal('#open-privacy-btn, .open-privacy-trigger', 'privacy-modal', ['close-privacy-modal', 'ack-privacy-modal']);
+  wireSimpleModal('#open-terms-btn, .open-terms-trigger', 'terms-modal', ['close-terms-modal', 'ack-terms-modal']);
 }
 
 /* ==========================================================================
@@ -3765,7 +3763,7 @@ function initWebMCPTools() {
   const tools = [
     {
       name: 'list_services',
-      description: 'List active email marketing, SMTP infrastructure, web development, PHP/database, and hosting services offered by Jyotsnatech Digitalventure.',
+      description: 'List active email marketing, SMTP infrastructure, web development, PHP/database, and hosting services offered by Jyotsnatech.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -3823,7 +3821,7 @@ function initWebMCPTools() {
     },
     {
       name: 'list_open_positions',
-      description: 'List current open career roles and hiring opportunities at Jyotsnatech Digitalventure.',
+      description: 'List current open career roles and hiring opportunities at Jyotsnatech.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -3847,7 +3845,7 @@ function initWebMCPTools() {
     },
     {
       name: 'get_company_contact_info',
-      description: 'Get public contact details, office locations, and visible social links for Jyotsnatech Digitalventure.',
+      description: 'Get public contact details, office locations, and visible social links for Jyotsnatech.',
       inputSchema: {
         type: 'object',
         properties: {},
@@ -3861,7 +3859,7 @@ function initWebMCPTools() {
           content: [{
             type: 'text',
             text: JSON.stringify({
-              siteName: (s.general && s.general.siteName) || 'Jyotsnatech Digitalventure',
+              siteName: (s.general && s.general.siteName) || 'Jyotsnatech',
               contact: s.contact || {},
               locations: s.locations || [],
               socials: (s.socials || []).filter((item) => item && item.visible !== false)

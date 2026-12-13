@@ -172,7 +172,8 @@ function normalizeDisplayBrand(str) {
         .replace(/Jyotsna\s+Tech/g, 'Jyotsnatech')
         .replace(/JyotsnaTech/g, 'Jyotsnatech')
         .replace(/DIGITAL\s+VENTURES?/g, 'DIGITALVENTURE')
-        .replace(/Digital\s*Ventures?/gi, (m) => (m[0] === 'D' ? 'Digitalventure' : 'digitalventure'));
+        .replace(/Digital\s*Ventures?/gi, (m) => (m[0] === 'D' ? 'Digitalventure' : 'digitalventure'))
+        .replace(/Jyotsnatech\s+Digitalventure(?:\s+Pvt\.?\s*Ltd\.?)?/gi, 'Jyotsnatech');
 }
 
 function applySiteConfigToHtml(html, pageName, config) {
@@ -199,6 +200,7 @@ function applySiteConfigToHtml(html, pageName, config) {
         html = html.replace(/<meta\s+property=["']og:site_name["'][^>]*>/i, `<meta property="og:site_name" content="${escapeHtmlAttr(siteName)}"/>`);
         html = html.replace(/<meta\s+name=["']application-name["'][^>]*>/i, `<meta name="application-name" content="${escapeHtmlAttr(siteName)}"/>`);
         html = html.replace(/<meta\s+name=["']apple-mobile-web-app-title["'][^>]*>/i, `<meta name="apple-mobile-web-app-title" content="${escapeHtmlAttr(siteName)}"/>`);
+        html = html.replace(/("@type"\s*:\s*"WebSite"[\s\S]*?"name"\s*:\s*)"[^"]*"/g, `$1"${escapeHtmlAttr(siteName)}"`);
     }
 
     // Preserve distinct per-page meta descriptions & keywords on subpages for cleaner Google Sitelinks
@@ -476,15 +478,12 @@ function sendHtmlWithDynamicCanonical(req, res, pageName, pageKey) {
         html = html.replace(/https:\/\/jyotsnatech\.com/g, baseUrl);
 
         const isHiddenUtilityPage = pageName === 'coming-soon.html' || pageName === 'maintenance.html';
-        const isLegalPage = pageName === 'privacy-policy.html' || pageName === 'terms-and-conditions.html';
         if (!isHiddenUtilityPage) {
             html = applySiteConfigToHtml(html, pageName, config);
         }
 
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        const robotsHeader = isHiddenUtilityPage
-            ? 'noindex, nofollow'
-            : (isLegalPage ? 'noindex, follow' : 'index, follow');
+        const robotsHeader = isHiddenUtilityPage ? 'noindex, nofollow' : 'index, follow';
         res.setHeader('X-Robots-Tag', robotsHeader);
         res.send(html);
     });
@@ -511,9 +510,6 @@ app.get('/services.html', (req, res) => redirectWithQuery(req, res, '/services')
 app.get('/careers.html', (req, res) => redirectWithQuery(req, res, '/careers'));
 app.get('/contact.html', (req, res) => redirectWithQuery(req, res, '/contact'));
 app.get('/blog.html', (req, res) => redirectWithQuery(req, res, '/blog'));
-app.get('/privacy-policy.html', (req, res) => redirectWithQuery(req, res, '/privacy-policy'));
-app.get(['/privacy.html', '/privacy'], (req, res) => redirectWithQuery(req, res, '/privacy-policy'));
-app.get(['/terms-and-conditions.html', '/terms.html', '/terms'], (req, res) => redirectWithQuery(req, res, '/terms-and-conditions'));
 app.get('/service-email-marketing.html', (req, res) => redirectWithQuery(req, res, '/services/email-marketing'));
 app.get('/service-web-development.html', (req, res) => redirectWithQuery(req, res, '/services/web-development'));
 app.get('/service-php-database.html', (req, res) => redirectWithQuery(req, res, '/services/php-database'));
@@ -528,8 +524,14 @@ app.get('/services/php-database', (req, res) => sendHtmlWithDynamicCanonical(req
 app.get('/services/domain-hosting', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'service-domain-hosting.html', 'services'));
 app.get('/careers', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'careers.html', 'careers'));
 app.get('/contact', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'contact.html', 'contact'));
-app.get('/privacy-policy', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'privacy-policy.html'));
-app.get('/terms-and-conditions', (req, res) => sendHtmlWithDynamicCanonical(req, res, 'terms-and-conditions.html'));
+app.get([
+    '/privacy-policy', '/privacy-policy.html', '/privacy', '/privacy.html',
+    '/terms-and-conditions', '/terms-and-conditions.html', '/terms', '/terms.html'
+], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.status(410).send('Gone');
+});
 app.get('/blog', (req, res) => {
     getCachedSiteConfig((err, config) => {
         if (!isPageVisible(config, 'blog')) {
@@ -565,7 +567,15 @@ app.get('/blog/:slug', (req, res) => {
             const articleUrl = `${baseUrl}/blog/${encodeURIComponent(post.slug)}`;
             const rawImage = post.image_url ? (post.image_url.startsWith('http') ? post.image_url : `${baseUrl}${post.image_url.startsWith('/') ? '' : '/'}${post.image_url}`) : `${baseUrl}/logo.webp`;
             const publishedIso = post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toISOString() : '';
+            const gen = (config && config.general) || {};
+            const siteName = normalizeDisplayBrand((gen.siteName || '').trim()) || 'Jyotsnatech';
 
+            const websiteSchema = {
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                name: siteName,
+                url: `${baseUrl}/`
+            };
             const articleSchema = {
                 '@context': 'https://schema.org',
                 '@type': 'Article',
@@ -573,8 +583,8 @@ app.get('/blog/:slug', (req, res) => {
                 description: post.excerpt || '',
                 image: [rawImage],
                 datePublished: publishedIso || undefined,
-                author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: 'Jyotsnatech Digitalventure' },
-                publisher: { '@type': 'Organization', name: 'Jyotsnatech Digitalventure', logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` } },
+                author: post.author ? { '@type': 'Person', name: normalizeDisplayBrand(post.author) } : { '@type': 'Organization', name: siteName },
+                publisher: { '@type': 'Organization', name: siteName, logo: { '@type': 'ImageObject', url: `${baseUrl}/logo.webp` } },
                 mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl }
             };
             const breadcrumbSchema = {
@@ -594,11 +604,11 @@ app.get('/blog/:slug', (req, res) => {
                 .replace(/__ARTICLE_URL__/g, escapeHtmlAttr(articleUrl))
                 .replace(/__ARTICLE_IMAGE__/g, escapeHtmlAttr(rawImage))
                 .replace(/__ARTICLE_TAG__/g, escapeHtmlAttr(post.tag || 'Insights'))
-                .replace(/__ARTICLE_AUTHOR__/g, escapeHtmlAttr(post.author || 'Jyotsnatech'))
+                .replace(/__ARTICLE_AUTHOR__/g, escapeHtmlAttr(normalizeDisplayBrand(post.author || siteName)))
                 .replace(/__ARTICLE_READTIME__/g, escapeHtmlAttr(post.read_time || ''))
                 .replace(/__ARTICLE_DATE__/g, escapeHtmlAttr(post.created_at ? new Date(post.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : ''))
                 .replace('__ARTICLE_BODY__', post.content || '')
-                .replace('__ARTICLE_JSON_LD__', JSON.stringify([articleSchema, breadcrumbSchema]).replace(/<\/script/gi, '<\\/script'));
+                .replace('__ARTICLE_JSON_LD__', JSON.stringify([websiteSchema, articleSchema, breadcrumbSchema]).replace(/<\/script/gi, '<\\/script'));
 
             html = applySiteConfigToHtml(html, 'article.html', config);
 
@@ -630,13 +640,13 @@ function resolveRequestAuthority(req) {
 app.get('/llms.txt', (req, res) => {
     const { baseUrl } = resolveRequestAuthority(req);
     const md = [
-        '# Jyotsnatech Digitalventure',
+        '# Jyotsnatech',
         '',
         '> Strategic email marketing, dedicated SMTP infrastructure, email deliverability engineering, custom web design & development, PHP & database architecture, and managed domain & hosting solutions.',
         '',
         '## Core Pages',
         '',
-        `- [Home](${baseUrl}/): Overview of Jyotsnatech Digitalventure engineering capabilities, service pillars, client outcomes, and latest articles.`,
+        `- [Home](${baseUrl}/): Overview of Jyotsnatech engineering capabilities, service pillars, client outcomes, and latest articles.`,
         `- [Services](${baseUrl}/services): Complete catalog of Email Marketing & Delivery Solutions, Website Design & Development, PHP & Database Solutions, and Domain & Hosting Management.`,
         `- [Email Marketing & Delivery Solutions](${baseUrl}/services/email-marketing): Bulk email marketing, SMTP relay infrastructure, automation workflows, SPF/DKIM/DMARC authentication, dedicated IP rotation, and analytics.`,
         `- [Website Design & Development](${baseUrl}/services/web-development): Custom responsive business websites engineered for speed, accessibility, conversion, and search visibility.`,
@@ -651,8 +661,6 @@ app.get('/llms.txt', (req, res) => {
         '',
         `- [ARD Manifest](${baseUrl}/.well-known/ard.json): Agentic Resource Discovery (ARD) manifest listing machine-readable resources and interactive tools.`,
         `- [XML Sitemap](${baseUrl}/sitemap.xml): Live index of public pages and published blog articles.`,
-        `- [Privacy Policy](${baseUrl}/privacy-policy): Data handling, subscriber privacy, and security commitments.`,
-        `- [Terms & Conditions](${baseUrl}/terms-and-conditions): Terms governing services and platform usage.`,
         ''
     ].join('\n');
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
@@ -682,7 +690,7 @@ app.get('/.well-known/ard.json', (req, res) => {
                 type: 'application/ai-catalog+json',
                 url: `${baseUrl}/contact`,
                 representativeQueries: [
-                    'Contact Jyotsnatech Digitalventure for a project proposal',
+                    'Contact Jyotsnatech for a project proposal',
                     'Submit an email deliverability or web engineering enquiry',
                     'Request a quote or schedule a consultation'
                 ]
@@ -703,7 +711,7 @@ app.get('/.well-known/ard.json', (req, res) => {
                 type: 'application/ai-catalog+json',
                 url: `${baseUrl}/careers`,
                 representativeQueries: [
-                    'View open job positions at Jyotsnatech Digitalventure',
+                    'View open job positions at Jyotsnatech',
                     'Apply for engineering or digital marketing roles'
                 ]
             },
@@ -778,10 +786,6 @@ function collectSitemapData(config, baseUrl, callback) {
     if (isPageVisible(config, 'contact')) {
         pages.push({ section: 'core', title: 'Contact Us', desc: 'Request a proposal, message our team, or find office contact details.', path: 'contact', file: 'contact.html', priority: '0.85', changefreq: 'monthly' });
     }
-    pages.push(
-        { section: 'legal', title: 'Privacy Policy', desc: 'Data handling practices, subscriber privacy standards, and compliance commitments.', path: 'privacy-policy', file: 'privacy-policy.html', priority: '0.5', changefreq: 'yearly' },
-        { section: 'legal', title: 'Terms & Conditions', desc: 'Service terms, usage policies, and operational agreements.', path: 'terms-and-conditions', file: 'terms-and-conditions.html', priority: '0.5', changefreq: 'yearly' }
-    );
 
     const normalizedPages = pages.map(entry => ({
         ...entry,
@@ -819,7 +823,6 @@ app.get('/sitemap', (req, res) => {
             const siteName = (gen.siteName || '').trim() || 'Jyotsnatech';
             const corePages = pages.filter(p => p.section === 'core');
             const servicePages = pages.filter(p => p.section === 'services');
-            const legalPages = pages.filter(p => p.section === 'legal');
             const totalUrls = pages.length + articles.length;
 
             const renderCards = (items, badgeText, badgeClass) => items.map(item => `
@@ -911,13 +914,6 @@ app.get('/sitemap', (req, res) => {
         ${articleCards}
       </div>
     </section>` : ''}
-
-    <section aria-labelledby="sitemap-legal-heading" class="space-y-4">
-      <h2 id="sitemap-legal-heading" class="text-lg sm:text-xl font-extrabold text-slate-900">Legal &amp; Compliance</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        ${renderCards(legalPages, 'Legal', 'bg-slate-100 text-slate-700 border-slate-200')}
-      </div>
-    </section>
   </main>
 </body>
 </html>`;

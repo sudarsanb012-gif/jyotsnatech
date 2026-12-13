@@ -471,7 +471,7 @@ db.serialize(() => {
     // Migrate blog author away from removed placeholder
     db.run(`UPDATE blog_posts SET author = 'Jyotsnatech Editorial' WHERE author = 'Rajeshwar Sharma'`);
 
-    // Replace earlier dummy seed with verified Jyotsnatech Digitalventure founders only
+    // Replace earlier dummy seed with verified Jyotsnatech founders only
     db.run(`DELETE FROM team WHERE name IN ('Rajeshwar Sharma', 'Priya Mukherjee', 'Vikramaditya Sengupta', 'Ananya Deshmukh')`, () => {
         db.get('SELECT COUNT(*) as count FROM team', (err, row) => {
             if (!err && row && row.count === 0) {
@@ -479,21 +479,21 @@ db.serialize(() => {
                     {
                         name: 'Sudarsan Behera',
                         role: 'Founder & CEO',
-                        company: 'Jyotsnatech Digitalventure Pvt. Ltd.',
+                        company: 'Jyotsnatech',
                         phone: '+91 7008054220',
                         website: 'https://jyotsnatechdigitalventures.com/',
                         bio: 'Driving business vision, digital communications architecture, and client growth across email marketing and web platforms.',
                         image_url: '',
                         pov_pre_heading: "Founder's POV",
                         pov_title: 'Dependable Digital Growth',
-                        pov_text: 'At Jyotsnatech Digitalventure, our focus is simple: deliver dependable email communication, resilient web systems, and measurable digital growth that businesses can count on every day.',
+                        pov_text: 'At Jyotsnatech, our focus is simple: deliver dependable email communication, resilient web systems, and measurable digital growth that businesses can count on every day.',
                         display_order: 1,
                         is_founder: 1
                     },
                     {
                         name: 'Samir Kumar Behera',
                         role: 'Co-Founder & CFO',
-                        company: 'Jyotsnatech Digitalventure Pvt. Ltd.',
+                        company: 'Jyotsnatech',
                         phone: '+91 9040903066',
                         website: 'https://jyotsnatechdigitalventures.com/',
                         bio: 'Leading financial strategy, client partnerships, and sustainable digital infrastructure scale.',
@@ -511,7 +511,7 @@ db.serialize(() => {
                     stmt.run([t.name, t.role, t.company, t.phone, t.website, t.bio, t.image_url, t.pov_pre_heading, t.pov_title, t.pov_text, t.display_order, t.is_founder]);
                 });
                 stmt.finalize();
-                console.log('Seeded Jyotsnatech Digitalventure founders in team table');
+                console.log('Seeded Jyotsnatech founders in team table');
             }
         });
     });
@@ -593,7 +593,8 @@ db.serialize(() => {
             .replace(/Jyotsna\s+Tech/g, 'Jyotsnatech')
             .replace(/JyotsnaTech/g, 'Jyotsnatech')
             .replace(/DIGITAL\s+VENTURES?/g, 'DIGITALVENTURE')
-            .replace(/Digital\s*Ventures?/gi, (m) => (m[0] === 'D' ? 'Digitalventure' : 'digitalventure'));
+            .replace(/Digital\s*Ventures?/gi, (m) => (m[0] === 'D' ? 'Digitalventure' : 'digitalventure'))
+            .replace(/Jyotsnatech\s+Digitalventure(?:\s+Pvt\.?\s*Ltd\.?)?/gi, 'Jyotsnatech');
         return out.replace(/__BMASK_(\d+)__/g, (_, i) => masks[Number(i)]);
     };
 

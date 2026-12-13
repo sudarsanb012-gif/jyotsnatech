@@ -2,7 +2,7 @@
   "id": "/admin/",
   "name": "Jyotsnatech Admin",
   "short_name": "JT Admin",
-  "description": "Jyotsnatech Digitalventure Administrative Control Panel",
+  "description": "Jyotsnatech Administrative Control Panel",
   "start_url": "/admin/login",
   "scope": "/admin/",
   "display": "standalone",
