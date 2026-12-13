@@ -461,6 +461,22 @@
                     </div>
 
                 </div>
+
+                <!-- 4. Recent Login Devices Grid -->
+                <div class="card overview-login-card-wrap">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Recent Login Devices</h3>
+                            <p class="card-subtitle">Most recent admin device logins &amp; session security controls</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('account')">Account Activity &rarr;</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="overview-login-grid" id="overviewRecentLoginsGrid">
+                            <div class="overview-empty-state">Loading recent login devices...</div>
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <!-- SECTION: LEADS INBOX -->
@@ -1508,7 +1524,7 @@
                             </button>
                         </div>
                         <div class="card-body">
-                            <p style="font-size:13px; color:#64748b; margin:0 0 14px;">Recent sign-ins showing active devices logged in now and previous login sessions.</p>
+                            <p style="font-size:13px; color:#64748b; margin:0 0 14px;">Showing up to the last 10 login sessions (4 visible initially, additional entries under Show More). Log out active devices or remove past records.</p>
                             <div id="accountActivityList" style="display:flex; flex-direction:column; gap:10px;">
                                 <div style="font-size:13px; color:#64748b; padding:16px; text-align:center;">Loading account activity...</div>
                             </div>
@@ -2403,6 +2419,41 @@
                         }).join('');
                     } else {
                         jobsGrid.innerHTML = '<div class="overview-empty-state">No career openings posted yet.</div>';
+                    }
+                }
+
+                // 5) Recent Login Devices Grid
+                const loginsGrid = document.getElementById('overviewRecentLoginsGrid');
+                if (loginsGrid) {
+                    const recentLogins = stats.recentLogins || [];
+                    if (recentLogins.length > 0) {
+                        loginsGrid.innerHTML = recentLogins.map(item => {
+                            const icon = getDeviceIconName(item.device_type);
+                            const badgeHtml = getActivityBadgeHtml(item);
+                            const actionHtml = getActivityActionButtonsHtml(item);
+                            return `
+                                <div class="overview-device-card ${item.isCurrent ? 'is-current' : ''}">
+                                    <div>
+                                        <div class="overview-item-top" style="margin-bottom:8px;">
+                                            <span style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:#1e293b;">
+                                                <span class="material-symbols-outlined" style="font-size:16px; color:#2563eb;">${icon}</span>
+                                                <span>${escapeHtml(item.device_type || 'Desktop')}</span>
+                                            </span>
+                                            ${badgeHtml}
+                                        </div>
+                                        <div class="overview-item-title" title="${escapeHtml(item.device_name)}">${escapeHtml(item.device_name)}</div>
+                                        <div style="font-size:11.5px; color:#475569; margin-top:4px;">IP: ${escapeHtml(item.ip_address)}</div>
+                                        <div style="font-size:11px; color:#64748b; margin-top:2px;">Logged in: ${escapeHtml(formatActivityTime(item.logged_in_at))}</div>
+                                    </div>
+                                    <div class="overview-item-meta" style="padding-top:8px;">
+                                        <span>${escapeHtml(item.os || '')}</span>
+                                        ${actionHtml}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        loginsGrid.innerHTML = '<div class="overview-empty-state">No login devices recorded yet.</div>';
                     }
                 }
             } catch (e) {
@@ -4764,6 +4815,130 @@
             });
         }
 
+        let accountActivityExpanded = false;
+
+        function getDeviceIconName(deviceType) {
+            return deviceType === 'Mobile' ? 'smartphone' : (deviceType === 'Tablet' ? 'tablet_mac' : 'computer');
+        }
+
+        function getActivityBadgeHtml(item) {
+            if (item.isCurrent) {
+                return '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; border:1px solid #bbf7d0;"><span style="width:6px; height:6px; border-radius:50%; background:#16a34a;"></span>Logged In Now (This Device)</span>';
+            }
+            if (item.status === 'active') {
+                return '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">Active Session</span>';
+            }
+            return '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">Previously Logged In</span>';
+        }
+
+        function getActivityActionButtonsHtml(item) {
+            if (item.isCurrent) {
+                return `<div class="activity-action-row">
+                    <button type="button" class="btn btn-danger btn-xs" onclick="logoutActivitySession(${item.id}, true)">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Log Out</span>
+                    </button>
+                </div>`;
+            }
+            if (item.status === 'active') {
+                return `<div class="activity-action-row">
+                    <button type="button" class="btn btn-secondary btn-xs" onclick="logoutActivitySession(${item.id}, false)">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Log Out</span>
+                    </button>
+                    <button type="button" class="btn btn-danger btn-xs" onclick="removeActivitySession(${item.id})">
+                        <span class="material-symbols-outlined">delete</span>
+                        <span>Remove</span>
+                    </button>
+                </div>`;
+            }
+            return `<div class="activity-action-row">
+                <button type="button" class="btn btn-danger btn-xs" onclick="removeActivitySession(${item.id})">
+                    <span class="material-symbols-outlined">delete</span>
+                    <span>Remove</span>
+                </button>
+            </div>`;
+        }
+
+        function renderAccountActivityCardHtml(item) {
+            const icon = getDeviceIconName(item.device_type);
+            const badgeHtml = getActivityBadgeHtml(item);
+            const actionsHtml = getActivityActionButtonsHtml(item);
+            const cardBg = item.isCurrent ? '#f0fdf4' : '#f8fafc';
+            const cardBorder = item.isCurrent ? '#bbf7d0' : '#e2e8f0';
+            const subTime = item.status === 'logged_out' && item.logged_out_at
+                ? `Signed out: ${formatActivityTime(item.logged_out_at)}`
+                : `Last active: ${formatActivityTime(item.last_seen_at || item.logged_in_at)}`;
+
+            return `
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; background:${cardBg}; border:1px solid ${cardBorder}; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:flex-start; gap:12px; min-width:0; flex:1 1 240px;">
+                        <div style="width:36px; height:36px; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#2563eb;">
+                            <span class="material-symbols-outlined" style="font-size:20px;">${icon}</span>
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">${escapeHtml(item.device_name)}</div>
+                            <div style="font-size:12px; color:#475569; margin-bottom:4px;">${escapeHtml(item.device_type)} &bull; IP: ${escapeHtml(item.ip_address)}</div>
+                            <div style="font-size:11.5px; color:#64748b;">Logged in: ${escapeHtml(formatActivityTime(item.logged_in_at))} &bull; ${escapeHtml(subTime)}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex-shrink:0;">
+                        ${badgeHtml}
+                        ${actionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAccountActivityMore(hiddenCount) {
+            accountActivityExpanded = !accountActivityExpanded;
+            const wrap = document.getElementById('accountActivityMoreWrap');
+            const btn = document.getElementById('accountActivityShowMoreBtn');
+            if (wrap) wrap.style.display = accountActivityExpanded ? 'flex' : 'none';
+            if (btn) {
+                btn.innerHTML = accountActivityExpanded
+                    ? '<span class="material-symbols-outlined" style="font-size:16px;">expand_less</span><span>Show Less</span>'
+                    : `<span class="material-symbols-outlined" style="font-size:16px;">expand_more</span><span>Show More (${hiddenCount} more)</span>`;
+            }
+        }
+
+        async function logoutActivitySession(id, isCurrent) {
+            if (isCurrent) {
+                await handleLogout();
+                return;
+            }
+            try {
+                const res = await fetch(`/api/admin/account/activity/${id}/logout`, { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Failed to log out session', 'error');
+                    return;
+                }
+                showToast(data.message || 'Device session logged out');
+                loadAccountActivity();
+                loadOverview();
+            } catch (_) {
+                showToast('Network error while logging out session', 'error');
+            }
+        }
+
+        async function removeActivitySession(id) {
+            if (!(await showConfirmModal('Remove this login record from Account Activity?', 'Remove Login Record', 'Remove'))) return;
+            try {
+                const res = await fetch(`/api/admin/account/activity/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Failed to remove login entry', 'error');
+                    return;
+                }
+                showToast(data.message || 'Login record removed');
+                loadAccountActivity();
+                loadOverview();
+            } catch (_) {
+                showToast('Network error while removing login entry', 'error');
+            }
+        }
+
         async function loadAccountActivity() {
             const container = document.getElementById('accountActivityList');
             if (!container) return;
@@ -4777,53 +4952,35 @@
                     return;
                 }
 
-                const list = data.activity || [];
+                const list = (data.activity || []).slice(0, 10);
                 if (list.length === 0) {
                     container.innerHTML = '<div style="font-size:13px; color:#64748b; padding:16px; text-align:center; border:1px dashed #cbd5e1; border-radius:10px;">No login activity recorded yet. Sign in again to see this device listed.</div>';
                     return;
                 }
 
-                container.innerHTML = list.map(item => {
-                    const icon = item.device_type === 'Mobile' ? 'smartphone' : (item.device_type === 'Tablet' ? 'tablet_mac' : 'computer');
-                    let badgeHtml = '';
-                    let cardBg = '#f8fafc';
-                    let cardBorder = '#e2e8f0';
+                const primaryItems = list.slice(0, 4);
+                const extraItems = list.slice(4, 10);
+                let outHtml = primaryItems.map(renderAccountActivityCardHtml).join('');
 
-                    if (item.isCurrent) {
-                        badgeHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#dcfce7; color:#166534; border:1px solid #bbf7d0;"><span style="width:6px; height:6px; border-radius:50%; background:#16a34a;"></span>Logged In Now (This Device)</span>';
-                        cardBg = '#f0fdf4';
-                        cardBorder = '#bbf7d0';
-                    } else if (item.status === 'active') {
-                        badgeHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">Active Session</span>';
-                    } else {
-                        badgeHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:9999px; font-size:11px; font-weight:700; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">Previously Logged In</span>';
-                    }
-
-                    const subTime = item.status === 'logged_out' && item.logged_out_at
-                        ? `Signed out: ${formatActivityTime(item.logged_out_at)}`
-                        : `Last active: ${formatActivityTime(item.last_seen_at || item.logged_in_at)}`;
-
-                    return `
-                        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; background:${cardBg}; border:1px solid ${cardBorder};">
-                            <div style="display:flex; align-items:flex-start; gap:12px; min-width:0;">
-                                <div style="width:36px; height:36px; border-radius:10px; background:#ffffff; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#2563eb;">
-                                    <span class="material-symbols-outlined" style="font-size:20px;">${icon}</span>
-                                </div>
-                                <div style="min-width:0;">
-                                    <div style="font-size:13.5px; font-weight:700; color:#0f172a; margin-bottom:4px;">${escapeHtml(item.device_name)}</div>
-                                    <div style="font-size:12px; color:#475569; margin-bottom:4px;">${escapeHtml(item.device_type)} &bull; IP: ${escapeHtml(item.ip_address)}</div>
-                                    <div style="font-size:11.5px; color:#64748b;">Logged in: ${escapeHtml(formatActivityTime(item.logged_in_at))} &bull; ${escapeHtml(subTime)}</div>
-                                </div>
-                            </div>
-                            <div style="flex-shrink:0;">${badgeHtml}</div>
+                if (extraItems.length > 0) {
+                    outHtml += `
+                        <div id="accountActivityMoreWrap" style="display:${accountActivityExpanded ? 'flex' : 'none'}; flex-direction:column; gap:10px;">
+                            ${extraItems.map(renderAccountActivityCardHtml).join('')}
+                        </div>
+                        <div style="display:flex; justify-content:center; padding-top:4px;">
+                            <button type="button" id="accountActivityShowMoreBtn" class="btn btn-secondary btn-sm" onclick="toggleAccountActivityMore(${extraItems.length})" style="width:100%; justify-content:center;">
+                                <span class="material-symbols-outlined" style="font-size:16px;">${accountActivityExpanded ? 'expand_less' : 'expand_more'}</span>
+                                <span>${accountActivityExpanded ? 'Show Less' : `Show More (${extraItems.length} more)`}</span>
+                            </button>
                         </div>
                     `;
-                }).join('');
+                }
+
+                container.innerHTML = outHtml;
             } catch (err) {
                 container.innerHTML = '<div style="font-size:13px; color:#b91c1c; padding:14px;">Error loading account activity.</div>';
             }
         }
-
         // Utilities
         function showConfirmModal(message, title = 'Confirm Deletion', confirmText = 'Yes, Delete') {
           return new Promise((resolve) => {

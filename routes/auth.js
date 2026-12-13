@@ -475,51 +475,116 @@ router.put('/account', requireAuth, (req, res) => {
     });
 });
 
-// GET /api/admin/account/activity (Login sessions & device activity)
-router.get('/account/activity', requireAuth, (req, res) => {
-    const userId = req.user.id;
-    const currentSessionId = req.user.sessionId || null;
-    const cutoffUtc = new Date(Date.now() - INACTIVITY_TIMEOUT_MS).toISOString().slice(0, 19).replace('T', ' ');
+function getRecentAccountActivity(userId, currentSessionId, limit = 10) {
+    return new Promise((resolve, reject) => {
+        const safeLimit = Math.max(1, Math.min(25, Number(limit) || 10));
+        const cutoffUtc = new Date(Date.now() - INACTIVITY_TIMEOUT_MS).toISOString().slice(0, 19).replace('T', ' ');
 
-    // Automatically mark any other session idle for > 15 minutes as logged out
-    db.run(
-        `UPDATE account_activity
-         SET status = 'logged_out', logged_out_at = COALESCE(logged_out_at, CURRENT_TIMESTAMP)
-         WHERE user_id = ? AND status = 'active' AND session_id != ? AND COALESCE(last_seen_at, logged_in_at) < ?`,
-        [userId, currentSessionId || '', cutoffUtc],
-        () => {
-            db.all(
-                `SELECT id, email, session_id, device_name, browser, os, device_type, ip_address, status, logged_in_at, last_seen_at, logged_out_at
-                 FROM account_activity
-                 WHERE user_id = ?
-                 ORDER BY logged_in_at DESC, id DESC
-                 LIMIT 25`,
-                [userId],
-                (err, rows) => {
-                    if (err) {
-                        return res.status(500).json({ success: false, error: 'Failed to load account activity' });
+        // Automatically mark any other session idle for > 15 minutes as logged out
+        db.run(
+            `UPDATE account_activity
+             SET status = 'logged_out', logged_out_at = COALESCE(logged_out_at, CURRENT_TIMESTAMP)
+             WHERE user_id = ? AND status = 'active' AND session_id != ? AND COALESCE(last_seen_at, logged_in_at) < ?`,
+            [userId, currentSessionId || '', cutoffUtc],
+            () => {
+                db.all(
+                    `SELECT id, email, session_id, device_name, browser, os, device_type, ip_address, status, logged_in_at, last_seen_at, logged_out_at
+                     FROM account_activity
+                     WHERE user_id = ?
+                     ORDER BY logged_in_at DESC, id DESC
+                     LIMIT ?`,
+                    [userId, safeLimit],
+                    (err, rows) => {
+                        if (err) return reject(err);
+                        const activity = (rows || []).map(row => ({
+                            id: row.id,
+                            email: row.email,
+                            device_name: row.device_name || 'Unknown Device',
+                            browser: row.browser || 'Unknown Browser',
+                            os: row.os || 'Unknown OS',
+                            device_type: row.device_type || 'Desktop',
+                            ip_address: row.ip_address || 'Unknown',
+                            status: row.status || 'active',
+                            isCurrent: Boolean(currentSessionId && row.session_id === currentSessionId),
+                            logged_in_at: row.logged_in_at,
+                            last_seen_at: row.last_seen_at,
+                            logged_out_at: row.logged_out_at
+                        }));
+                        resolve(activity);
                     }
+                );
+            }
+        );
+    });
+}
 
-                    const activity = (rows || []).map(row => ({
-                        id: row.id,
-                        email: row.email,
-                        device_name: row.device_name || 'Unknown Device',
-                        browser: row.browser || 'Unknown Browser',
-                        os: row.os || 'Unknown OS',
-                        device_type: row.device_type || 'Desktop',
-                        ip_address: row.ip_address || 'Unknown',
-                        status: row.status || 'active',
-                        isCurrent: Boolean(currentSessionId && row.session_id === currentSessionId),
-                        logged_in_at: row.logged_in_at,
-                        last_seen_at: row.last_seen_at,
-                        logged_out_at: row.logged_out_at
-                    }));
+// GET /api/admin/account/activity (Last 10 login sessions & device activity)
+router.get('/account/activity', requireAuth, async (req, res) => {
+    try {
+        const activity = await getRecentAccountActivity(req.user.id, req.user.sessionId || null, 10);
+        res.json({ success: true, activity });
+    } catch (err) {
+        res.status(500).json({ success: false, error: 'Failed to load account activity' });
+    }
+});
 
-                    res.json({ success: true, activity });
-                }
-            );
+// POST /api/admin/account/activity/:id/logout (Sign out an active session)
+router.post('/account/activity/:id/logout', requireAuth, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ success: false, error: 'Invalid session ID' });
+    }
+
+    db.get(
+        'SELECT id, session_id, status FROM account_activity WHERE id = ? AND user_id = ?',
+        [id, req.user.id],
+        (err, row) => {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            if (!row) return res.status(404).json({ success: false, error: 'Login record not found' });
+
+            const isCurrent = Boolean(req.user.sessionId && row.session_id === req.user.sessionId);
+            if (row.session_id) {
+                revokeSession(row.session_id);
+            } else {
+                db.run(
+                    `UPDATE account_activity SET status = 'logged_out', logged_out_at = COALESCE(logged_out_at, CURRENT_TIMESTAMP) WHERE id = ?`,
+                    [id]
+                );
+            }
+            if (isCurrent) {
+                res.clearCookie('admin_token', { ...getCookieOptions() });
+            }
+            res.json({ success: true, isCurrent, message: isCurrent ? 'Current session signed out' : 'Device session logged out' });
         }
     );
 });
 
-module.exports = { router, requireAuth };
+// DELETE /api/admin/account/activity/:id (Remove a login entry & revoke session if active)
+router.delete('/account/activity/:id', requireAuth, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ success: false, error: 'Invalid session ID' });
+    }
+
+    db.get(
+        'SELECT id, session_id, status FROM account_activity WHERE id = ? AND user_id = ?',
+        [id, req.user.id],
+        (err, row) => {
+            if (err) return res.status(500).json({ success: false, error: 'Database error' });
+            if (!row) return res.status(404).json({ success: false, error: 'Login record not found' });
+            if (req.user.sessionId && row.session_id === req.user.sessionId) {
+                return res.status(400).json({ success: false, error: 'Use Log Out to end your active current session' });
+            }
+
+            if (row.session_id && row.status === 'active') {
+                revokeSession(row.session_id);
+            }
+            db.run('DELETE FROM account_activity WHERE id = ? AND user_id = ?', [id, req.user.id], (delErr) => {
+                if (delErr) return res.status(500).json({ success: false, error: 'Failed to remove login entry' });
+                res.json({ success: true, message: 'Login entry removed from Account Activity' });
+            });
+        }
+    );
+});
+
+module.exports = { router, requireAuth, getRecentAccountActivity };

@@ -1,6 +1,6 @@
 const express = require('express');
 const db = require('../db');
-const { requireAuth } = require('./auth');
+const { requireAuth, getRecentAccountActivity } = require('./auth');
 const multer = require('multer');
 const crypto = require('crypto');
 const path = require('path');
@@ -403,7 +403,8 @@ router.get('/admin/overview', requireAuth, async (req, res) => {
             recentLeads,
             recentBlogs,
             recentSubscribers,
-            recentJobs
+            recentJobs,
+            recentLogins
         ] = await Promise.all([
             dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread FROM leads'),
             dbGetAsync('SELECT COUNT(*) as total FROM newsletter'),
@@ -414,7 +415,8 @@ router.get('/admin/overview', requireAuth, async (req, res) => {
             dbAllAsync('SELECT id, name, email, company, service, is_read, created_at FROM leads ORDER BY id DESC LIMIT 5'),
             dbAllAsync('SELECT id, title, slug, tag, author, read_time, published, created_at FROM blog_posts ORDER BY id DESC LIMIT 4'),
             dbAllAsync('SELECT id, email, status, created_at FROM newsletter ORDER BY id DESC LIMIT 5'),
-            dbAllAsync('SELECT id, title, department, employment_type, location, is_active, created_at FROM job_openings ORDER BY id DESC LIMIT 3')
+            dbAllAsync('SELECT id, title, department, employment_type, location, is_active, created_at FROM job_openings ORDER BY id DESC LIMIT 3'),
+            getRecentAccountActivity(req.user.id, req.user.sessionId || null, 4).catch(() => [])
         ]);
 
         res.json({
@@ -432,7 +434,8 @@ router.get('/admin/overview', requireAuth, async (req, res) => {
                 recentLeads,
                 recentBlogs,
                 recentSubscribers,
-                recentJobs
+                recentJobs,
+                recentLogins
             }
         });
     } catch (e) {
