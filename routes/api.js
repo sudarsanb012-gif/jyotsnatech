@@ -400,11 +400,13 @@ router.get('/admin/overview', requireAuth, async (req, res) => {
             blogRow,
             jobsRow,
             careerAppsRow,
+            teamRow,
             recentLeads,
             recentBlogs,
             recentSubscribers,
             recentJobs,
-            recentLogins
+            recentLogins,
+            recentTeam
         ] = await Promise.all([
             dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) as unread FROM leads'),
             dbGetAsync('SELECT COUNT(*) as total FROM newsletter'),
@@ -412,11 +414,13 @@ router.get('/admin/overview', requireAuth, async (req, res) => {
             dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN published = 1 THEN 1 ELSE 0 END) as publishedTotal FROM blog_posts'),
             dbGetAsync('SELECT COUNT(*) as total, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as activeTotal FROM job_openings'),
             dbGetAsync("SELECT COUNT(*) as total FROM career_applications WHERE status = 'new'"),
-            dbAllAsync('SELECT id, name, email, company, service, is_read, created_at FROM leads ORDER BY id DESC LIMIT 5'),
-            dbAllAsync('SELECT id, title, slug, tag, author, read_time, published, created_at FROM blog_posts ORDER BY id DESC LIMIT 4'),
-            dbAllAsync('SELECT id, email, status, created_at FROM newsletter ORDER BY id DESC LIMIT 5'),
+            dbGetAsync('SELECT COUNT(*) as total FROM team WHERE visible = 1'),
+            dbAllAsync('SELECT id, name, email, company, service, is_read, created_at FROM leads ORDER BY id DESC LIMIT 3'),
+            dbAllAsync('SELECT id, title, slug, tag, author, read_time, published, created_at FROM blog_posts ORDER BY id DESC LIMIT 3'),
+            dbAllAsync('SELECT id, email, status, created_at FROM newsletter ORDER BY id DESC LIMIT 4'),
             dbAllAsync('SELECT id, title, department, employment_type, location, is_active, created_at FROM job_openings ORDER BY id DESC LIMIT 3'),
-            getRecentAccountActivity(req.user.id, req.user.sessionId || null, 4).catch(() => [])
+            getRecentAccountActivity(req.user.id, req.user.sessionId || null, 1).catch(() => []),
+            dbAllAsync('SELECT id, name, role, company, is_founder FROM team WHERE visible = 1 ORDER BY is_founder DESC, display_order ASC, id DESC LIMIT 4')
         ]);
 
         res.json({
@@ -431,11 +435,13 @@ router.get('/admin/overview', requireAuth, async (req, res) => {
                 jobsTotal: (jobsRow && jobsRow.total) || 0,
                 jobsActiveTotal: (jobsRow && jobsRow.activeTotal) || 0,
                 careerAppsNew: (careerAppsRow && careerAppsRow.total) || 0,
+                teamTotal: (teamRow && teamRow.total) || 0,
                 recentLeads,
                 recentBlogs,
                 recentSubscribers,
                 recentJobs,
-                recentLogins
+                recentLogins,
+                recentTeam
             }
         });
     } catch (e) {

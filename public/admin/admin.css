@@ -1980,8 +1980,36 @@ table.data-table .td-actions {
 }
 
 /* ==========================================================================
-   OVERVIEW SECTION — SHORTCUTS GRID & 2x2 ACTIVITY GRIDS
+   UNIFORM BACKEND SPACING & OVERVIEW SECTION GRIDS
    ========================================================================== */
+.page-content {
+    padding: var(--space-5);
+}
+.section-header {
+    margin-bottom: var(--space-5);
+    gap: var(--space-4);
+}
+.card-header {
+    padding: 15px 18px;
+}
+.card-body {
+    padding: 16px 18px;
+}
+#sec-overview.active {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+#sec-overview .section-header,
+#sec-overview .stats-grid,
+#sec-overview .overview-shortcuts-card {
+    margin-bottom: 0;
+}
+
+.stat-card {
+    padding: 16px 18px;
+    gap: 14px;
+}
 .stat-card.s5::before { background: #0ea5e9; }
 .stat-card.s5 .stat-icon { background: rgba(14, 165, 233, 0.12); color: #0284c7; }
 .stat-card.stat-clickable {
@@ -1995,19 +2023,16 @@ table.data-table .td-actions {
     border-color: var(--color-primary-dim);
 }
 
-.overview-shortcuts-card {
-    margin-bottom: var(--space-6);
-}
 .overview-shortcuts-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 12px;
 }
 .shortcut-tile {
     display: flex;
     align-items: center;
     gap: 11px;
-    padding: 12px 13px;
+    padding: 11px 13px;
     background: var(--color-surface);
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-md);
@@ -2097,14 +2122,14 @@ table.data-table .td-actions {
 
 .overview-mini-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
 }
 .overview-item-card {
     background: #f8faff;
-    border: 1px solid rgba(203, 213, 225, 0.8);
+    border: 1px solid rgba(203, 213, 225, 0.85);
     border-radius: var(--radius-md);
-    padding: 14px;
+    padding: 13px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -2122,6 +2147,7 @@ table.data-table .td-actions {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
 }
 .overview-tag-pill {
     display: inline-flex;
@@ -2134,7 +2160,7 @@ table.data-table .td-actions {
     border-radius: 999px;
     background: rgba(62, 85, 177, 0.1);
     color: var(--color-primary);
-    max-width: 65%;
+    max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2170,9 +2196,10 @@ table.data-table .td-actions {
     text-decoration: underline;
 }
 
-.overview-sub-grid {
+.overview-sub-grid,
+.overview-team-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
     gap: 10px;
 }
 .overview-sub-card {
@@ -2181,7 +2208,7 @@ table.data-table .td-actions {
     gap: 10px;
     padding: 11px 12px;
     background: #f8faff;
-    border: 1px solid rgba(203, 213, 225, 0.8);
+    border: 1px solid rgba(203, 213, 225, 0.85);
     border-radius: var(--radius-md);
     min-width: 0;
 }
@@ -2214,37 +2241,21 @@ table.data-table .td-actions {
     font-size: 11px;
     color: var(--color-text-tertiary);
     margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .overview-empty-state {
     grid-column: 1 / -1;
     text-align: center;
-    padding: 24px 12px;
+    padding: 20px 12px;
     color: #94a3b8;
     font-size: 13px;
 }
 
-@media (max-width: 1080px) {
-    .overview-activity-grid {
-        grid-template-columns: 1fr;
-    }
-}
-@media (max-width: 640px) {
-    .overview-shortcuts-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .overview-mini-grid,
-    .overview-sub-grid,
-    .overview-login-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-.overview-login-card-wrap {
-    margin-top: var(--space-5);
-}
 .overview-login-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: 1fr;
     gap: 12px;
 }
 .overview-device-card {
@@ -2283,5 +2294,25 @@ table.data-table .td-actions {
 }
 .btn-xs .material-symbols-outlined {
     font-size: 14px;
+}
+
+@media (max-width: 1080px) {
+    .overview-activity-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 640px) {
+    .page-content {
+        padding: var(--space-4);
+    }
+    .overview-shortcuts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .overview-mini-grid,
+    .overview-sub-grid,
+    .overview-team-grid,
+    .overview-login-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
